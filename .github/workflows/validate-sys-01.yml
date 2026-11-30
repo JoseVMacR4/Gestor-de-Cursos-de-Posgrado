@@ -1,0 +1,47 @@
+# Valido automáticamente el modelado de la base de datos SYS-01.
+name: Validación SYS-01
+
+# Ejecuto las comprobaciones al actualizar la rama o preparar su integración.
+on:
+  push:
+    branches:
+      - feature/sys-01-database-model
+  pull_request:
+    branches:
+      - main
+
+# Solo necesito permisos de lectura para descargar y comprobar el código.
+permissions:
+  contents: read
+
+jobs:
+  test:
+    name: Comprobar modelos y migraciones
+    runs-on: ubuntu-latest
+
+    steps:
+      # Descargo el contenido de la rama que se está validando.
+      - name: Obtener código del repositorio
+        uses: actions/checkout@v4
+
+      # Preparo la versión de Python definida para el proyecto.
+      - name: Configurar Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      # Instalo las herramientas mínimas necesarias para estas pruebas.
+      - name: Instalar dependencias de validación
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install "SQLAlchemy>=2.0,<3" "pytest>=8,<10"
+
+      # Compruebo que los archivos Python puedan compilarse.
+      - name: Comprobar sintaxis Python
+        run: |
+          python -m compileall -q backend tests
+
+      # Ejecuto las pruebas de modelos, relaciones y migraciones.
+      - name: Ejecutar pruebas SYS-01
+        run: |
+          python -m pytest tests/backend -v
