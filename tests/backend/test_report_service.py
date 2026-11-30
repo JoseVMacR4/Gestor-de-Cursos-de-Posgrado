@@ -281,6 +281,12 @@ def test_registration_compacts_correlatives_without_changing_person_order(
         .order_by(ReportPerson.sequence_number)
     ).all()
 
+    # Muevo primero los correlativos a valores temporales para no violar
+    # la restricción UNIQUE mientras preparo los huecos del borrador.
+    for index, person in enumerate(persons, start=100):
+        person.sequence_number = index
+    prepared_session.flush()
+
     # Simulo un borrador donde se eliminaron personas y quedaron huecos.
     persons[0].sequence_number = 2
     persons[1].sequence_number = 7
