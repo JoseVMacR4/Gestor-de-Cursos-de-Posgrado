@@ -112,11 +112,13 @@ No hay código de aplicación implementado o publicado en el repositorio revisad
 
 ### 2.3 Qué está en curso
 
-No hay requerimientos de implementación en curso. La siguiente tarea propuesta es `SYS-01` (Modelado de Base de Datos), pendiente de iniciar siguiendo el protocolo de aprobación.
+**SYS-01 — Modelado de Base de Datos:** diseño conceptual aprobado por el usuario el 2026-11-30. Se definieron las entidades, relaciones, reglas de asignación física, restricciones de integridad y ciclo de vida de los informes. La especificación se incorpora en `docs/SYS-01-MODELO-DATOS.md`. La implementación con SQLAlchemy/SQLite y sus pruebas todavía no han comenzado.
+
+No hay código de aplicación implementado.
 
 ### 2.4 Qué está pendiente
 
-- **Fase 1 — entrega 10/12/2026:** `SYS-01` Modelado de Base de Datos; `SYS-02` Arquitectura del Proyecto; `SYS-03` Seguridad y Login Local; `MAE-01` CRUD Libros y tomos; `MAE-02` CRUD Folios Operativos y números/posiciones.
+- **Fase 1 — entrega 10/12/2026:** `SYS-01` implementación del modelo de datos y pruebas (diseño aprobado); `SYS-02` Arquitectura del Proyecto; `SYS-03` Seguridad y Login Local; `MAE-01` CRUD Libros y tomos; `MAE-02` CRUD Folios Operativos y números/posiciones.
 - **Fase 2 — entrega 11/01/2027:** `INF-01` Importar Informe Final (`.docx`); `INF-02` Registrar Informe Final; `INF-03` Mostrar Informe Final; `INF-04` Editar Informe Final; `SYS-04` Motor de Respaldo Local.
 - **Fase 3 — entrega 29/01/2027:** `CER-01` Motor de Generación PDF de Certificados; `CER-02` Gestión de Datos y Firmas; `CER-03` Exportación Masiva; `SYS-05` Empaquetado y Distribución.
 
