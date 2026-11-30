@@ -4,7 +4,7 @@
 >
 > Propósito: permitir que cualquier modelo o desarrollador retome el proyecto conociendo qué se decidió, qué se implementó, qué está pendiente y cuáles son las reglas que no deben alterarse.
 >
-> **Nota sobre el estado:** la arquitectura web local fue aprobada por el usuario el 2026-11-30. El usuario indicó que el estado operativo del proyecto había cambiado, pero todavía no ha proporcionado el detalle de esos cambios. Por eso, los datos de avance del repositorio, rama, commits y requerimientos implementados quedan expresamente pendientes de confirmación. No deben inferirse a partir del estado histórico del 2026-11-24.
+> **Nota sobre el estado (2026-11-30):** el usuario confirmó que el contenido del repositorio remoto coincide con su copia local y que no existen avances adicionales de implementación. La arquitectura web local está aprobada, pero aún no hay código de aplicación. El estado descrito abajo refleja la revisión del repositorio.
 
 ---
 
@@ -90,62 +90,44 @@ La selección exacta del mecanismo para servir los archivos compilados de React,
 
 ## 2. Estado actual del proyecto
 
-- **Fecha de actualización de este documento:** 2026-11-30.
-- **Fase planificada según el último contexto disponible:** Fase 1 — Diseño y arquitectura.
-- **Estado operativo real:** pendiente de actualización por el usuario. El usuario indicó que el estado del proyecto cambió desde el último registro, pero todavía no especificó qué funcionalidades, archivos, ramas, commits o tareas avanzaron.
-- **Estado de la decisión arquitectónica:** aprobada el 2026-11-30; todavía no debe confundirse con implementación técnica completada.
-- **Rama activa actual:** pendiente de confirmar. El último registro histórico disponible indicaba `main`, pero no debe asumirse que sigue siendo la rama activa.
-- **Último commit actual:** pendiente de confirmar. El último contexto solo registraba como antecedente la inicialización de la documentación base y la definición del stack tecnológico, sin hash.
+- **Fecha de actualización:** 2026-11-30.
+- **Fase prioritaria:** Fase 1 — entrega prevista para el 10/12/2026 (faltan 10 días calendario).
+- **Repositorio:** `JoseVMacR4/Gestor-de-Cursos-de-Posgrado`.
+- **Rama remota revisada:** `main`. La rama de trabajo para esta actualización documental es `feature/docs-project-context-sync`.
+- **Último commit en `main` revisado:** `81e3c27f9344ea26687ec7330198831e8f64de70` — “Actualizado nueva arquitectura, creado DECISIONS, añadido modelo de informe final” (2026-11-30).
+- **Estado local:** el usuario confirmó que su copia local coincide con el remoto y que no hay avances adicionales.
+- **Estado de arquitectura:** aprobada; aún no implementada.
 
 ### 2.1 Qué está aprobado
 
-- Planificación PERT y cronograma por fases registrados en el contexto anterior:
-  - Fase 1: 10/12/2026.
-  - Fase 2: 11/01/2027.
-  - Fase 3: 29/01/2027.
-  - Estas fechas se conservan como línea base histórica; el impacto del cambio de arquitectura sobre el cronograma está pendiente de revisar y no se han recalculado.
-- Gobernanza del asistente (`MODEL_ROL.md`) y guía de documentación (`DOC_GUIDE.md`), cuya existencia fue declarada en el contexto original. Deben consultarse antes de modificar otros documentos.
-- Reglas de jerarquía de registro y numeración por informe descritas en la sección 3.1.
-- Arquitectura tecnológica web local empaquetada como aplicación Windows, aprobada por el usuario el 2026-11-30.
-- Condiciones expresas del usuario: conservar todas las reglas de negocio, mantener el alcance funcional y garantizar funcionamiento 100 % offline.
+- Cronograma de fases: Fase 1 — 10/12/2026; Fase 2 — 11/01/2027; Fase 3 — 29/01/2027. Las fechas se mantienen como línea base; no se recalcularon en esta actualización.
+- Gobernanza (`MODEL_ROL.md`) y guía de documentación (`DOC_GUIDE.md`), que deben consultarse antes de modificar otros documentos.
+- Reglas de dominio de jerarquía y numeración descritas en la sección 3.1.
+- Arquitectura web local empaquetada como Windows, aprobada el 2026-11-30.
+- Requisitos: conservar reglas de negocio y alcance funcional, funcionamiento 100 % offline.
 
 ### 2.2 Qué está implementado
 
-**Pendiente de confirmar por el usuario.** No se debe afirmar que una funcionalidad está implementada, probada o integrada sin revisar el repositorio/archivos actuales o recibir confirmación explícita.
+No hay código de aplicación implementado o publicado en el repositorio revisado. Solo se encuentran documentos de proyecto y material de referencia. El usuario confirma que su copia local está en el mismo estado.
 
 ### 2.3 Qué está en curso
 
-**Pendiente de confirmar por el usuario.** Antes de iniciar cualquier requerimiento, solicitar o revisar el estado real de trabajo, la rama activa, los cambios locales y el último commit.
+No hay requerimientos de implementación en curso. La siguiente tarea propuesta es `SYS-01` (Modelado de Base de Datos), pendiente de iniciar siguiendo el protocolo de aprobación.
 
-### 2.4 Qué está pendiente según la planificación anterior
+### 2.4 Qué está pendiente
 
-Estas tareas provienen del último contexto disponible y deben cotejarse con el avance real antes de tratarlas como pendientes definitivas.
+- **Fase 1 — entrega 10/12/2026:** `SYS-01` Modelado de Base de Datos; `SYS-02` Arquitectura del Proyecto; `SYS-03` Seguridad y Login Local; `MAE-01` CRUD Libros y tomos; `MAE-02` CRUD Folios Operativos y números/posiciones.
+- **Fase 2 — entrega 11/01/2027:** `INF-01` Importar Informe Final (`.docx`); `INF-02` Registrar Informe Final; `INF-03` Mostrar Informe Final; `INF-04` Editar Informe Final; `SYS-04` Motor de Respaldo Local.
+- **Fase 3 — entrega 29/01/2027:** `CER-01` Motor de Generación PDF de Certificados; `CER-02` Gestión de Datos y Firmas; `CER-03` Exportación Masiva; `SYS-05` Empaquetado y Distribución.
 
-- **Fase 1 — fecha planificada 10/12/2026:**
-  - `SYS-01` Modelado de Base de Datos.
-  - `SYS-02` Arquitectura del Proyecto.
-  - `SYS-03` Seguridad y Login Local.
-  - `MAE-01` CRUD Libros de Registro y tomos asociados.
-  - `MAE-02` CRUD Folios Operativos y números/posiciones asociados.
-- **Fase 2 — fecha planificada 11/01/2027:**
-  - `INF-01` Importar Informe Final (`.docx`).
-  - `INF-02` Registrar Informe Final.
-  - `INF-03` Mostrar Informe Final.
-  - `INF-04` Editar Informe Final.
-  - `SYS-04` Motor de Respaldo Local (`.zip` con `sqlite3.Connection.backup()`).
-- **Fase 3 — fecha planificada 29/01/2027:**
-  - `CER-01` Motor de Generación PDF de Certificados.
-  - `CER-02` Gestión de Datos y Firmas de Certificados.
-  - `CER-03` Exportación Masiva de Certificados.
-  - `SYS-05` Empaquetado y Distribución Ejecutable/Portable.
+Las tareas se consideran pendientes hasta que exista implementación y pruebas verificables.
 
 ### 2.5 Bloqueos y riesgos conocidos
 
-- Para `INF-01`: se requiere una muestra real de Informe Final `.docx` para mapear su estructura y extraer profesor principal, demás profesores y cursistas.
+- Para `INF-01`: existe una muestra de Informe Final `.docx` en `Misc_For_Qwen/Modelo Informe Final CR-03 Prueba.docx`; falta analizar su estructura documental.
 - Para `CER-01`: se requiere el diseño oficial del certificado, el formato de impresión de cuartillas/libros y las imágenes oficiales de firmas/sellos.
 - Para `SYS-05`: validar compatibilidad de pywebview/WebView2 en Windows 10/11, dependencias de empaquetado, rutas de datos y ejecución sin Internet.
 - Para uso desde USB: probar permisos, cierre seguro, persistencia y recuperación ante desconexión accidental.
-- Para el estado general: falta recibir del usuario la actualización del avance real del proyecto.
 
 ---
 
@@ -156,24 +138,18 @@ Las decisiones se muestran de más reciente a más antigua. Las decisiones hist�
 ### [2026-11-30] Arquitectura web local empaquetada como aplicación Windows
 
 - **Contexto:** el usuario desea sustituir la interfaz PySide6 por una interfaz web que pueda ejecutarse como programa Windows `.exe`, con ventana propia y funcionamiento 100 % offline.
-- **Opciones consideradas:**
-  - A: aplicación web local empaquetada, con ventana propia de escritorio.
-  - B: aplicación web local abierta directamente en Chrome/Edge.
-  - C: aplicación web y aplicación de escritorio híbrida con Electron.
-- **Elegida:** opción A.
+- **Opciones consideradas:** aplicación web local en ventana propia, navegador convencional o solución híbrida con Electron.
+- **Elegida:** aplicación web local empaquetada en ventana nativa Windows (pywebview).
 - **Stack aprobado:** React + TypeScript + Vite; Python 3.12 + FastAPI + Uvicorn; SQLite 3 + SQLAlchemy 2.0+; python-docx; ReportLab; bcrypt o argon2-cffi; python-dotenv; pywebview; PyInstaller 6.x; pytest; Vitest; Ruff.
-- **Motivo:** modernizar la interfaz y facilitar su evolución, conservando Python como núcleo de negocio, el almacenamiento local y la capacidad de distribución portable/offline.
-- **Condiciones obligatorias:**
-  - Mantener todas las reglas de negocio previamente aprobadas.
-  - Mantener el alcance funcional; esta decisión no autoriza funcionalidades adicionales ni elimina requerimientos existentes.
-  - Funcionamiento 100 % offline.
-  - La API local no debe exponerse a la red; el diseño deberá limitarla a loopback.
-- **Archivos afectados:** este `PROJECT_CONTEXT.md` incorpora la arquitectura aprobada. El registro correspondiente en `DECISIONS.md` queda pendiente de actualización documental.
-- **Implementación:** no se declara código implementado por el hecho de aprobar la arquitectura.
-- **Tests añadidos:** No; se trata de una decisión arquitectónica.
-- **Aprobada por:** Usuario.
-- **Commit:** no aplica todavía / pendiente si la documentación se integra posteriormente en el repositorio.
-- **Reversibilidad:** posible mediante una nueva decisión aprobada, preferentemente antes de consolidar `SYS-02` y desarrollar módulos dependientes.
+- **Motivo:** modernizar la interfaz y conservar Python como núcleo de negocio, el almacenamiento local y la distribución portable/offline.
+- **Condiciones obligatorias:** conservar las reglas de negocio y el alcance; 100 % offline; API limitada a loopback.
+- **Archivos afectados:** `PROJECT_CONTEXT.md` y `DECISIONS.md`.
+- **Implementación:** no implica código implementado.
+- **Tests añadidos:** no aplica, decisión arquitectónica.
+- **Aprobada por:** usuario.
+- **Registro en `DECISIONS.md`:** existente.
+- **Commit que incorpora el registro:** `81e3c27f9344ea26687ec7330198831e8f64de70`.
+- **Reversibilidad:** requiere nueva decisión aprobada, preferentemente antes de consolidar `SYS-02`.
 
 ### [2026-11-24] Reglas de jerarquía de registro y numeración por informe
 
@@ -333,7 +309,7 @@ Cualquier cambio en estos elementos requiere seguir el protocolo de aprobación 
 
 1. Leer este archivo completo antes de proponer o ejecutar cualquier tarea.
 2. Leer `DECISIONS.md` para consultar el detalle y el historial de decisiones.
-3. Leer `MODEL_ROL.md`, `DOC_GUIDE.md` y el `SYSTEM_PROMPT`/protocolo vigente antes de actuar. No modificarlos sin autorización.
+3. Leer `MODEL_ROL.md` y `DOC_GUIDE.md` antes de actuar. No modificarlos sin autorización. No se encontró un archivo `SYSTEM_PROMPT` en el árbol revisado.
 4. Confirmar el estado real del proyecto con el usuario o mediante revisión del repositorio disponible: requerimientos implementados, tareas en curso, rama, cambios sin commit y último commit. No asumir que el registro del 2026-11-24 sigue vigente.
 5. Distinguir siempre entre decisiones **aprobadas**, tareas **diseñadas**, tareas **implementadas** y tareas **probadas**. Una aprobación arquitectónica no significa que exista código funcional.
 6. No ejecutar cambios, instalar dependencias, generar código ni modificar archivos del repositorio hasta que el protocolo del proyecto indique que corresponde y el usuario haya aprobado el paso necesario.
@@ -344,7 +320,7 @@ Cualquier cambio en estos elementos requiere seguir el protocolo de aprobación 
 
 ### Próxima acción conocida
 
-**Actualizar el estado operativo real con el usuario.** El usuario indicó que el estado del proyecto cambió respecto al registro anterior, pero todavía no ha facilitado los detalles. Antes de decidir el siguiente requerimiento, se debe solicitar/revisar esa información. Una vez aclarada, cotejar las secciones 2.2–2.4 y determinar el siguiente paso conforme al protocolo de aprobación.
+**Iniciar la preparación de `SYS-01` (Modelado de Base de Datos)**, después de sincronizar este contexto documental. El repositorio no contiene implementación previa y el usuario confirmó que la copia local está igual. La primera sesión deberá levantar el modelo de entidades, relaciones, campos y restricciones de negocio, presentar una propuesta antes de tocar código y seguir el protocolo de aprobación paso a paso.
 
 ---
 

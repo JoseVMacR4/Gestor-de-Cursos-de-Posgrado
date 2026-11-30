@@ -60,7 +60,7 @@
 - **Estado:** VIGENTE.
 - **Aprobada por:** Usuario.
 - **Fecha de aprobación:** 2026-11-30.
-- **Commit:** Pendiente de registro.
+- **Commit:** `81e3c27f9344ea26687ec7330198831e8f64de70`.
 
 ---
 
