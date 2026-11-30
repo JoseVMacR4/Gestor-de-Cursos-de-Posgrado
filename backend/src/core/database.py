@@ -3,33 +3,32 @@
 from collections.abc import Generator
 from pathlib import Path
 
-from sqlalchemy import Engine, create_engine, event
+from sqlalchemy import Engine, create_engine, event, make_url
+from sqlalchemy.engine import URL
 from sqlalchemy.orm import Session, sessionmaker
 
-# Registro la versión inicial del esquema; las migraciones posteriores la incrementarán.
-SCHEMA_VERSION = 1
 
-
-def create_database_engine(database_url: str) -> Engine:
+def create_database_engine(database_url: str | URL) -> Engine:
     """Creo el motor y aplico las opciones necesarias para SQLite."""
+    # Identifico el tipo de base de datos sin depender del formato de la URL.
+    is_sqlite = make_url(database_url).get_backend_name() == "sqlite"
+
     engine = create_engine(
         database_url,
-        # SQLite necesita esta opción cuando la sesión puede usarse desde otro hilo.
-        connect_args={"check_same_thread": False}
-        if database_url.startswith("sqlite")
-        else {},
+        connect_args={"check_same_thread": False} if is_sqlite else {},
     )
 
-    if database_url.startswith("sqlite"):
-        # Ejecuto estas instrucciones cada vez que SQLAlchemy abre una conexión.
+    if is_sqlite:
         @event.listens_for(engine, "connect")
         def configure_sqlite(dbapi_connection, _connection_record):
+            # Activo las claves foráneas en cada conexión SQLite.
             cursor = dbapi_connection.cursor()
-            # Obligo a SQLite a respetar las claves foráneas definidas en los modelos.
             cursor.execute("PRAGMA foreign_keys = ON")
-            # Activo WAL para mejorar la convivencia entre lecturas y escrituras.
-            cursor.execute("PRAGMA journal_mode = WAL")
             cursor.close()
+
+        # WAL se configura una sola vez al preparar el motor, no en cada conexión.
+        with engine.connect() as connection:
+            connection.exec_driver_sql("PRAGMA journal_mode = WAL")
 
     return engine
 
@@ -38,9 +37,7 @@ def create_session_factory(engine: Engine) -> sessionmaker[Session]:
     """Preparo una fábrica para abrir sesiones vinculadas al motor recibido."""
     return sessionmaker(
         bind=engine,
-        # Evito escrituras automáticas antes de que el servicio decida confirmarlas.
         autoflush=False,
-        # Mantengo disponibles los atributos después de cerrar la sesión.
         expire_on_commit=False,
     )
 
@@ -53,7 +50,6 @@ def get_session(
     try:
         yield session
     finally:
-        # Cierro siempre la sesión, incluso si la operación que la usa falla.
         session.close()
 
 
@@ -73,7 +69,12 @@ def set_schema_version(engine: Engine, version: int) -> None:
 
 
 def create_database_file(path: Path) -> Engine:
-    """Creo la carpeta de datos si falta y preparo el motor del archivo SQLite."""
-    # La base de datos debe vivir en una ruta escribible fuera de los recursos empaquetados.
+    """Creo la carpeta de datos y preparo el motor del archivo SQLite."""
     path.parent.mkdir(parents=True, exist_ok=True)
-    return create_database_engine(f"sqlite:///{path.as_posix()}")
+
+    # URL.create evita errores con espacios y caracteres especiales en Windows.
+    database_url = URL.create(
+        "sqlite",
+        database=str(path.resolve()),
+    )
+    return create_database_engine(database_url)

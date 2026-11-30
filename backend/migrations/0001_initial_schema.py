@@ -1,9 +1,10 @@
-"""Defino la migración inicial que crea las tablas registradas en metadata."""
+"""Creo las tablas iniciales registradas en la metadata."""
 
 from sqlalchemy import Connection, MetaData
 
 
 def upgrade(connection: Connection, metadata: MetaData) -> None:
-    """Creo las tablas que todavía no existen en la base de datos."""
-    # La metadata se construirá al importar los modelos; así evito duplicar el esquema aquí.
+    """Creo las tablas de los modelos que estén registrados en metadata."""
+    # Centralizo la definición de las tablas en los modelos SQLAlchemy.
+    # Así evito mantener dos versiones diferentes del mismo esquema.
     metadata.create_all(bind=connection)
