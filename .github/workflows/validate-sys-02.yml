@@ -45,3 +45,28 @@ jobs:
       - name: Ejecutar pruebas backend
         run: |
           python -m pytest tests/backend -v
+
+  frontend:
+    name: Comprobar frontend React
+    runs-on: ubuntu-latest
+
+    steps:
+      # Descargo el código del repositorio para validar el frontend.
+      - name: Obtener código del repositorio
+        uses: actions/checkout@v7.0.1
+
+      # Preparo Node.js 22 para compilar la aplicación React.
+      - name: Configurar Node.js
+        uses: actions/setup-node@v6
+        with:
+          node-version: "22"
+
+      # Instalo las dependencias necesarias para construir el frontend.
+      - name: Instalar dependencias frontend
+        working-directory: frontend
+        run: npm install
+
+      # Compruebo TypeScript y genero la versión de producción con Vite.
+      - name: Compilar frontend
+        working-directory: frontend
+        run: npm run build
