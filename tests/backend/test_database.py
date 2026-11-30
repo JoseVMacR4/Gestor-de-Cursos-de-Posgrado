@@ -1,12 +1,13 @@
 """Compruebo la configuración básica de SQLite y la creación de sesiones."""
 
-from sqlalchemy import Column, Integer, MetaData, Table, text
+from sqlalchemy import inspect, text
 
 from backend.migrations.runner import apply_migrations
 from backend.src.core.database import (
     get_schema_version,
     set_schema_version,
 )
+from backend.src.models import Base
 
 
 def test_sqlite_foreign_keys_are_enabled(engine):
@@ -47,26 +48,23 @@ def test_session_factory_creates_sessions(session_factory):
         assert session.is_active
 
 
-def test_migrations_update_schema_version(engine):
-    """Compruebo que el ejecutor aplique la migración inicial."""
-    metadata = MetaData()
-
-    # Simulo una tabla registrada para comprobar que se crea correctamente.
-    Table("migration_test", metadata, Column("id", Integer, primary_key=True))
-
-    version = apply_migrations(engine, metadata)
+def test_initial_migration_creates_all_nine_model_tables(engine):
+    """Ejecuto la migración real y verifico las nueve tablas del proyecto."""
+    # Uso la metadata real, no una tabla ficticia, en una base temporal.
+    version = apply_migrations(engine, Base.metadata)
 
     assert version == 1
     assert get_schema_version(engine) == 1
 
+    # Compruebo que la migración haya creado todas las entidades registradas.
+    assert set(inspect(engine).get_table_names()) == set(Base.metadata.tables)
 
-def test_migrations_are_not_applied_twice(engine):
-    """Compruebo que una migración aplicada no se ejecute nuevamente."""
-    metadata = MetaData()
 
-    Table("migration_test", metadata, Column("id", Integer, primary_key=True))
-
-    apply_migrations(engine, metadata)
-    version = apply_migrations(engine, metadata)
+def test_initial_migration_is_not_applied_twice(engine):
+    """Compruebo que la migración inicial no se repita sobre el mismo esquema."""
+    apply_migrations(engine, Base.metadata)
+    version = apply_migrations(engine, Base.metadata)
 
     assert version == 1
+    assert get_schema_version(engine) == 1
+    assert set(inspect(engine).get_table_names()) == set(Base.metadata.tables)

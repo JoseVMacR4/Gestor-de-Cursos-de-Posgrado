@@ -23,14 +23,15 @@ class ReportPerson(Base):
             name="ck_report_persons_type",
         ),
         CheckConstraint("sequence_number > 0", name="ck_report_persons_sequence_positive"),
+        # En DRAFT permito completar progresivamente los datos propios de cada tipo.
+        # Los campos que no corresponden al tipo de persona siempre deben quedar nulos.
+        # La obligatoriedad de los datos académicos se validará al registrar el informe.
         CheckConstraint(
             "(person_type = 'PROFESSOR' "
-            "AND teaching_hours IS NOT NULL AND credits_awarded IS NOT NULL "
             "AND origin IS NULL AND grade IS NULL AND specialty IS NULL) "
             "OR "
             "(person_type = 'STUDENT' "
-            "AND teaching_hours IS NULL AND credits_awarded IS NULL "
-            "AND origin IS NOT NULL AND grade IS NOT NULL AND specialty IS NOT NULL)",
+            "AND teaching_hours IS NULL AND credits_awarded IS NULL)",
             name="ck_report_persons_fields_by_type",
         ),
     )
