@@ -1,0 +1,47 @@
+# Valido automáticamente la estructura inicial de la API SYS-02.
+name: Validación SYS-02
+
+# Ejecuto las comprobaciones al actualizar la rama o preparar su integración.
+on:
+  push:
+    branches:
+      - feature/sys-02-architecture
+  pull_request:
+    branches:
+      - main
+
+# Solo necesito permisos de lectura para descargar y comprobar el código.
+permissions:
+  contents: read
+
+jobs:
+  test:
+    name: Comprobar API y backend
+    runs-on: ubuntu-latest
+
+    steps:
+      # Descargo el contenido de la rama que se está validando.
+      - name: Obtener código del repositorio
+        uses: actions/checkout@v7.0.1
+
+      # Preparo la versión de Python definida para el proyecto.
+      - name: Configurar Python
+        uses: actions/setup-python@v7.1.0
+        with:
+          python-version: "3.12"
+
+      # Instalo las dependencias necesarias para ejecutar la API y sus pruebas.
+      - name: Instalar dependencias
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -r backend/requirements-dev.txt
+
+      # Compruebo que los archivos Python puedan compilarse.
+      - name: Comprobar sintaxis Python
+        run: |
+          python -m compileall -q backend tests
+
+      # Ejecuto las pruebas del backend, incluidas las del endpoint de salud.
+      - name: Ejecutar pruebas backend
+        run: |
+          python -m pytest tests/backend -v
