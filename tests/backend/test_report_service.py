@@ -182,7 +182,8 @@ def test_registration_creates_next_volume_when_previous_is_exhausted(
     previous_person = prepared_session.scalar(
         select(ReportPerson).where(ReportPerson.report_id == previous.id)
     )
-    previous.status = "REGISTERED"
+    # Registro primero la asignación mientras el informe todavía es borrador.
+    # Así preparo el historial físico respetando las mismas reglas del servicio.
     prepared_session.add(
         FolioEntry(
             report_id=previous.id,
@@ -190,6 +191,10 @@ def test_registration_creates_next_volume_when_previous_is_exhausted(
             folio_slot_id=last_slot.id,
         )
     )
+    prepared_session.commit()
+
+    # Marco el informe como registrado después de guardar su asignación física.
+    previous.status = "REGISTERED"
     prepared_session.commit()
 
     next_report = create_report(prepared_session, book)
