@@ -73,6 +73,28 @@ def test_database_rejects_invalid_folio_and_slot_numbers(engine):
         else:
             raise AssertionError("La base aceptó un folio fuera del rango 1–200.")
 
+        # Inserto un folio válido para comprobar también el límite de sus posiciones.
+        folio_id = connection.execute(
+            text(
+                "INSERT INTO folios (volume_id, folio_number) "
+                "VALUES (:volume_id, 1) RETURNING id"
+            ),
+            {"volume_id": volume_id},
+        ).scalar_one()
+
+        try:
+            connection.execute(
+                text(
+                    "INSERT INTO folio_slots (folio_id, slot_number) "
+                    "VALUES (:folio_id, 26)"
+                ),
+                {"folio_id": folio_id},
+            )
+        except IntegrityError:
+            pass
+        else:
+            raise AssertionError("La base aceptó una posición fuera del rango 1–25.")
+
 
 def test_model_defines_unique_physical_assignment_and_composite_person_key():
     """Verifico las restricciones que evitan duplicar personas y posiciones."""
