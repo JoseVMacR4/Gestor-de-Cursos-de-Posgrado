@@ -90,9 +90,6 @@ La selección exacta del mecanismo para servir los archivos compilados de React,
 
 ## 2. Estado actual del proyecto
 
-- **Fecha de actualización de este documento:** 2026-11-30.
-- **Fase plan## 2. Estado actual del proyecto
-
 - **Fecha de actualización:** 2026-11-30.
 - **Fase prioritaria:** Fase 1 — entrega prevista para el 10/12/2026 (faltan 10 días calendario).
 - **Repositorio:** `JoseVMacR4/Gestor-de-Cursos-de-Posgrado`.
@@ -131,6 +128,8 @@ Las tareas se consideran pendientes hasta que exista implementación y pruebas v
 - Para `CER-01`: se requiere el diseño oficial del certificado, el formato de impresión de cuartillas/libros y las imágenes oficiales de firmas/sellos.
 - Para `SYS-05`: validar compatibilidad de pywebview/WebView2 en Windows 10/11, dependencias de empaquetado, rutas de datos y ejecución sin Internet.
 - Para uso desde USB: probar permisos, cierre seguro, persistencia y recuperación ante desconexión accidental.
+
+---
 
 ## 3. Decisiones aprobadas e historial cronológico
 
