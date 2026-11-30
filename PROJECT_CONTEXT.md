@@ -93,10 +93,11 @@ La selección exacta del mecanismo para servir los archivos compilados de React,
 - **Fecha de actualización:** 2026-11-30.
 - **Fase prioritaria:** Fase 1 — entrega prevista para el 10/12/2026 (faltan 10 días calendario).
 - **Repositorio:** `JoseVMacR4/Gestor-de-Cursos-de-Posgrado`.
-- **Rama remota revisada:** `main`. La rama de trabajo para esta actualización documental es `feature/docs-project-context-sync`.
-- **Último commit en `main` revisado:** `81e3c27f9344ea26687ec7330198831e8f64de70` — “Actualizado nueva arquitectura, creado DECISIONS, añadido modelo de informe final” (2026-11-30).
-- **Estado local:** el usuario confirmó que su copia local coincide con el remoto y que no hay avances adicionales.
-- **Estado de arquitectura:** aprobada; aún no implementada.
+- **Rama de trabajo revisada:** `feature/sys-01-database-model`.
+- **Último commit de implementación:** `a2dcd3243873e2bdd027107e7a81466437433038` — `test(sys-01): preparar informe previo antes de registrarlo`.
+- **Estado de `main`:** no se ha modificado ni fusionado esta rama.
+- **Estado local:** no se ha verificado una copia local durante esta actualización documental.
+- **Estado de arquitectura:** aprobada; la arquitectura de la aplicación aún está pendiente de implementación.
 
 ### 2.1 Qué está aprobado
 
@@ -108,15 +109,19 @@ La selección exacta del mecanismo para servir los archivos compilados de React,
 
 ### 2.2 Qué está implementado
 
-No hay código de aplicación implementado o publicado en el repositorio revisado. Solo se encuentran documentos de proyecto y material de referencia. El usuario confirma que su copia local está en el mismo estado.
+**SYS-01 — Modelo de datos y asignación física:** implementado en `feature/sys-01-database-model`. Incluye nueve modelos SQLAlchemy, persistencia SQLite, migraciones incrementales hasta la versión 3, generación de la estructura física de tomos/folios/posiciones, servicio transaccional de registro y asignación física de personas, y protección de informes registrados mediante triggers SQLite.
+
+La última ejecución de GitHub Actions (`46488609620`) terminó correctamente: 43 pruebas aprobadas, 0 fallidas; instalación de dependencias y verificación de sintaxis Python también correctas. [Consultar CI](https://github.com/JoseVMacR4/Gestor-de-Cursos-de-Posgrado/actions/runs/46488609620).
+
+**No implementado todavía:** interfaz React, API completa FastAPI, ventana pywebview, autenticación/login y empaquetado de escritorio.
 
 ### 2.3 Qué está en curso
 
-No hay requerimientos de implementación en curso. La siguiente tarea propuesta es `SYS-01` (Modelado de Base de Datos), pendiente de iniciar siguiendo el protocolo de aprobación.
+No hay otro requerimiento en implementación en este momento. SYS-01 está terminado y validado en su rama de trabajo; queda pendiente decidir su integración con `main`.
 
 ### 2.4 Qué está pendiente
 
-- **Fase 1 — entrega 10/12/2026:** `SYS-01` Modelado de Base de Datos; `SYS-02` Arquitectura del Proyecto; `SYS-03` Seguridad y Login Local; `MAE-01` CRUD Libros y tomos; `MAE-02` CRUD Folios Operativos y números/posiciones.
+- **Fase 1 — entrega 10/12/2026:** `SYS-02` Arquitectura del Proyecto; `SYS-03` Seguridad y Login Local; `MAE-01` CRUD Libros y tomos; `MAE-02` CRUD Folios Operativos y números/posiciones. `SYS-01` está implementado y validado.
 - **Fase 2 — entrega 11/01/2027:** `INF-01` Importar Informe Final (`.docx`); `INF-02` Registrar Informe Final; `INF-03` Mostrar Informe Final; `INF-04` Editar Informe Final; `SYS-04` Motor de Respaldo Local.
 - **Fase 3 — entrega 29/01/2027:** `CER-01` Motor de Generación PDF de Certificados; `CER-02` Gestión de Datos y Firmas; `CER-03` Exportación Masiva; `SYS-05` Empaquetado y Distribución.
 
@@ -315,12 +320,12 @@ Cualquier cambio en estos elementos requiere seguir el protocolo de aprobación 
 6. No ejecutar cambios, instalar dependencias, generar código ni modificar archivos del repositorio hasta que el protocolo del proyecto indique que corresponde y el usuario haya aprobado el paso necesario.
 7. Mantener intactas las reglas de negocio y el alcance funcional, salvo nueva aprobación expresa.
 8. Garantizar que las decisiones de implementación respeten el funcionamiento 100 % offline.
-9. Antes de comenzar `SYS-01`, confirmar el estado actual y verificar si existen avances previos de modelado de datos. No duplicar trabajo ya realizado.
+9. Antes de comenzar un requerimiento, confirmar su estado real y verificar si existen avances previos. No duplicar trabajo ya realizado.
 10. Después de cada decisión o requerimiento implementado, actualizar la documentación aplicable, registrar pruebas y solicitar las aprobaciones previstas por el protocolo.
 
 ### Próxima acción conocida
 
-**Iniciar la preparación de `SYS-01` (Modelado de Base de Datos)**, después de sincronizar este contexto documental. El repositorio no contiene implementación previa y el usuario confirmó que la copia local está igual. La primera sesión deberá levantar el modelo de entidades, relaciones, campos y restricciones de negocio, presentar una propuesta antes de tocar código y seguir el protocolo de aprobación paso a paso.
+**Iniciar `SYS-02` (Arquitectura del Proyecto)**. SYS-01 ya está implementado y validado en `feature/sys-01-database-model` (43 pruebas aprobadas, 0 fallidas en CI). Antes de comenzar SYS-02, revisar su requerimiento y los documentos de arquitectura aprobados; presentar la propuesta técnica y los cambios concretos para aprobación antes de modificar código. No fusionar la rama de SYS-01 con `main` sin autorización expresa.
 
 ---
 

@@ -62,6 +62,76 @@
 - **Fecha de aprobación:** 2026-11-30.
 - **Commit:** `81e3c27f9344ea26687ec7330198831e8f64de70`.
 
+
+## [2026-11-30] Implementación y validación de SYS-01
+
+- **Contexto:** Se completó la implementación del modelo de datos y las reglas de asignación física aprobadas para SYS-01.
+
+- **Implementación:**
+  - Nueve modelos SQLAlchemy y sus relaciones de persistencia.
+  - Migraciones incrementales SQLite hasta la versión 3.
+  - Creación de tomos, folios y posiciones físicas.
+  - Servicio transaccional de registro y asignación física de profesores y cursistas.
+  - Protección de informes registrados mediante triggers SQLite.
+
+- **Protecciones aplicadas:**
+  - Impedir eliminar informes registrados y modificar sus datos protegidos; solo el título permanece editable.
+  - Impedir altas/bajas de personas y cambios de orden, correlativo y datos académicos protegidos.
+  - Permitir la edición de nombres y carnés; para cursistas, también procedencia y especialidad.
+  - Impedir cambios en asignaciones físicas y proteger la estructura física que ya contiene registros.
+
+- **Validación:**
+  - Workflow: `validate-sys-01.yml`.
+  - GitHub Actions: SUCCESS.
+  - 43 pruebas aprobadas; 0 fallidas.
+  - Instalación de dependencias y verificación de sintaxis Python: correctas.
+  - Ejecución: [46488609620](https://github.com/JoseVMacR4/Gestor-de-Cursos-de-Posgrado/actions/runs/46488609620).
+
+- **Rama:** `feature/sys-01-database-model`.
+- **Commit de implementación:** `a2dcd3243873e2bdd027107e7a81466437433038`.
+- **Estado:** IMPLEMENTADO Y VALIDADO EN CI. La rama no se ha fusionado con `main`.
+
+---
+
+## [2026-11-30] Modelo de datos SYS-01 y asignación física de informes
+
+- **Contexto:**
+  Se requiere definir la persistencia de libros, tomos, folios, posiciones,
+  informes finales, profesores y cursistas, manteniendo la correspondencia
+  entre el registro digital y los libros físicos.
+
+- **Decisión aprobada:**
+  Se establece un modelo relacional con las entidades `users`, `books`,
+  `volumes`, `folios`, `folio_slots`, `reports`, `report_persons`,
+  `folio_entries` y `report_approvals`.
+
+- **Reglas principales:**
+  - Cada libro corresponde a un año.
+  - Cada tomo contiene 200 folios y cada folio 25 posiciones físicas.
+  - Cada informe comienza en la posición 1 del primer folio no utilizado.
+  - Las personas se asignan consecutivamente: profesores primero y cursistas después.
+  - El primer profesor es el profesor principal.
+  - El correlativo impreso comienza en 1 por informe y continúa entre folios.
+  - La posición física vuelve a 1 al cambiar de folio.
+  - Los espacios sobrantes del último folio de un informe no se reutilizan.
+  - Al agotarse un tomo, la asignación continúa en el siguiente tomo del libro.
+  - El número de participantes cuenta exclusivamente a los cursistas.
+  - Tras el registro definitivo no se eliminan informes ni personas, no se
+    modifica la asignación física y solo se permiten las ediciones personales
+    y del título expresamente definidas.
+
+- **Integridad:**
+  Se establecen restricciones de unicidad, claves foráneas y rangos, junto con
+  validaciones transaccionales para la creación de tomos/folios/posiciones,
+  asignación de personas, consistencia entre informe y ubicación y protección
+  de informes registrados.
+
+- **Documento técnico:** `docs/SYS-01-MODELO-DATOS.md`.
+- **Estado del diseño:** APROBADO.
+- **Estado de implementación:** IMPLEMENTADO Y VALIDADO; detalle y evidencia registrados en la entrada de finalización SYS-01 del 2026-11-30.
+- **Aprobada por:** Usuario.
+- **Fecha de aprobación:** 2026-11-30.
+
 ---
 
 ## [2026-11-24] Reglas de jerarquía y numeración de registros
