@@ -4,7 +4,7 @@
 **Requerimiento:** SYS-01 — Database Modeling  
 **Versión del diseño:** 1.0  
 **Fecha:** 2026-11-30  
-**Estado:** Diseño aprobado por el usuario; pendiente de implementación.
+**Estado:** Implementado y validado mediante CI; documentación técnica actualizada el 2026-11-30.
 
 ## 1. Objetivo
 
@@ -375,16 +375,19 @@ Las siguientes reglas requieren validaciones transaccionales del backend, porque
 
 ### 7.3 Protección de informes registrados
 
-La protección se implementará en los servicios de negocio y se reforzará con restricciones o triggers SQLite cuando corresponda.
+La protección está implementada mediante triggers SQLite incorporados en la migración 3 (`0003_protect_registered_reports.py`). El servicio de registro guarda primero las asignaciones físicas y cambia el informe a `REGISTERED` al final de la transacción, para que las inserciones legítimas ocurran mientras el informe sigue en borrador.
 
 Un informe `REGISTERED`:
 - No se elimina ni se anula.
-- No cambia de libro ni de ubicación física.
-- No cambia el orden ni el número correlativo de personas.
-- No admite altas ni bajas de personas.
-- Solo permite editar el título y los campos personales autorizados.
+- No cambia de libro, curso académico, actividad, sede, horas, fechas, créditos, dictamen, estado ni fecha de registro.
+- Solo permite modificar su título.
+- No admite altas ni bajas de profesores o cursistas.
+- Permite modificar nombres y carnés; para cursistas también procedencia y especialidad.
+- No permite modificar notas, horas, créditos, tipo de persona, orden ni correlativo.
+- No permite insertar, modificar ni eliminar sus asignaciones físicas.
+- Protege los folios, posiciones y tomos que contienen asignaciones de informes registrados, así como el año del libro cuando tiene informes registrados.
 
-La edición de campos personales no debe alterar las asignaciones físicas.
+La protección se aplica en la base de datos mediante triggers SQLite. No se añadieron operaciones CRUD ni protecciones para `report_approvals`, que quedaron fuera del alcance implementado.
 
 ## 8. Consultas derivadas
 
@@ -430,27 +433,28 @@ La plantilla visual definitiva y el proceso PDF se implementarán en los requeri
 - Centralizar la creación de tomos, folios y posiciones en servicios.
 - Verificar la integridad física del esquema mediante pruebas.
 
-## 11. Pruebas requeridas para SYS-01
+## 11. Validación de SYS-01
 
-- Crear libro y validar unicidad del año.
-- Crear tomo y verificar 200 folios y 5.000 posiciones.
-- Verificar 25 posiciones por folio.
-- Asignar informe de 1 persona.
-- Asignar informe de 25 personas.
-- Asignar informe de 26 personas.
-- Asignar informe de 48 personas.
-- Registrar dos informes consecutivos y verificar que no reutilizan posiciones sobrantes.
-- Verificar reinicio del correlativo para cada informe.
-- Verificar continuidad del correlativo entre folios.
-- Verificar creación de un nuevo tomo al agotar el anterior.
-- Verificar cálculo de participantes contando solo cursistas.
-- Verificar que no se dupliquen posiciones ni personas.
-- Verificar restricciones de edición y eliminación después del registro.
-- Verificar reversión completa si falla una asignación.
+La implementación de SYS-01 fue validada mediante GitHub Actions.
+
+**Resultado de la última ejecución:**
+- Workflow: `validate-sys-01.yml`.
+- Ejecución: `46488609620`.
+- Estado: SUCCESS.
+- Pruebas automatizadas: 43 aprobadas.
+- Pruebas fallidas: 0.
+- Verificación de sintaxis Python: correcta.
+- Instalación de dependencias del entorno de CI: correcta.
+
+La validación incluye los modelos, las migraciones, la creación de la estructura física, las asignaciones de personas a informes y las protecciones de los informes registrados.
+
+[Consultar ejecución de CI](https://github.com/JoseVMacR4/Gestor-de-Cursos-de-Posgrado/actions/runs/46488609620)
+
+La validación confirma el estado de SYS-01 en el entorno de CI. No implica que la interfaz de usuario, la API completa o la aplicación de escritorio estén implementadas.
 
 ## 12. Fuera del alcance de SYS-01
 
-Este documento define el modelo de persistencia. No implementa todavía:
+Este documento define el modelo de persistencia y registra su implementación. No incluye:
 
 - Interfaz de usuario.
 - API REST.

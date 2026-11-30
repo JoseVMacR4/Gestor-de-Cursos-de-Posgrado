@@ -63,6 +63,36 @@
 - **Commit:** `81e3c27f9344ea26687ec7330198831e8f64de70`.
 
 
+## [2026-11-30] Implementación y validación de SYS-01
+
+- **Contexto:** Se completó la implementación del modelo de datos y las reglas de asignación física aprobadas para SYS-01.
+
+- **Implementación:**
+  - Nueve modelos SQLAlchemy y sus relaciones de persistencia.
+  - Migraciones incrementales SQLite hasta la versión 3.
+  - Creación de tomos, folios y posiciones físicas.
+  - Servicio transaccional de registro y asignación física de profesores y cursistas.
+  - Protección de informes registrados mediante triggers SQLite.
+
+- **Protecciones aplicadas:**
+  - Impedir eliminar informes registrados y modificar sus datos protegidos; solo el título permanece editable.
+  - Impedir altas/bajas de personas y cambios de orden, correlativo y datos académicos protegidos.
+  - Permitir la edición de nombres y carnés; para cursistas, también procedencia y especialidad.
+  - Impedir cambios en asignaciones físicas y proteger la estructura física que ya contiene registros.
+
+- **Validación:**
+  - Workflow: `validate-sys-01.yml`.
+  - GitHub Actions: SUCCESS.
+  - 43 pruebas aprobadas; 0 fallidas.
+  - Instalación de dependencias y verificación de sintaxis Python: correctas.
+  - Ejecución: [46488609620](https://github.com/JoseVMacR4/Gestor-de-Cursos-de-Posgrado/actions/runs/46488609620).
+
+- **Rama:** `feature/sys-01-database-model`.
+- **Commit de implementación:** `a2dcd3243873e2bdd027107e7a81466437433038`.
+- **Estado:** IMPLEMENTADO Y VALIDADO EN CI. La rama no se ha fusionado con `main`.
+
+---
+
 ## [2026-11-30] Modelo de datos SYS-01 y asignación física de informes
 
 - **Contexto:**
@@ -97,7 +127,8 @@
   de informes registrados.
 
 - **Documento técnico:** `docs/SYS-01-MODELO-DATOS.md`.
-- **Estado:** DISEÑO APROBADO; implementación y pruebas pendientes.
+- **Estado del diseño:** APROBADO.
+- **Estado de implementación:** IMPLEMENTADO Y VALIDADO; detalle y evidencia registrados en la entrada de finalización SYS-01 del 2026-11-30.
 - **Aprobada por:** Usuario.
 - **Fecha de aprobación:** 2026-11-30.
 
