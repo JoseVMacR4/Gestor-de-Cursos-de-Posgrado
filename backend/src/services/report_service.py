@@ -313,6 +313,11 @@ def register_report(session: Session, report_id: int) -> Report:
                 folio_index += 1
                 slot_index = 0
 
+        # Guardo las asignaciones mientras el informe todavía está en borrador.
+        # Así, el trigger de protección no confunde estas inserciones legítimas
+        # con modificaciones posteriores de un informe ya registrado.
+        session.flush()
+
         # Cambio el estado al final: solo se registra cuando todas las personas
         # ya tienen una asignación física válida.
         report.status = "REGISTERED"
