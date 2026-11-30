@@ -53,8 +53,8 @@ def test_initial_migration_creates_all_nine_model_tables(engine):
     # Uso la metadata real, no una tabla ficticia, en una base temporal.
     version = apply_migrations(engine, Base.metadata)
 
-    assert version == 2
-    assert get_schema_version(engine) == 2
+    assert version == 3
+    assert get_schema_version(engine) == 3
 
     # Compruebo que la migración haya creado todas las entidades registradas.
     assert set(inspect(engine).get_table_names()) == set(Base.metadata.tables)
@@ -65,10 +65,9 @@ def test_initial_migration_is_not_applied_twice(engine):
     apply_migrations(engine, Base.metadata)
     version = apply_migrations(engine, Base.metadata)
 
-    assert version == 2
-    assert get_schema_version(engine) == 2
+    assert version == 3
+    assert get_schema_version(engine) == 3
     assert set(inspect(engine).get_table_names()) == set(Base.metadata.tables)
-
 
 
 def test_second_migration_preserves_existing_reports_and_assignments(engine):
@@ -171,7 +170,7 @@ def test_second_migration_preserves_existing_reports_and_assignments(engine):
         connection.exec_driver_sql("PRAGMA user_version = 1")
 
     # La migración debe permitir los campos opcionales sin perder las relaciones.
-    assert apply_migrations(engine, Base.metadata) == 2
+    assert apply_migrations(engine, Base.metadata) == 3
 
     with engine.connect() as connection:
         report = connection.execute(
