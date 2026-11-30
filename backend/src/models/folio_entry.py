@@ -30,5 +30,9 @@ class FolioEntry(Base):
 
     # Las relaciones permiten recorrer la asignación hasta sus datos de origen.
     report: Mapped["Report"] = relationship(back_populates="entries")
-    person: Mapped["ReportPerson"] = relationship(back_populates="folio_entry")
+    # La clave compuesta garantiza la pertenencia; esta relación solo consulta.
+    person: Mapped["ReportPerson"] = relationship(
+        back_populates="folio_entry",
+        viewonly=True,
+    )
     slot: Mapped["FolioSlot"] = relationship(back_populates="entry")

@@ -1,7 +1,10 @@
 """Compruebo que el modelo SQLAlchemy registra las nueve tablas y sus reglas."""
 
+import warnings
+
 from sqlalchemy import inspect, text
-from sqlalchemy.exc import IntegrityError
+from sqlalchemy.exc import IntegrityError, SAWarning
+from sqlalchemy.orm import configure_mappers
 
 from backend.src.models import (
     Base,
@@ -295,3 +298,159 @@ def test_model_classes_match_the_expected_tables():
     assert ReportPerson.__tablename__ == "report_persons"
     assert FolioEntry.__tablename__ == "folio_entries"
     assert ReportApproval.__tablename__ == "report_approvals"
+
+
+
+def test_draft_report_can_be_created_without_general_fields(engine):
+    """Permito iniciar un borrador sin haber completado los datos generales."""
+    Base.metadata.create_all(engine)
+
+    with engine.begin() as connection:
+        report_id = connection.execute(
+            text(
+                "INSERT INTO reports (status, created_at) "
+                "VALUES ('DRAFT', CURRENT_TIMESTAMP) RETURNING id"
+            )
+        ).scalar_one()
+
+    assert report_id > 0
+
+
+def test_draft_report_can_be_partially_completed(engine):
+    """Permito guardar un borrador con solo algunos datos generales."""
+    Base.metadata.create_all(engine)
+
+    with engine.begin() as connection:
+        connection.execute(
+            text(
+                "INSERT INTO reports (title, activity_type, status, created_at) "
+                "VALUES ('Título provisional', 'Curso', 'DRAFT', CURRENT_TIMESTAMP)"
+            )
+        )
+
+
+def test_registered_report_requires_all_general_fields(engine):
+    """Impido que un informe incompleto pase directamente a REGISTERED."""
+    Base.metadata.create_all(engine)
+
+    with engine.begin() as connection:
+        try:
+            with connection.begin_nested():
+                # Primero guardo el borrador y después intento registrarlo incompleto.
+                report_id = connection.execute(
+                    text(
+                        "INSERT INTO reports (status, created_at) "
+                        "VALUES ('DRAFT', CURRENT_TIMESTAMP) RETURNING id"
+                    )
+                ).scalar_one()
+                connection.execute(
+                    text(
+                        "UPDATE reports SET status = 'REGISTERED', "
+                        "registered_at = CURRENT_TIMESTAMP WHERE id = :report_id"
+                    ),
+                    {"report_id": report_id},
+                )
+        except IntegrityError:
+            pass
+        else:
+            raise AssertionError(
+                "La base permitió registrar un informe sin sus datos obligatorios."
+            )
+
+
+def test_registered_report_accepts_complete_general_fields(engine):
+    """Acepto el estado REGISTERED cuando todos los datos generales están presentes."""
+    Base.metadata.create_all(engine)
+
+    with engine.begin() as connection:
+        book_id = connection.execute(
+            text(
+                "INSERT INTO books (year, created_at) "
+                "VALUES (2026, CURRENT_TIMESTAMP) RETURNING id"
+            )
+        ).scalar_one()
+        connection.execute(
+            text(
+                "INSERT INTO reports "
+                "(book_id, academic_year, activity_type, title, executing_cems, "
+                "venue, execution_level, teaching_hours, start_date, end_date, "
+                "student_credits, ruling, status, registered_at, created_at) "
+                "VALUES (:book_id, '2026', 'Curso', 'Informe completo', 'CEMS', "
+                "'Sede', 'Nacional', 10, '2026-01-01', '2026-01-02', 2, "
+                "'Dictamen', 'REGISTERED', CURRENT_TIMESTAMP, CURRENT_TIMESTAMP)"
+            ),
+            {"book_id": book_id},
+        )
+
+
+def test_sqlalchemy_relationships_configure_without_overlap_warnings():
+    """Compruebo que las relaciones no generen advertencias de escritura compartida."""
+    with warnings.catch_warnings(record=True) as captured:
+        warnings.simplefilter("always", SAWarning)
+        configure_mappers()
+
+    overlap_warnings = [
+        warning for warning in captured
+        if issubclass(warning.category, SAWarning)
+        and "overlap" in str(warning.message).lower()
+    ]
+    assert overlap_warnings == []
+
+
+def test_folio_entry_relationships_are_readable_and_consistent(engine, session_factory):
+    """Consulto el informe y la persona desde la asignación física guardada."""
+    from datetime import date
+
+    # Preparo las tablas y creo los objetos relacionados en una sesión aislada.
+    Base.metadata.create_all(engine)
+    with session_factory() as session:
+        book = Book(year=2026)
+        report = Report(
+            book=book,
+            academic_year="2026",
+            activity_type="Curso",
+            title="Informe de relaciones",
+            executing_cems="CEMS",
+            venue="Sede",
+            execution_level="Nacional",
+            teaching_hours=10,
+            start_date=date(2026, 1, 1),
+            end_date=date(2026, 1, 2),
+            student_credits=2,
+            ruling="Dictamen",
+        )
+        person = ReportPerson(
+            report=report,
+            person_type="PROFESSOR",
+            sequence_number=1,
+            full_name="Profesor de prueba",
+            identity_card="ID-REL-1",
+        )
+        volume = Volume(book=book, volume_number=1)
+        folio = Folio(volume=volume, folio_number=1)
+        slot = FolioSlot(folio=folio, slot_number=1)
+
+        session.add_all([report, person, slot])
+        session.flush()
+
+        # Establezco las claves explícitamente; la persona se consulta por relación.
+        entry = FolioEntry(
+            report_id=report.id,
+            report_person_id=person.id,
+            folio_slot_id=slot.id,
+        )
+        session.add(entry)
+        session.flush()
+        entry_id = entry.id
+        person_id = person.id
+        report_id = report.id
+        session.expire_all()
+
+        stored_entry = session.get(FolioEntry, entry_id)
+        stored_person = session.get(ReportPerson, person_id)
+        stored_report = session.get(Report, report_id)
+
+        assert stored_entry.person.id == person_id
+        assert stored_entry.report.id == report_id
+        assert stored_person.folio_entry.id == entry_id
+        assert stored_report.entries[0].id == entry_id

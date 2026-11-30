@@ -50,4 +50,8 @@ class ReportPerson(Base):
 
     # El informe organiza las personas y cada persona puede tener una asignación.
     report: Mapped["Report"] = relationship(back_populates="persons")
-    folio_entry: Mapped["FolioEntry | None"] = relationship(back_populates="person")
+    # Consulto la asignación física sin administrar sus claves foráneas compartidas.
+    folio_entry: Mapped["FolioEntry | None"] = relationship(
+        back_populates="person",
+        viewonly=True,
+    )

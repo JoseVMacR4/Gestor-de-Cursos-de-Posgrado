@@ -7,16 +7,18 @@ from sqlalchemy import Engine, MetaData
 # Mantengo las migraciones ordenadas por su número de versión.
 MIGRATIONS = (
     (1, "backend.migrations.0001_initial_schema"),
+    (2, "backend.migrations.0002_draft_reports"),
 )
 
 
 def apply_migrations(engine: Engine, metadata: MetaData) -> int:
     """Aplico en orden las migraciones que todavía no tiene la base de datos."""
-    with engine.begin() as connection:
-        # Consulto qué versión del esquema está instalada actualmente.
+    with engine.connect() as connection:
+        # Consulto la versión y cierro la transacción de lectura.
         current_version = int(
             connection.exec_driver_sql("PRAGMA user_version").scalar_one()
         )
+        connection.commit()
 
         latest_version = MIGRATIONS[-1][0] if MIGRATIONS else 0
 
@@ -31,14 +33,44 @@ def apply_migrations(engine: Engine, metadata: MetaData) -> int:
             if version <= current_version:
                 continue
 
-            # Cargo la migración correspondiente a la siguiente versión.
             migration = import_module(module_path)
-            migration.upgrade(connection, metadata)
-
-            # Registro la versión dentro de la misma transacción.
-            connection.exec_driver_sql(
-                f"PRAGMA user_version = {version}"
+            needs_foreign_keys_off = getattr(
+                migration, "requires_foreign_keys_off", False
             )
-            current_version = version
+
+            if needs_foreign_keys_off:
+                # SQLite solo permite cambiar esta opción fuera de una transacción.
+                connection.exec_driver_sql("PRAGMA foreign_keys = OFF")
+                connection.commit()
+                # Evito que el renombrado temporal cambie las referencias existentes.
+                connection.exec_driver_sql("PRAGMA legacy_alter_table = ON")
+                connection.commit()
+
+            try:
+                # Cada versión y su número quedan confirmados en una sola transacción.
+                with connection.begin():
+                    migration.upgrade(connection, metadata)
+
+                    if needs_foreign_keys_off:
+                        # Verifico que la reconstrucción no haya dejado referencias rotas.
+                        violations = connection.exec_driver_sql(
+                            "PRAGMA foreign_key_check"
+                        ).all()
+                        if violations:
+                            raise RuntimeError(
+                                "La migración produjo referencias foráneas inválidas."
+                            )
+
+                    connection.exec_driver_sql(
+                        f"PRAGMA user_version = {version}"
+                    )
+                current_version = version
+            finally:
+                if needs_foreign_keys_off:
+                    # Restauro la configuración normal incluso si la migración falla.
+                    connection.exec_driver_sql("PRAGMA legacy_alter_table = OFF")
+                    connection.commit()
+                    connection.exec_driver_sql("PRAGMA foreign_keys = ON")
+                    connection.commit()
 
     return current_version
