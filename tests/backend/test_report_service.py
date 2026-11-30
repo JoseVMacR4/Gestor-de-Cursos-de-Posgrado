@@ -268,6 +268,35 @@ def test_registration_rejects_missing_student_data(prepared_session):
     assert prepared_session.get(Report, report.id).status == "DRAFT"
 
 
+def test_registration_compacts_correlatives_without_changing_person_order(
+    prepared_session,
+):
+    """Convierto correlativos con huecos a una secuencia continua y conservo el orden."""
+    book = create_book(prepared_session)
+    create_volume(prepared_session, book.id, 1)
+    report = create_report(prepared_session, book, student_count=2)
+    persons = prepared_session.scalars(
+        select(ReportPerson)
+        .where(ReportPerson.report_id == report.id)
+        .order_by(ReportPerson.sequence_number)
+    ).all()
+
+    # Simulo un borrador donde se eliminaron personas y quedaron huecos.
+    persons[0].sequence_number = 2
+    persons[1].sequence_number = 7
+    persons[2].sequence_number = 11
+    prepared_session.commit()
+
+    register_report(prepared_session, report.id)
+    assignments = get_assignments(prepared_session, report.id)
+
+    assert [row[0] for row in assignments] == [1, 2, 3]
+    assert [
+        prepared_session.get(ReportPerson, person.id).full_name
+        for person in persons
+    ] == ["Profesor 1", "Cursista 1", "Cursista 2"]
+
+
 def test_registered_report_cannot_be_registered_twice(prepared_session):
     """Evito que el mismo informe reciba una segunda asignación física."""
     book = create_book(prepared_session)

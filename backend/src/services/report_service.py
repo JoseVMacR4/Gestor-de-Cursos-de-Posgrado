@@ -244,9 +244,19 @@ def register_report(session: Session, report_id: int) -> Report:
         ).all()
         _validate_report(report, persons)
 
+        # Renumero en dos pasos para no chocar con la restricción UNIQUE
+        # si el borrador tiene huecos o sus correlativos no empiezan en 1.
+        # El desplazamiento mantiene todos los valores temporales positivos.
+        current_max = max(person.sequence_number for person in persons)
+        temporary_offset = current_max + len(persons) + 1
+        for person in persons:
+            person.sequence_number += temporary_offset
+        session.flush()
+
         # Asigno el correlativo de impresión consecutivo, sin cambiar el orden.
         for sequence_number, person in enumerate(persons, start=1):
             person.sequence_number = sequence_number
+        session.flush()
 
         # Recupero la estructura física y averiguo dónde terminó el informe previo.
         physical_folios = _get_physical_folios(session, book.id)
