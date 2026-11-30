@@ -1,0 +1,93 @@
+/* Estilos base para la primera comprobación visual de React. */
+:root {
+  font-family: Inter, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  color: #17324d;
+  background: #f3f6f9;
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  min-width: 320px;
+  min-height: 100vh;
+}
+
+#root {
+  min-height: 100vh;
+}
+
+.app-shell {
+  display: grid;
+  min-height: 100vh;
+  place-items: center;
+  padding: 2rem;
+}
+
+.welcome-panel {
+  width: min(100%, 760px);
+  padding: clamp(2rem, 5vw, 4rem);
+  background: #ffffff;
+  border: 1px solid #dce5ed;
+  border-radius: 18px;
+  box-shadow: 0 18px 48px rgb(23 50 77 / 8%);
+}
+
+.eyebrow {
+  margin: 0 0 0.75rem;
+  color: #50718e;
+  font-size: 0.8rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+h1 {
+  margin: 0;
+  font-size: clamp(1.8rem, 4vw, 2.75rem);
+  line-height: 1.2;
+}
+
+.welcome-message {
+  max-width: 56ch;
+  margin: 1.25rem 0 0;
+  color: #526779;
+  font-size: 1.05rem;
+  line-height: 1.7;
+}
+
+.status-indicator {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  margin-top: 2rem;
+  padding: 0.65rem 0.9rem;
+  color: #236446;
+  background: #edf8f1;
+  border-radius: 999px;
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+
+.status-dot {
+  width: 0.55rem;
+  height: 0.55rem;
+  background: #35a66b;
+  border-radius: 50%;
+}
+
+@media (max-width: 480px) {
+  .app-shell {
+    padding: 1rem;
+  }
+
+  .welcome-panel {
+    padding: 1.5rem;
+  }
+}
