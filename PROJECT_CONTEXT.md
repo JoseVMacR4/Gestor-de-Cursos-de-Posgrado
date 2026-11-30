@@ -4,7 +4,7 @@
 >
 > Propósito: permitir que cualquier modelo o desarrollador retome el proyecto conociendo qué se decidió, qué se implementó, qué está pendiente y cuáles son las reglas que no deben alterarse.
 >
-> **Nota sobre el estado:** la arquitectura web local fue aprobada por el usuario el 2026-11-30. El usuario indicó que el estado operativo del proyecto había cambiado, pero todavía no ha proporcionado el detalle de esos cambios. Por eso, los datos de avance del repositorio, rama, commits y requerimientos implementados quedan expresamente pendientes de confirmación. No deben inferirse a partir del estado histórico del 2026-11-24.
+> **Nota sobre el estado (2026-11-30):** el usuario confirmó que el contenido del repositorio remoto coincide con su copia local y que no existen avances adicionales de implementación. La arquitectura web local está aprobada, pero aún no hay código de aplicación. El estado descrito abajo refleja la revisión del repositorio.
 
 ---
 
@@ -91,63 +91,46 @@ La selección exacta del mecanismo para servir los archivos compilados de React,
 ## 2. Estado actual del proyecto
 
 - **Fecha de actualización de este documento:** 2026-11-30.
-- **Fase planificada según el último contexto disponible:** Fase 1 — Diseño y arquitectura.
-- **Estado operativo real:** pendiente de actualización por el usuario. El usuario indicó que el estado del proyecto cambió desde el último registro, pero todavía no especificó qué funcionalidades, archivos, ramas, commits o tareas avanzaron.
-- **Estado de la decisión arquitectónica:** aprobada el 2026-11-30; todavía no debe confundirse con implementación técnica completada.
-- **Rama activa actual:** pendiente de confirmar. El último registro histórico disponible indicaba `main`, pero no debe asumirse que sigue siendo la rama activa.
-- **Último commit actual:** pendiente de confirmar. El último contexto solo registraba como antecedente la inicialización de la documentación base y la definición del stack tecnológico, sin hash.
+- **Fase plan## 2. Estado actual del proyecto
+
+- **Fecha de actualización:** 2026-11-30.
+- **Fase prioritaria:** Fase 1 — entrega prevista para el 10/12/2026 (faltan 10 días calendario).
+- **Repositorio:** `JoseVMacR4/Gestor-de-Cursos-de-Posgrado`.
+- **Rama remota revisada:** `main`. La rama de trabajo para esta actualización documental es `feature/docs-project-context-sync`.
+- **Último commit en `main` revisado:** `81e3c27f9344ea26687ec7330198831e8f64de70` — “Actualizado nueva arquitectura, creado DECISIONS, añadido modelo de informe final” (2026-11-30).
+- **Estado local:** el usuario confirmó que su copia local coincide con el remoto y que no hay avances adicionales.
+- **Estado de arquitectura:** aprobada; aún no implementada.
 
 ### 2.1 Qué está aprobado
 
-- Planificación PERT y cronograma por fases registrados en el contexto anterior:
-  - Fase 1: 10/12/2026.
-  - Fase 2: 11/01/2027.
-  - Fase 3: 29/01/2027.
-  - Estas fechas se conservan como línea base histórica; el impacto del cambio de arquitectura sobre el cronograma está pendiente de revisar y no se han recalculado.
-- Gobernanza del asistente (`MODEL_ROL.md`) y guía de documentación (`DOC_GUIDE.md`), cuya existencia fue declarada en el contexto original. Deben consultarse antes de modificar otros documentos.
-- Reglas de jerarquía de registro y numeración por informe descritas en la sección 3.1.
-- Arquitectura tecnológica web local empaquetada como aplicación Windows, aprobada por el usuario el 2026-11-30.
-- Condiciones expresas del usuario: conservar todas las reglas de negocio, mantener el alcance funcional y garantizar funcionamiento 100 % offline.
+- Cronograma de fases: Fase 1 — 10/12/2026; Fase 2 — 11/01/2027; Fase 3 — 29/01/2027. Las fechas se mantienen como línea base; no se recalcularon en esta actualización.
+- Gobernanza (`MODEL_ROL.md`) y guía de documentación (`DOC_GUIDE.md`), que deben consultarse antes de modificar otros documentos.
+- Reglas de dominio de jerarquía y numeración descritas en la sección 3.1.
+- Arquitectura web local empaquetada como Windows, aprobada el 2026-11-30.
+- Requisitos: conservar reglas de negocio y alcance funcional, funcionamiento 100 % offline.
 
 ### 2.2 Qué está implementado
 
-**Pendiente de confirmar por el usuario.** No se debe afirmar que una funcionalidad está implementada, probada o integrada sin revisar el repositorio/archivos actuales o recibir confirmación explícita.
+No hay código de aplicación implementado o publicado en el repositorio revisado. Solo se encuentran documentos de proyecto y material de referencia. El usuario confirma que su copia local está en el mismo estado.
 
 ### 2.3 Qué está en curso
 
-**Pendiente de confirmar por el usuario.** Antes de iniciar cualquier requerimiento, solicitar o revisar el estado real de trabajo, la rama activa, los cambios locales y el último commit.
+No hay requerimientos de implementación en curso. La siguiente tarea propuesta es `SYS-01` (Modelado de Base de Datos), pendiente de iniciar siguiendo el protocolo de aprobación.
 
-### 2.4 Qué está pendiente según la planificación anterior
+### 2.4 Qué está pendiente
 
-Estas tareas provienen del último contexto disponible y deben cotejarse con el avance real antes de tratarlas como pendientes definitivas.
+- **Fase 1 — entrega 10/12/2026:** `SYS-01` Modelado de Base de Datos; `SYS-02` Arquitectura del Proyecto; `SYS-03` Seguridad y Login Local; `MAE-01` CRUD Libros y tomos; `MAE-02` CRUD Folios Operativos y números/posiciones.
+- **Fase 2 — entrega 11/01/2027:** `INF-01` Importar Informe Final (`.docx`); `INF-02` Registrar Informe Final; `INF-03` Mostrar Informe Final; `INF-04` Editar Informe Final; `SYS-04` Motor de Respaldo Local.
+- **Fase 3 — entrega 29/01/2027:** `CER-01` Motor de Generación PDF de Certificados; `CER-02` Gestión de Datos y Firmas; `CER-03` Exportación Masiva; `SYS-05` Empaquetado y Distribución.
 
-- **Fase 1 — fecha planificada 10/12/2026:**
-  - `SYS-01` Modelado de Base de Datos.
-  - `SYS-02` Arquitectura del Proyecto.
-  - `SYS-03` Seguridad y Login Local.
-  - `MAE-01` CRUD Libros de Registro y tomos asociados.
-  - `MAE-02` CRUD Folios Operativos y números/posiciones asociados.
-- **Fase 2 — fecha planificada 11/01/2027:**
-  - `INF-01` Importar Informe Final (`.docx`).
-  - `INF-02` Registrar Informe Final.
-  - `INF-03` Mostrar Informe Final.
-  - `INF-04` Editar Informe Final.
-  - `SYS-04` Motor de Respaldo Local (`.zip` con `sqlite3.Connection.backup()`).
-- **Fase 3 — fecha planificada 29/01/2027:**
-  - `CER-01` Motor de Generación PDF de Certificados.
-  - `CER-02` Gestión de Datos y Firmas de Certificados.
-  - `CER-03` Exportación Masiva de Certificados.
-  - `SYS-05` Empaquetado y Distribución Ejecutable/Portable.
+Las tareas se consideran pendientes hasta que exista implementación y pruebas verificables.
 
 ### 2.5 Bloqueos y riesgos conocidos
 
-- Para `INF-01`: se requiere una muestra real de Informe Final `.docx` para mapear su estructura y extraer profesor principal, demás profesores y cursistas.
+- Para `INF-01`: existe una muestra de Informe Final `.docx` en `Misc_For_Qwen/Modelo Informe Final CR-03 Prueba.docx`; falta analizar su estructura documental.
 - Para `CER-01`: se requiere el diseño oficial del certificado, el formato de impresión de cuartillas/libros y las imágenes oficiales de firmas/sellos.
 - Para `SYS-05`: validar compatibilidad de pywebview/WebView2 en Windows 10/11, dependencias de empaquetado, rutas de datos y ejecución sin Internet.
 - Para uso desde USB: probar permisos, cierre seguro, persistencia y recuperación ante desconexión accidental.
-- Para el estado general: falta recibir del usuario la actualización del avance real del proyecto.
-
----
 
 ## 3. Decisiones aprobadas e historial cronológico
 
