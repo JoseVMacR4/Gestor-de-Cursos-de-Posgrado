@@ -1,0 +1,221 @@
+"""Publico los endpoints locales para crear, iniciar y cerrar sesiones."""
+
+from typing import Annotated
+
+from fastapi import APIRouter, Depends, HTTPException, Request, Response, status
+from pydantic import BaseModel, Field
+from sqlalchemy import select
+from sqlalchemy.exc import IntegrityError
+from sqlalchemy.orm import Session
+
+from backend.src.api.dependencies import get_db_session
+from backend.src.models import AuditLog, User
+from backend.src.security.passwords import verify_password
+from backend.src.services.account_setup import (
+    AccountAlreadyExistsError,
+    create_initial_account,
+)
+
+router = APIRouter(prefix="/api/auth", tags=["auth"])
+
+SESSION_COOKIE_NAME = "gestor_session"
+AUTHENTICATION_ERROR = "Usuario o contraseña incorrectos."
+
+
+class CredentialsRequest(BaseModel):
+    """Defino los datos que recibe el inicio de sesión."""
+
+    username: str = Field(min_length=1, max_length=100)
+    password: str = Field(max_length=1024)
+
+
+class InitialAccountRequest(CredentialsRequest):
+    """Defino los datos necesarios para crear la cuenta local."""
+
+
+def _set_session_cookie(response: Response, token: str) -> None:
+    """Entrego el identificador de sesión en una cookie no accesible a JavaScript."""
+
+    response.set_cookie(
+        key=SESSION_COOKIE_NAME,
+        value=token,
+        httponly=True,
+        secure=False,
+        samesite="strict",
+        path="/",
+    )
+
+
+def _record_event(
+    session: Session,
+    event_type: str,
+    username: str | None,
+    user_id: int | None = None,
+) -> None:
+    """Guardo un evento de seguridad sin incluir contraseñas ni tokens."""
+
+    session.add(
+        AuditLog(
+            user_id=user_id,
+            event_type=event_type,
+            username=username,
+        )
+    )
+
+
+@router.get("/status")
+def get_auth_status(
+    request: Request,
+    session: Annotated[Session, Depends(get_db_session)],
+) -> dict[str, str | bool | None]:
+    """Indico si falta crear la cuenta o existe una sesión autenticada."""
+
+    user = session.scalar(select(User).limit(1))
+    if user is None:
+        return {
+            "setup_required": True,
+            "authenticated": False,
+            "username": None,
+        }
+
+    token = request.cookies.get(SESSION_COOKIE_NAME)
+    session_user_id = request.app.state.session_store.get_user_id(token)
+    authenticated = (
+        session_user_id == user.id and user.is_active
+    )
+
+    return {
+        "setup_required": False,
+        "authenticated": authenticated,
+        "username": user.username if authenticated else None,
+    }
+
+
+@router.post("/setup", status_code=status.HTTP_201_CREATED)
+def setup_initial_account(
+    payload: InitialAccountRequest,
+    request: Request,
+    response: Response,
+    session: Annotated[Session, Depends(get_db_session)],
+) -> dict[str, str]:
+    """Creo la única cuenta local y comienzo su primera sesión."""
+
+    try:
+        user, recovery_code = create_initial_account(
+            session,
+            payload.username,
+            payload.password,
+        )
+    except AccountAlreadyExistsError as error:
+        raise HTTPException(
+            status_code=status.HTTP_409_CONFLICT,
+            detail="La cuenta administradora local ya está creada.",
+        ) from error
+    except ValueError as error:
+        raise HTTPException(
+            status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
+            detail=str(error),
+        ) from error
+    except IntegrityError as error:
+        # El trigger de SQLite también protege frente a dos altas simultáneas.
+        session.rollback()
+        raise HTTPException(
+            status_code=status.HTTP_409_CONFLICT,
+            detail="La cuenta administradora local ya está creada.",
+        ) from error
+
+    _record_event(session, "account_created", user.username, user.id)
+    session.commit()
+
+    token = request.app.state.session_store.create_session(user.id)
+    _set_session_cookie(response, token)
+
+    # El código original solo se entrega en esta respuesta.
+    return {
+        "username": user.username,
+        "recovery_code": recovery_code,
+    }
+
+
+@router.post("/login")
+def login(
+    payload: CredentialsRequest,
+    request: Request,
+    response: Response,
+    session: Annotated[Session, Depends(get_db_session)],
+) -> dict[str, str | bool]:
+    """Valido las credenciales y creo una sesión local temporal."""
+
+    limiter = request.app.state.login_limiter
+    remaining = limiter.remaining_block_seconds()
+    if remaining:
+        raise HTTPException(
+            status_code=status.HTTP_429_TOO_MANY_REQUESTS,
+            detail="Demasiados intentos. Inténtalo de nuevo más tarde.",
+            headers={"Retry-After": str(remaining)},
+        )
+
+    user = session.scalar(
+        select(User).where(User.username == payload.username.strip())
+    )
+    password_valid = (
+        verify_password(user.password_hash, payload.password)
+        if user is not None
+        else False
+    )
+
+    if user is None or not password_valid or not user.is_active:
+        limiter.register_failure()
+        _record_event(session, "login_failed", payload.username.strip())
+        session.commit()
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail=AUTHENTICATION_ERROR,
+        )
+
+    limiter.register_success()
+    token = request.app.state.session_store.create_session(user.id)
+    _set_session_cookie(response, token)
+
+    _record_event(session, "login_succeeded", user.username, user.id)
+    session.commit()
+
+    return {
+        "authenticated": True,
+        "username": user.username,
+    }
+
+
+@router.post("/logout", status_code=status.HTTP_204_NO_CONTENT)
+def logout(
+    request: Request,
+    response: Response,
+    session: Annotated[Session, Depends(get_db_session)],
+) -> Response:
+    """Invalido la sesión actual y elimino su cookie del navegador."""
+
+    token = request.cookies.get(SESSION_COOKIE_NAME)
+    user_id = request.app.state.session_store.get_user_id(token)
+
+    if token:
+        request.app.state.session_store.revoke_session(token)
+
+    if user_id is not None:
+        user = session.get(User, user_id)
+        _record_event(
+            session,
+            "logout",
+            user.username if user is not None else None,
+            user_id,
+        )
+        session.commit()
+
+    response.delete_cookie(
+        key=SESSION_COOKIE_NAME,
+        path="/",
+        httponly=True,
+        secure=False,
+        samesite="strict",
+    )
+    response.status_code = status.HTTP_204_NO_CONTENT
+    return response
