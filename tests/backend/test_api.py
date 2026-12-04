@@ -72,7 +72,7 @@ def test_database_session_dependency_provides_a_working_session(
         response = client.get("/api/test-session")
 
     assert response.status_code == 200
-    assert response.json() == {"schema_version": 5}
+    assert response.json() == {"schema_version": 6}
 
 
 def test_application_clears_sessions_when_lifespan_closes(
