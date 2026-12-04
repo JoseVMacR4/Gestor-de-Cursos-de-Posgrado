@@ -10,6 +10,7 @@ MIGRATIONS = (
     (2, "backend.migrations.0002_draft_reports"),
     (3, "backend.migrations.0003_protect_registered_reports"),
     (4, "backend.migrations.0004_add_user_recovery"),
+    (5, "backend.migrations.0005_enforce_single_user"),
 )
 
 
