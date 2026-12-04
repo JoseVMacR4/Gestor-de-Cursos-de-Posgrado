@@ -45,7 +45,7 @@ def test_protected_route_accepts_a_valid_session(tmp_path: Path):
 
     app = _create_app_with_protected_route(tmp_path / "valid-session.db")
 
-    with TestClient(app) as client:
+    with TestClient(app, base_url="http://127.0.0.1:80") as client:
         user = _create_user(app.state.session_factory)
         token = app.state.session_store.create_session(user.id)
         client.cookies.set("gestor_session", token)
@@ -61,7 +61,7 @@ def test_protected_route_rejects_a_request_without_cookie(tmp_path: Path):
 
     app = _create_app_with_protected_route(tmp_path / "missing-cookie.db")
 
-    with TestClient(app) as client:
+    with TestClient(app, base_url="http://127.0.0.1:80") as client:
         response = client.get("/api/test-protected")
 
     assert response.status_code == 401
@@ -73,7 +73,7 @@ def test_protected_route_rejects_an_invalid_session_cookie(tmp_path: Path):
 
     app = _create_app_with_protected_route(tmp_path / "invalid-cookie.db")
 
-    with TestClient(app) as client:
+    with TestClient(app, base_url="http://127.0.0.1:80") as client:
         client.cookies.set("gestor_session", "sesion-inexistente")
         response = client.get("/api/test-protected")
 
@@ -86,7 +86,7 @@ def test_protected_route_rejects_an_inactive_user(tmp_path: Path):
 
     app = _create_app_with_protected_route(tmp_path / "inactive-user.db")
 
-    with TestClient(app) as client:
+    with TestClient(app, base_url="http://127.0.0.1:80") as client:
         user = _create_user(app.state.session_factory, is_active=False)
         token = app.state.session_store.create_session(user.id)
         client.cookies.set("gestor_session", token)
