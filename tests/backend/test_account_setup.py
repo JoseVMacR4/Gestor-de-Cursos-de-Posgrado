@@ -1,6 +1,7 @@
 """Compruebo la creación protegida de la cuenta administradora inicial."""
 
 import pytest
+from importlib import import_module
 from sqlalchemy import inspect, select
 
 from backend.src.models import Base, User
@@ -63,7 +64,9 @@ def test_initial_account_rejects_password_shorter_than_eight_characters(
 
 def test_migration_adds_recovery_hash_and_preserves_existing_user(engine):
     """Añado el campo de recuperación sin perder una cuenta anterior."""
-    from backend.migrations.0004_add_user_recovery import upgrade
+    upgrade = import_module(
+        "backend.migrations.0004_add_user_recovery"
+    ).upgrade
 
     with engine.begin() as connection:
         connection.exec_driver_sql(
