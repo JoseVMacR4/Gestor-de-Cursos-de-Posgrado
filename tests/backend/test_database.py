@@ -215,3 +215,17 @@ def test_second_migration_preserves_existing_reports_and_assignments(engine):
             "start_date", "end_date", "student_credits", "ruling",
         }
     )
+
+
+def test_sixth_migration_adds_audit_log_to_an_existing_database(engine):
+    """Añado auditoría a una base que ya tenía las cinco migraciones anteriores."""
+    # Simulo una instalación existente sin la tabla incorporada en SYS-03.
+    for table in Base.metadata.sorted_tables:
+        if table.name != "audit_logs":
+            table.create(engine, checkfirst=True)
+
+    with engine.begin() as connection:
+        connection.exec_driver_sql("PRAGMA user_version = 5")
+
+    assert apply_migrations(engine, Base.metadata) == 6
+    assert "audit_logs" in inspect(engine).get_table_names()
