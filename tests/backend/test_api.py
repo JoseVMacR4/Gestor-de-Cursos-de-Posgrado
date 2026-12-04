@@ -73,3 +73,43 @@ def test_database_session_dependency_provides_a_working_session(
 
     assert response.status_code == 200
     assert response.json() == {"schema_version": 5}
+
+
+def test_application_clears_sessions_when_lifespan_closes(
+    tmp_path: Path,
+):
+    """Compruebo que el cierre normal invalide todas las sesiones locales."""
+
+    app = create_app(database_path=tmp_path / "sessions-close.db")
+
+    with TestClient(app):
+        session_store = app.state.session_store
+        token = session_store.create_session(user_id=1)
+
+        assert session_store.get_user_id(token) == 1
+
+    assert session_store.get_user_id(token) is None
+
+
+def test_application_clears_sessions_after_request_exception(
+    tmp_path: Path,
+):
+    """Compruebo que una excepción durante el uso no conserve sesiones."""
+
+    app = create_app(database_path=tmp_path / "sessions-error.db")
+
+    @app.get("/api/test-error")
+    def raise_test_error() -> None:
+        """Provoco un error controlado para probar el cierre de la API."""
+        raise RuntimeError("Error de prueba.")
+
+    with TestClient(app, raise_server_exceptions=False) as client:
+        session_store = app.state.session_store
+        token = session_store.create_session(user_id=1)
+
+        response = client.get("/api/test-error")
+
+        assert response.status_code == 500
+        assert session_store.get_user_id(token) == 1
+
+    assert session_store.get_user_id(token) is None
