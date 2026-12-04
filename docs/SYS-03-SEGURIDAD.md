@@ -1,7 +1,7 @@
 # SYS-03 — Seguridad y Login Local
 
 ## 1. Objetivo y alcance
-SYS-03 protege el acceso a la aplicación local y a las operaciones de la API mediante una única cuenta administradora. La autenticación funciona offline. Este documento describe la implementación en `feature/sys-03-security`, validada en CI y aún no fusionada en `main`.
+SYS-03 protege el acceso a la aplicación local y a las operaciones de la API mediante una única cuenta administradora. La autenticación funciona offline. Este documento describe la implementación en `feature/sys-03-security`, validada en CI e integrada en `main` mediante el PR #5.
 
 ## 2. Decisiones aprobadas
 - Una sola cuenta administradora local, creada en el primer inicio; no hay usuarios adicionales, roles, cuenta técnica oculta, contraseña maestra ni puerta trasera.
@@ -70,4 +70,4 @@ GitHub Actions `47416474742` para el commit `f8a835fe1a743b8979b1387a78d40e234ef
 - La recuperación requiere el código de un solo uso.
 - Falta definir/documentar el procedimiento de mantenimiento si se pierden ambas credenciales.
 - No hay pruebas automatizadas de interacción frontend.
-- SYS-03 no está fusionado en `main`.
+- SYS-03 está integrado en `main` mediante el PR #5 (merge commit `8cd4baa9f50a1092326a6517a47d6cddfa63d5ca`).

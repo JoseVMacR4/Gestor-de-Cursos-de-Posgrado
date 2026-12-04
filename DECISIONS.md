@@ -19,8 +19,8 @@
 - **Migraciones:** versión 4 añade el hash de recuperación; versión 5 refuerza la cuenta única; versión 6 incorpora auditoría.
 - **Frontend:** configuración inicial, login, visualización única y confirmación del código, recuperación con código rotado, cambio de contraseña y cierre de sesión con feedback de error.
 - **Validación:** GitHub Actions `47416474742` — SUCCESS. Backend: 104 pruebas aprobadas, 3 warnings. Frontend: `npm run build` correcto. No hay pruebas automatizadas de interacción frontend.
-- **Rama:** `feature/sys-03-security`. **Commit validado:** `f8a835fe1a743b8979b1387a78d40e234ef7433a`.
-- **Estado:** IMPLEMENTADO Y VALIDADO EN CI; pendiente de integración en `main`.
+- **Rama:** `feature/sys-03-security`. **Commit final de la rama:** `e865242353b78ad0f79ccf35945d6ea8f60f21fc`. **Merge commit:** `8cd4baa9f50a1092326a6517a47d6cddfa63d5ca`.
+- **Estado:** IMPLEMENTADO, VALIDADO E INTEGRADO EN `main` mediante el PR #5.
 - **Pendiente:** definir y documentar el procedimiento de mantenimiento local si se pierden contraseña y código de recuperación.
 
 ---

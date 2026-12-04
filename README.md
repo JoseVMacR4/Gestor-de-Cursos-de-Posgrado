@@ -61,4 +61,4 @@ Las instrucciones de instalación, configuración, ejecución y pruebas se compl
 
 ## Estado de desarrollo
 
-Este proyecto se encuentra en desarrollo. SYS-01, SYS-02 y SYS-03 están implementados y validados en ramas de trabajo; SYS-03 aún no está fusionado en `main`. El resto de funcionalidades continúa sujeto al cronograma y alcance aprobados.
+Este proyecto se encuentra en desarrollo. SYS-01, SYS-02 y SYS-03 están implementados, validados e integrados en `main`. El resto de funcionalidades continúa sujeto al cronograma y alcance aprobados.
