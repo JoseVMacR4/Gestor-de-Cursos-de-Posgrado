@@ -6,6 +6,7 @@ on:
   push:
     branches:
       - feature/sys-02-architecture
+      - feature/sys-03-security
   pull_request:
     branches:
       - main
@@ -57,7 +58,7 @@ jobs:
 
       # Preparo Node.js 22 para compilar la aplicación React.
       - name: Configurar Node.js
-        uses: actions/setup-node@v6
+      uses: actions/setup-node@v6
         with:
           node-version: "22"
 
