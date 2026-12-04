@@ -54,7 +54,7 @@ def test_initial_migration_creates_all_ten_model_tables(engine):
     version = apply_migrations(engine, Base.metadata)
 
     assert version == 6
-    assert get_schema_version(engine) == 5
+    assert get_schema_version(engine) == 6
 
     # Compruebo que la migración haya creado todas las entidades registradas.
     assert set(inspect(engine).get_table_names()) == set(Base.metadata.tables)
@@ -66,7 +66,7 @@ def test_initial_migration_is_not_applied_twice(engine):
     version = apply_migrations(engine, Base.metadata)
 
     assert version == 6
-    assert get_schema_version(engine) == 5
+    assert get_schema_version(engine) == 6
     assert set(inspect(engine).get_table_names()) == set(Base.metadata.tables)
 
 
