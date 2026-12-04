@@ -228,3 +228,297 @@ h1 {
     padding: 1.25rem 1rem;
   }
 }
+
+
+.nav-button {
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  cursor: pointer;
+  font: inherit;
+}
+
+.nav-button:focus-visible,
+.primary-button:focus-visible,
+.password-form input:focus-visible {
+  outline: 3px solid #d5a84d;
+  outline-offset: 3px;
+}
+
+.settings-panel {
+  display: grid;
+  grid-template-columns: minmax(220px, 0.8fr) minmax(280px, 1.2fr);
+  gap: clamp(1.5rem, 4vw, 3.5rem);
+  padding: clamp(1.25rem, 2.5vw, 2rem);
+  background: #ffffff;
+  border: 1px solid #e0e7e9;
+  border-radius: 1rem;
+}
+
+.settings-heading h2 {
+  margin-bottom: 0.75rem;
+  font-size: 1.2rem;
+}
+
+.settings-heading > p:last-child {
+  color: #59676f;
+  line-height: 1.65;
+}
+
+.password-form {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+}
+
+.field-label {
+  margin: 0 0 0.45rem;
+  font-size: 0.88rem;
+  font-weight: 700;
+}
+
+.password-form input {
+  width: 100%;
+  min-height: 46px;
+  margin-bottom: 1.15rem;
+  padding: 0.7rem 0.85rem;
+  color: #161b20;
+  background: #ffffff;
+  border: 1px solid #cbd5d9;
+  border-radius: 0.55rem;
+  font: inherit;
+}
+
+.field-hint {
+  margin: -0.8rem 0 1.15rem;
+  color: #65737a;
+  font-size: 0.8rem;
+}
+
+.primary-button {
+  align-self: flex-start;
+  min-height: 44px;
+  margin-top: 0.5rem;
+  padding: 0.7rem 1.15rem;
+  color: #ffffff;
+  background: #13524c;
+  border: 0;
+  border-radius: 0.55rem;
+  font: inherit;
+  font-size: 0.9rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.primary-button:disabled {
+  cursor: wait;
+  opacity: 0.65;
+}
+
+.form-feedback {
+  margin: 0 0 0.75rem;
+  padding: 0.75rem 0.9rem;
+  border-radius: 0.55rem;
+  font-size: 0.88rem;
+  line-height: 1.5;
+}
+
+.form-feedback-success {
+  color: #13524c;
+  background: #eaf3f1;
+}
+
+.form-feedback-error {
+  color: #8a3029;
+  background: #fbefed;
+}
+
+@media (max-width: 700px) {
+  .settings-panel {
+    grid-template-columns: 1fr;
+  }
+}
+
+
+.auth-shell {
+  display: grid;
+  min-height: 100vh;
+  place-items: center;
+  padding: 2rem 1rem;
+  background: #f2f5f7;
+}
+
+.auth-card {
+  width: min(100%, 460px);
+  padding: clamp(1.5rem, 5vw, 2.5rem);
+  background: #ffffff;
+  border: 1px solid #e0e7e9;
+  border-radius: 1rem;
+  box-shadow: 0 18px 50px rgb(22 27 32 / 7%);
+}
+
+.auth-brand {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  margin-bottom: 2rem;
+  color: #26343a;
+  font-size: 0.9rem;
+  font-weight: 700;
+}
+
+.auth-card > .brand-mark {
+  display: inline-grid;
+  margin-bottom: 1.25rem;
+}
+
+.auth-card h1 {
+  margin: 0 0 0.75rem;
+  font-size: clamp(1.55rem, 5vw, 2rem);
+}
+
+.auth-description {
+  margin-bottom: 1.5rem;
+  color: #59676f;
+  line-height: 1.65;
+}
+
+.auth-form {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+}
+
+.auth-form input {
+  width: 100%;
+  min-height: 46px;
+  margin-bottom: 1.15rem;
+  padding: 0.7rem 0.85rem;
+  color: #161b20;
+  background: #ffffff;
+  border: 1px solid #cbd5d9;
+  border-radius: 0.55rem;
+  font: inherit;
+}
+
+.auth-form input:focus-visible {
+  outline: 3px solid #d5a84d;
+  outline-offset: 2px;
+}
+
+.auth-submit {
+  width: 100%;
+  justify-content: center;
+}
+
+.auth-footnote {
+  margin: 1.25rem 0 0;
+  color: #65737a;
+  font-size: 0.78rem;
+  line-height: 1.5;
+  text-align: center;
+}
+
+.auth-error {
+  margin: 1rem 0;
+  padding: 0.8rem 0.9rem;
+  color: #8a3029;
+  background: #fbefed;
+  border-radius: 0.55rem;
+  line-height: 1.5;
+}
+
+.recovery-card {
+  width: min(100%, 560px);
+}
+
+.recovery-code {
+  margin: 1.25rem 0;
+  padding: 1.1rem;
+  color: #13524c;
+  background: #f0f5f4;
+  border: 1px dashed #8aa9a4;
+  border-radius: 0.65rem;
+  font-family: "IBM Plex Mono", monospace;
+  font-size: clamp(0.9rem, 3vw, 1.1rem);
+  font-weight: 700;
+  line-height: 1.7;
+  overflow-wrap: anywhere;
+  user-select: all;
+}
+
+.recovery-warning {
+  margin: 0 0 1.25rem;
+  color: #765b24;
+  font-size: 0.86rem;
+  line-height: 1.6;
+}
+
+.account-actions {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+}
+
+.logout-button {
+  min-height: 38px;
+  padding: 0.5rem 0.85rem;
+  color: #13524c;
+  background: #ffffff;
+  border: 1px solid #cbd9d6;
+  border-radius: 0.5rem;
+  font: inherit;
+  font-size: 0.82rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.logout-button:disabled {
+  cursor: wait;
+  opacity: 0.6;
+}
+
+.logout-button:focus-visible {
+  outline: 3px solid #d5a84d;
+  outline-offset: 3px;
+}
+
+@media (max-width: 700px) {
+  .account-actions {
+    width: 100%;
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 0.65rem;
+  }
+}
+
+
+.auth-secondary-actions {
+  display: flex;
+  justify-content: center;
+  margin-top: 1rem;
+}
+
+.text-button {
+  padding: 0.35rem 0.5rem;
+  color: #13524c;
+  background: transparent;
+  border: 0;
+  font: inherit;
+  font-size: 0.88rem;
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+
+.text-button:hover {
+  color: #0d3d39;
+}
+
+.text-button:focus-visible {
+  outline: 3px solid #d5a84d;
+  outline-offset: 3px;
+  border-radius: 0.25rem;
+}

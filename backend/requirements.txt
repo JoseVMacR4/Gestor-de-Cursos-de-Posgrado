@@ -2,3 +2,4 @@ fastapi
 uvicorn[standard]
 SQLAlchemy>=2.0,<3
 opentelemetry-api>=1.44,<1.46
+argon2-cffi>=23.1,<26

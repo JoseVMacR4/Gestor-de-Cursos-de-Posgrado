@@ -48,13 +48,13 @@ def test_session_factory_creates_sessions(session_factory):
         assert session.is_active
 
 
-def test_initial_migration_creates_all_nine_model_tables(engine):
-    """Ejecuto la migración real y verifico las nueve tablas del proyecto."""
+def test_initial_migration_creates_all_ten_model_tables(engine):
+    """Ejecuto la migración real y verifico las diez tablas del proyecto."""
     # Uso la metadata real, no una tabla ficticia, en una base temporal.
     version = apply_migrations(engine, Base.metadata)
 
-    assert version == 3
-    assert get_schema_version(engine) == 3
+    assert version == 6
+    assert get_schema_version(engine) == 6
 
     # Compruebo que la migración haya creado todas las entidades registradas.
     assert set(inspect(engine).get_table_names()) == set(Base.metadata.tables)
@@ -65,8 +65,8 @@ def test_initial_migration_is_not_applied_twice(engine):
     apply_migrations(engine, Base.metadata)
     version = apply_migrations(engine, Base.metadata)
 
-    assert version == 3
-    assert get_schema_version(engine) == 3
+    assert version == 6
+    assert get_schema_version(engine) == 6
     assert set(inspect(engine).get_table_names()) == set(Base.metadata.tables)
 
 
@@ -170,7 +170,7 @@ def test_second_migration_preserves_existing_reports_and_assignments(engine):
         connection.exec_driver_sql("PRAGMA user_version = 1")
 
     # La migración debe permitir los campos opcionales sin perder las relaciones.
-    assert apply_migrations(engine, Base.metadata) == 3
+    assert apply_migrations(engine, Base.metadata) == 6
 
     with engine.connect() as connection:
         report = connection.execute(
@@ -215,3 +215,17 @@ def test_second_migration_preserves_existing_reports_and_assignments(engine):
             "start_date", "end_date", "student_credits", "ruling",
         }
     )
+
+
+def test_sixth_migration_adds_audit_log_to_an_existing_database(engine):
+    """Añado auditoría a una base que ya tenía las cinco migraciones anteriores."""
+    # Simulo una instalación existente sin la tabla incorporada en SYS-03.
+    for table in Base.metadata.sorted_tables:
+        if table.name != "audit_logs":
+            table.create(engine, checkfirst=True)
+
+    with engine.begin() as connection:
+        connection.exec_driver_sql("PRAGMA user_version = 5")
+
+    assert apply_migrations(engine, Base.metadata) == 6
+    assert "audit_logs" in inspect(engine).get_table_names()

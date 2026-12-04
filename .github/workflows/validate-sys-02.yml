@@ -17,6 +17,7 @@ permissions:
 jobs:
   test:
     name: Comprobar API y backend
+    if: github.event_name == 'push' || github.head_ref == 'feature/sys-02-architecture'
     runs-on: ubuntu-latest
 
     steps:
@@ -48,6 +49,7 @@ jobs:
 
   frontend:
     name: Comprobar frontend React
+    if: github.event_name == 'push' || github.head_ref == 'feature/sys-02-architecture'
     runs-on: ubuntu-latest
 
     steps:

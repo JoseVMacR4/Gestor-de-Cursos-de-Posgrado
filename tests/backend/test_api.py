@@ -17,7 +17,7 @@ def test_health_endpoint_returns_success(tmp_path: Path):
 
     app = create_app(database_path=tmp_path / "health.db")
 
-    with TestClient(app) as client:
+    with TestClient(app, base_url="http://127.0.0.1:80") as client:
         response = client.get("/api/health")
 
     assert response.status_code == 200
@@ -32,7 +32,7 @@ def test_application_creates_database_and_applies_migrations(
     database_path = tmp_path / "application.db"
     app = create_app(database_path=database_path)
 
-    with TestClient(app):
+    with TestClient(app, base_url="http://127.0.0.1:80"):
         # Compruebo que se haya creado el archivo en la ruta indicada.
         assert database_path.exists()
 
@@ -46,7 +46,7 @@ def test_application_creates_database_and_applies_migrations(
                 "PRAGMA user_version"
             ).scalar_one()
 
-        assert schema_version == 3
+        assert schema_version == 6
 
 
 def test_database_session_dependency_provides_a_working_session(
@@ -68,8 +68,52 @@ def test_database_session_dependency_provides_a_working_session(
 
         return {"schema_version": schema_version}
 
-    with TestClient(app) as client:
+    with TestClient(app, base_url="http://127.0.0.1:80") as client:
         response = client.get("/api/test-session")
 
     assert response.status_code == 200
-    assert response.json() == {"schema_version": 3}
+    assert response.json() == {"schema_version": 6}
+
+
+def test_application_clears_sessions_when_lifespan_closes(
+    tmp_path: Path,
+):
+    """Compruebo que el cierre normal invalide todas las sesiones locales."""
+
+    app = create_app(database_path=tmp_path / "sessions-close.db")
+
+    with TestClient(app, base_url="http://127.0.0.1:80"):
+        session_store = app.state.session_store
+        token = session_store.create_session(user_id=1)
+
+        assert session_store.get_user_id(token) == 1
+
+    assert session_store.get_user_id(token) is None
+
+
+def test_application_clears_sessions_after_request_exception(
+    tmp_path: Path,
+):
+    """Compruebo que una excepción durante el uso no conserve sesiones."""
+
+    app = create_app(database_path=tmp_path / "sessions-error.db")
+
+    @app.get("/api/test-error")
+    def raise_test_error() -> None:
+        """Provoco un error controlado para probar el cierre de la API."""
+        raise RuntimeError("Error de prueba.")
+
+    with TestClient(
+        app,
+        base_url="http://127.0.0.1:80",
+        raise_server_exceptions=False,
+    ) as client:
+        session_store = app.state.session_store
+        token = session_store.create_session(user_id=1)
+
+        response = client.get("/api/test-error")
+
+        assert response.status_code == 500
+        assert session_store.get_user_id(token) == 1
+
+    assert session_store.get_user_id(token) is None

@@ -1,5 +1,498 @@
-// Componente raíz: presenta la pantalla de inicio y los accesos previstos para esta entrega.
+import { useEffect, useState, type FormEvent } from "react";
+
+const navigationItems = [
+  "Inicio",
+  "Informes",
+  "Registro físico",
+  "Certificados",
+  "Configuración",
+] as const;
+
+type Section = (typeof navigationItems)[number];
+type AuthStatus = {
+  setup_required: boolean;
+  authenticated: boolean;
+  username: string | null;
+};
+type ApiError = { detail?: string };
+type AuthenticatedState = { username: string; recoveryCode?: string };
+
+async function readApiError(response: Response, fallback: string) {
+  const result = (await response.json().catch(() => ({}))) as ApiError;
+  if (response.status === 429) {
+    const seconds = response.headers.get("Retry-After");
+    return seconds
+      ? `Demasiados intentos. Inténtalo de nuevo en ${seconds} segundos.`
+      : result.detail ?? fallback;
+  }
+  return result.detail ?? fallback;
+}
+
+// Componente raíz: compruebo la sesión antes de mostrar las áreas de trabajo.
 export default function App() {
+  const [authStatus, setAuthStatus] = useState<AuthStatus | null>(null);
+  const [authLoading, setAuthLoading] = useState(true);
+  const [authError, setAuthError] = useState("");
+  const [authBusy, setAuthBusy] = useState(false);
+  const [username, setUsername] = useState("");
+  const [password, setPassword] = useState("");
+  const [confirmPassword, setConfirmPassword] = useState("");
+  const [authenticatedUser, setAuthenticatedUser] = useState("");
+  const [recoveryCode, setRecoveryCode] = useState("");
+  const [recoveryMode, setRecoveryMode] = useState(false);
+  const [recoveryCodeInput, setRecoveryCodeInput] = useState("");
+  const [recoveryPassword, setRecoveryPassword] = useState("");
+  const [confirmRecoveryPassword, setConfirmRecoveryPassword] = useState("");
+  const [newRecoveryCode, setNewRecoveryCode] = useState("");
+  const [activeSection, setActiveSection] = useState<Section>("Inicio");
+  const [currentPassword, setCurrentPassword] = useState("");
+  const [newPassword, setNewPassword] = useState("");
+  const [confirmNewPassword, setConfirmNewPassword] = useState("");
+  const [feedback, setFeedback] = useState("");
+  const [feedbackType, setFeedbackType] = useState<"success" | "error" | "">("");
+  const [isSaving, setIsSaving] = useState(false);
+
+  async function refreshAuthStatus() {
+    setAuthLoading(true);
+    setAuthError("");
+    try {
+      const response = await fetch("/api/auth/status", {
+        credentials: "include",
+      });
+      if (!response.ok) {
+        throw new Error("No se pudo comprobar el estado de la cuenta local.");
+      }
+      const status = (await response.json()) as AuthStatus;
+      setAuthStatus(status);
+      setAuthenticatedUser(status.username ?? "");
+    } catch (error) {
+      setAuthError(
+        error instanceof Error
+          ? error.message
+          : "No se pudo conectar con el servicio local.",
+      );
+    } finally {
+      setAuthLoading(false);
+    }
+  }
+
+  useEffect(() => {
+    void refreshAuthStatus();
+  }, []);
+
+  async function handleSetup(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    setAuthError("");
+    if (password.length < 8) {
+      setAuthError("La contraseña debe tener al menos 8 caracteres.");
+      return;
+    }
+    if (password !== confirmPassword) {
+      setAuthError("La confirmación no coincide con la contraseña.");
+      return;
+    }
+
+    setAuthBusy(true);
+    try {
+      const response = await fetch("/api/auth/setup", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        credentials: "include",
+        body: JSON.stringify({ username: username.trim(), password }),
+      });
+      if (!response.ok) {
+        throw new Error(
+          await readApiError(response, "No se pudo crear la cuenta local."),
+        );
+      }
+      const result = (await response.json()) as {
+        username: string;
+        recovery_code: string;
+      };
+      setAuthenticatedUser(result.username);
+      setRecoveryCode(result.recovery_code);
+      setAuthStatus({
+        setup_required: false,
+        authenticated: true,
+        username: result.username,
+      });
+      setPassword("");
+      setConfirmPassword("");
+    } catch (error) {
+      setAuthError(
+        error instanceof Error ? error.message : "No se pudo crear la cuenta.",
+      );
+    } finally {
+      setAuthBusy(false);
+    }
+  }
+
+  async function handleLogin(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    setAuthError("");
+    setAuthBusy(true);
+    try {
+      const response = await fetch("/api/auth/login", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        credentials: "include",
+        body: JSON.stringify({ username: username.trim(), password }),
+      });
+      if (!response.ok) {
+        throw new Error(
+          await readApiError(response, "Usuario o contraseña incorrectos."),
+        );
+      }
+      const result = (await response.json()) as {
+        authenticated: boolean;
+        username: string;
+      };
+      setAuthenticatedUser(result.username);
+      setAuthStatus({
+        setup_required: false,
+        authenticated: true,
+        username: result.username,
+      });
+      setPassword("");
+    } catch (error) {
+      setAuthError(
+        error instanceof Error ? error.message : "No se pudo iniciar sesión.",
+      );
+    } finally {
+      setAuthBusy(false);
+    }
+  }
+
+  async function handleRecovery(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    setAuthError("");
+    if (recoveryPassword.length < 8) {
+      setAuthError("La nueva contraseña debe tener al menos 8 caracteres.");
+      return;
+    }
+    if (recoveryPassword !== confirmRecoveryPassword) {
+      setAuthError("La confirmación no coincide con la nueva contraseña.");
+      return;
+    }
+
+    setAuthBusy(true);
+    try {
+      const response = await fetch("/api/auth/recover", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        credentials: "include",
+        body: JSON.stringify({
+          recovery_code: recoveryCodeInput.trim(),
+          new_password: recoveryPassword,
+        }),
+      });
+      if (!response.ok) {
+        throw new Error(
+          await readApiError(response, "No se pudo recuperar la cuenta."),
+        );
+      }
+      const result = (await response.json()) as {
+        message: string;
+        recovery_code: string;
+      };
+      setNewRecoveryCode(result.recovery_code);
+      setRecoveryCodeInput("");
+      setRecoveryPassword("");
+      setConfirmRecoveryPassword("");
+      setRecoveryMode(false);
+      setAuthStatus({
+        setup_required: false,
+        authenticated: false,
+        username: null,
+      });
+      setPassword("");
+    } catch (error) {
+      setAuthError(
+        error instanceof Error ? error.message : "No se pudo recuperar la cuenta.",
+      );
+    } finally {
+      setAuthBusy(false);
+    }
+  }
+
+  function acknowledgeNewRecoveryCode() {
+    setNewRecoveryCode("");
+    setRecoveryMode(false);
+    setAuthError("");
+    setUsername("");
+    setPassword("");
+  }
+
+  async function handleLogout() {
+    setAuthBusy(true);
+    setAuthError("");
+    try {
+      const response = await fetch("/api/auth/logout", {
+        method: "POST",
+        credentials: "include",
+      });
+      if (!response.ok) {
+        throw new Error("No se pudo cerrar la sesión.");
+      }
+      setAuthStatus({
+        setup_required: false,
+        authenticated: false,
+        username: null,
+      });
+      setAuthenticatedUser("");
+      setUsername("");
+      setPassword("");
+      setActiveSection("Inicio");
+      setFeedback("");
+      setFeedbackType("");
+    } catch (error) {
+      setAuthError(
+        error instanceof Error ? error.message : "No se pudo cerrar la sesión.",
+      );
+    } finally {
+      setAuthBusy(false);
+    }
+  }
+
+  function acknowledgeRecoveryCode() {
+    setRecoveryCode("");
+  }
+
+  async function handlePasswordChange(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    setFeedback("");
+    setFeedbackType("");
+
+    if (newPassword.length < 8) {
+      setFeedback("La nueva contraseña debe tener al menos 8 caracteres.");
+      setFeedbackType("error");
+      return;
+    }
+    if (newPassword !== confirmNewPassword) {
+      setFeedback("La confirmación no coincide con la nueva contraseña.");
+      setFeedbackType("error");
+      return;
+    }
+
+    setIsSaving(true);
+    try {
+      const response = await fetch("/api/auth/change-password", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        credentials: "include",
+        body: JSON.stringify({
+          current_password: currentPassword,
+          new_password: newPassword,
+        }),
+      });
+      if (!response.ok) {
+        throw new Error(
+          await readApiError(response, "No se pudo cambiar la contraseña."),
+        );
+      }
+      const result = (await response.json()) as { message?: string };
+      setFeedback(result.message ?? "La contraseña se cambió correctamente.");
+      setFeedbackType("success");
+      setCurrentPassword("");
+      setNewPassword("");
+      setConfirmNewPassword("");
+    } catch (error) {
+      setFeedback(
+        error instanceof Error
+          ? error.message
+          : "No se pudo conectar con el servicio local.",
+      );
+      setFeedbackType("error");
+    } finally {
+      setIsSaving(false);
+    }
+  }
+
+  if (authLoading) {
+    return (
+      <main className="auth-shell">
+        <section className="auth-card">
+          <span className="brand-mark" aria-hidden="true">GP</span>
+          <p>Comprobando la sesión local...</p>
+        </section>
+      </main>
+    );
+  }
+
+  if (authError && authStatus === null) {
+    return (
+      <main className="auth-shell">
+        <section className="auth-card">
+          <span className="brand-mark" aria-hidden="true">GP</span>
+          <h1>Gestor de Cursos de Posgrado</h1>
+          <p className="auth-error" role="alert">{authError}</p>
+          <button className="primary-button" type="button" onClick={() => void refreshAuthStatus()}>
+            Reintentar conexión
+          </button>
+        </section>
+      </main>
+    );
+  }
+
+  if (!authStatus?.authenticated) {
+    const isSetup = authStatus?.setup_required ?? false;
+    return (
+      <main className="auth-shell">
+        <section className="auth-card">
+          <div className="auth-brand">
+            <span className="brand-mark" aria-hidden="true">GP</span>
+            <span>Gestor de Cursos de Posgrado</span>
+          </div>
+          <p className="eyebrow">{isSetup ? "Primera configuración" : recoveryMode ? "Recuperación de acceso" : "Acceso local"}</p>
+          <h1>{isSetup ? "Crear cuenta administradora" : recoveryMode ? "Restablecer contraseña" : "Iniciar sesión"}</h1>
+          <p className="auth-description">
+            {isSetup
+              ? "Crea la única cuenta que administrará esta instalación."
+              : recoveryMode
+                ? "Introduce tu código de recuperación y define una contraseña nueva."
+                : "Introduce tus credenciales para continuar."}
+          </p>
+
+          <form
+            className="auth-form"
+            onSubmit={isSetup ? handleSetup : recoveryMode ? handleRecovery : handleLogin}
+          >
+            {recoveryMode ? (
+              <>
+                <label className="field-label" htmlFor="recovery-code-input">Código de recuperación</label>
+                <input
+                  id="recovery-code-input"
+                  type="text"
+                  autoComplete="off"
+                  maxLength={128}
+                  value={recoveryCodeInput}
+                  onChange={(event) => setRecoveryCodeInput(event.target.value)}
+                  required
+                />
+                <label className="field-label" htmlFor="recovery-new-password">Nueva contraseña</label>
+                <input
+                  id="recovery-new-password"
+                  type="password"
+                  autoComplete="new-password"
+                  minLength={8}
+                  value={recoveryPassword}
+                  onChange={(event) => setRecoveryPassword(event.target.value)}
+                  required
+                />
+                <p className="field-hint">Debe contener al menos 8 caracteres.</p>
+                <label className="field-label" htmlFor="recovery-confirm-password">Confirmar nueva contraseña</label>
+                <input
+                  id="recovery-confirm-password"
+                  type="password"
+                  autoComplete="new-password"
+                  minLength={8}
+                  value={confirmRecoveryPassword}
+                  onChange={(event) => setConfirmRecoveryPassword(event.target.value)}
+                  required
+                />
+              </>
+            ) : (
+              <>
+                <label className="field-label" htmlFor="auth-username">Usuario</label>
+                <input
+                  id="auth-username"
+                  type="text"
+                  autoComplete="username"
+                  maxLength={100}
+                  value={username}
+                  onChange={(event) => setUsername(event.target.value)}
+                  required
+                />
+                <label className="field-label" htmlFor="auth-password">Contraseña</label>
+                <input
+                  id="auth-password"
+                  type="password"
+                  autoComplete={isSetup ? "new-password" : "current-password"}
+                  minLength={isSetup ? 8 : undefined}
+                  value={password}
+                  onChange={(event) => setPassword(event.target.value)}
+                  required
+                />
+                {isSetup && (
+                  <>
+                    <p className="field-hint">Debe contener al menos 8 caracteres.</p>
+                    <label className="field-label" htmlFor="auth-confirm-password">
+                      Confirmar contraseña
+                    </label>
+                    <input
+                      id="auth-confirm-password"
+                      type="password"
+                      autoComplete="new-password"
+                      minLength={8}
+                      value={confirmPassword}
+                      onChange={(event) => setConfirmPassword(event.target.value)}
+                      required
+                    />
+                  </>
+                )}
+              </>
+            )}
+
+            {authError && <p className="form-feedback form-feedback-error" role="alert">{authError}</p>}
+
+            <button className="primary-button auth-submit" type="submit" disabled={authBusy}>
+              {authBusy
+                ? "Procesando..."
+                : isSetup
+                  ? "Crear cuenta"
+                  : recoveryMode
+                    ? "Restablecer contraseña"
+                    : "Entrar"}
+            </button>
+          </form>
+          {!isSetup && (
+            <div className="auth-secondary-actions">
+              <button
+                className="text-button"
+                type="button"
+                onClick={() => {
+                  setRecoveryMode(!recoveryMode);
+                  setAuthError("");
+                  setRecoveryCodeInput("");
+                  setRecoveryPassword("");
+                  setConfirmRecoveryPassword("");
+                }}
+              >
+                {recoveryMode ? "Volver al inicio de sesión" : "¿Olvidaste tu contraseña?"}
+              </button>
+            </div>
+          )}
+          <p className="auth-footnote">Sesión protegida en este equipo. No compartas tus credenciales.</p>
+        </section>
+      </main>
+    );
+  }
+
+  if (recoveryCode) {
+    return (
+      <main className="auth-shell">
+        <section className="auth-card recovery-card">
+          <p className="eyebrow">Cuenta creada correctamente</p>
+          <h1>Guarda tu código de recuperación</h1>
+          <p className="auth-description">
+            Este código se muestra una sola vez. Guárdalo en un lugar seguro:
+            lo necesitarás si pierdes la contraseña.
+          </p>
+          <div className="recovery-code" aria-label="Código de recuperación">
+            {recoveryCode}
+          </div>
+          <p className="recovery-warning">
+            Si cierras esta pantalla sin guardarlo, no podremos volver a mostrar
+            este mismo código.
+          </p>
+          <button className="primary-button auth-submit" type="button" onClick={acknowledgeRecoveryCode}>
+            Ya he guardado el código
+          </button>
+        </section>
+      </main>
+    );
+  }
+
   return (
     <main className="app-shell">
       <header className="topbar">
@@ -7,60 +500,150 @@ export default function App() {
           <span className="brand-mark" aria-hidden="true">GP</span>
           <span className="brand-name">Gestor de Cursos de Posgrado</span>
         </div>
-        <span className="local-status">Aplicación local</span>
+        <div className="account-actions">
+          <span className="local-status">Sesión: {authenticatedUser}</span>
+          {authError && (
+            <p className="form-feedback form-feedback-error" role="alert">
+              {authError}
+            </p>
+          )}
+          <button className="logout-button" type="button" onClick={() => void handleLogout()} disabled={authBusy}>
+            Cerrar sesión
+          </button>
+        </div>
       </header>
 
       <nav className="main-nav" aria-label="Navegación principal">
-        <span className="nav-item nav-item-active" aria-current="page">Inicio</span>
-        <span className="nav-item">Informes</span>
-        <span className="nav-item">Registro físico</span>
-        <span className="nav-item">Certificados</span>
-        <span className="nav-item">Configuración</span>
+        {navigationItems.map((item) => {
+          const isAvailable = item === "Inicio" || item === "Configuración";
+          return isAvailable ? (
+            <button
+              className={`nav-item nav-button${activeSection === item ? " nav-item-active" : ""}`}
+              type="button"
+              key={item}
+              aria-current={activeSection === item ? "page" : undefined}
+              onClick={() => {
+                setActiveSection(item);
+                setFeedback("");
+                setFeedbackType("");
+              }}
+            >
+              {item}
+            </button>
+          ) : (
+            <span className="nav-item" key={item}>{item}</span>
+          );
+        })}
       </nav>
 
-      <section className="page-content" aria-labelledby="page-title">
-        <div className="page-heading">
-          <p className="eyebrow">Gestión académica</p>
-          <h1 id="page-title">Inicio</h1>
-          <p className="page-description">
-            Acceso al registro físico y a los certificados del sistema.
-          </p>
-        </div>
-
-        <section className="primary-actions" aria-label="Áreas principales">
-          <article className="action-card">
-            <span className="card-kicker">Registro físico</span>
-            <h2>Libros, tomos, folios y números</h2>
-            <p>
-              Consulta visual del registro físico. La información se mostrará
-              cuando esté disponible en el sistema.
-            </p>
-            <span className="card-note">Consulta del registro</span>
-          </article>
-
-          <article className="action-card">
-            <span className="card-kicker">Certificados</span>
-            <h2>Consulta de certificados</h2>
-            <p>
-              Área prevista para consultar los certificados contemplados en
-              esta entrega.
-            </p>
-            <span className="card-note">Área prevista</span>
-          </article>
-        </section>
-
-        <section className="info-panel" aria-labelledby="reports-title">
-          <div>
-            <p className="card-kicker">Informes</p>
-            <h2 id="reports-title">Gestión de informes</h2>
-            <p>
-              Esta área se incorporará cuando se implemente el flujo de
-              informes. No se muestran registros de ejemplo.
+      {activeSection === "Configuración" ? (
+        <section className="page-content" aria-labelledby="page-title">
+          <div className="page-heading">
+            <p className="eyebrow">Preferencias y seguridad</p>
+            <h1 id="page-title">Configuración</h1>
+            <p className="page-description">
+              Administra las credenciales de acceso de esta instalación local.
             </p>
           </div>
-          <span className="planned-label">Previsto</span>
+
+          <section className="settings-panel" aria-labelledby="password-title">
+            <div className="settings-heading">
+              <p className="card-kicker">Seguridad de la cuenta</p>
+              <h2 id="password-title">Cambiar contraseña</h2>
+              <p>
+                Para actualizarla, confirma primero tu contraseña actual.
+                La clave de recuperación no se modifica.
+              </p>
+            </div>
+
+            <form className="password-form" onSubmit={handlePasswordChange}>
+              <label className="field-label" htmlFor="current-password">Contraseña actual</label>
+              <input
+                id="current-password"
+                type="password"
+                autoComplete="current-password"
+                value={currentPassword}
+                onChange={(event) => setCurrentPassword(event.target.value)}
+                required
+              />
+              <label className="field-label" htmlFor="new-password">Nueva contraseña</label>
+              <input
+                id="new-password"
+                type="password"
+                autoComplete="new-password"
+                minLength={8}
+                value={newPassword}
+                onChange={(event) => setNewPassword(event.target.value)}
+                required
+              />
+              <p className="field-hint">Debe contener al menos 8 caracteres.</p>
+              <label className="field-label" htmlFor="confirm-new-password">
+                Confirmar nueva contraseña
+              </label>
+              <input
+                id="confirm-new-password"
+                type="password"
+                autoComplete="new-password"
+                minLength={8}
+                value={confirmNewPassword}
+                onChange={(event) => setConfirmNewPassword(event.target.value)}
+                required
+              />
+              {feedback && (
+                <p className={`form-feedback form-feedback-${feedbackType}`} role="status">
+                  {feedback}
+                </p>
+              )}
+              <button className="primary-button" type="submit" disabled={isSaving}>
+                {isSaving ? "Guardando..." : "Actualizar contraseña"}
+              </button>
+            </form>
+          </section>
         </section>
-      </section>
+      ) : (
+        <section className="page-content" aria-labelledby="page-title">
+          <div className="page-heading">
+            <p className="eyebrow">Gestión académica</p>
+            <h1 id="page-title">Inicio</h1>
+            <p className="page-description">
+              Acceso al registro físico y a los certificados del sistema.
+            </p>
+          </div>
+
+          <section className="primary-actions" aria-label="Áreas principales">
+            <article className="action-card">
+              <span className="card-kicker">Registro físico</span>
+              <h2>Libros, tomos, folios y números</h2>
+              <p>
+                Consulta visual del registro físico. La información se mostrará
+                cuando esté disponible en el sistema.
+              </p>
+              <span className="card-note">Consulta del registro</span>
+            </article>
+            <article className="action-card">
+              <span className="card-kicker">Certificados</span>
+              <h2>Consulta de certificados</h2>
+              <p>
+                Área prevista para consultar los certificados contemplados en
+                esta entrega.
+              </p>
+              <span className="card-note">Área prevista</span>
+            </article>
+          </section>
+
+          <section className="info-panel" aria-labelledby="reports-title">
+            <div>
+              <p className="card-kicker">Informes</p>
+              <h2 id="reports-title">Gestión de informes</h2>
+              <p>
+                Esta área se incorporará cuando se implemente el flujo de
+                informes. No se muestran registros de ejemplo.
+              </p>
+            </div>
+            <span className="planned-label">Previsto</span>
+          </section>
+        </section>
+      )}
     </main>
   );
 }
