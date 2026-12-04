@@ -17,7 +17,7 @@ def test_health_endpoint_returns_success(tmp_path: Path):
 
     app = create_app(database_path=tmp_path / "health.db")
 
-    with TestClient(app) as client:
+    with TestClient(app, base_url="http://127.0.0.1:80") as client:
         response = client.get("/api/health")
 
     assert response.status_code == 200
@@ -32,7 +32,7 @@ def test_application_creates_database_and_applies_migrations(
     database_path = tmp_path / "application.db"
     app = create_app(database_path=database_path)
 
-    with TestClient(app):
+    with TestClient(app, base_url="http://127.0.0.1:80"):
         # Compruebo que se haya creado el archivo en la ruta indicada.
         assert database_path.exists()
 
@@ -68,7 +68,7 @@ def test_database_session_dependency_provides_a_working_session(
 
         return {"schema_version": schema_version}
 
-    with TestClient(app) as client:
+    with TestClient(app, base_url="http://127.0.0.1:80") as client:
         response = client.get("/api/test-session")
 
     assert response.status_code == 200
@@ -82,7 +82,7 @@ def test_application_clears_sessions_when_lifespan_closes(
 
     app = create_app(database_path=tmp_path / "sessions-close.db")
 
-    with TestClient(app):
+    with TestClient(app, base_url="http://127.0.0.1:80"):
         session_store = app.state.session_store
         token = session_store.create_session(user_id=1)
 
@@ -103,7 +103,11 @@ def test_application_clears_sessions_after_request_exception(
         """Provoco un error controlado para probar el cierre de la API."""
         raise RuntimeError("Error de prueba.")
 
-    with TestClient(app, raise_server_exceptions=False) as client:
+    with TestClient(
+        app,
+        base_url="http://127.0.0.1:80",
+        raise_server_exceptions=False,
+    ) as client:
         session_store = app.state.session_store
         token = session_store.create_session(user_id=1)
 
