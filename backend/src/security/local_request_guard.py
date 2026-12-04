@@ -40,8 +40,10 @@ class LocalRequestGuard:
         try:
             parsed = urlsplit(value)
             actual_port = parsed.port if parsed.port is not None else 80
-            expected_authority = (
-                f"127.0.0.1:{port}" if port != 80 else "127.0.0.1"
+            allowed_authorities = (
+                {f"127.0.0.1:{port}"}
+                if port != 80
+                else {"127.0.0.1", "127.0.0.1:80"}
             )
             return (
                 parsed.scheme == "http"
@@ -52,7 +54,7 @@ class LocalRequestGuard:
                 and parsed.path == ""
                 and parsed.query == ""
                 and parsed.fragment == ""
-                and parsed.netloc == expected_authority
+                and parsed.netloc in allowed_authorities
             )
         except ValueError:
             return False
