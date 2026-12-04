@@ -19,9 +19,10 @@ class LocalRequestGuard:
 
         try:
             parsed = urlsplit(f"//{value}")
+            actual_port = parsed.port if parsed.port is not None else 80
             return (
                 parsed.hostname == "127.0.0.1"
-                and parsed.port == port
+                and actual_port == port
                 and parsed.username is None
                 and parsed.password is None
                 and parsed.path == ""
@@ -32,22 +33,26 @@ class LocalRequestGuard:
         except ValueError:
             return False
 
-    @classmethod
-    def _is_allowed_origin(cls, value: str, port: int) -> bool:
+    @staticmethod
+    def _is_allowed_origin(value: str, port: int) -> bool:
         """Compruebo que el origen sea HTTP y coincida con la autoridad local."""
 
         try:
             parsed = urlsplit(value)
+            actual_port = parsed.port if parsed.port is not None else 80
+            expected_authority = (
+                f"127.0.0.1:{port}" if port != 80 else "127.0.0.1"
+            )
             return (
                 parsed.scheme == "http"
                 and parsed.hostname == "127.0.0.1"
-                and parsed.port == port
+                and actual_port == port
                 and parsed.username is None
                 and parsed.password is None
                 and parsed.path == ""
                 and parsed.query == ""
                 and parsed.fragment == ""
-                and parsed.netloc == f"127.0.0.1:{port}"
+                and parsed.netloc == expected_authority
             )
         except ValueError:
             return False
