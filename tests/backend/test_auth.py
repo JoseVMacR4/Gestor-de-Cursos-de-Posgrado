@@ -329,3 +329,135 @@ def test_recovery_rejects_short_password_without_consuming_code(tmp_path: Path):
             },
         )
         assert valid_recovery.status_code == 200
+
+
+def test_change_password_requires_authenticated_session(tmp_path: Path):
+    """No permito cambiar la contraseña sin una sesión autenticada."""
+    app = _create_app(tmp_path)
+
+    with TestClient(app, base_url="http://127.0.0.1:80") as client:
+        response = client.post(
+            "/api/auth/change-password",
+            json={
+                "current_password": "clave-inicial",
+                "new_password": "clave-nueva-segura",
+            },
+        )
+
+    assert response.status_code == 401
+
+
+def test_change_password_rejects_incorrect_current_password(tmp_path: Path):
+    """Conservo la contraseña si la actual no coincide."""
+    app = _create_app(tmp_path)
+
+    with TestClient(app, base_url="http://127.0.0.1:80") as client:
+        client.post(
+            "/api/auth/setup",
+            json={"username": "admin", "password": "clave-inicial"},
+        )
+        response = client.post(
+            "/api/auth/change-password",
+            json={
+                "current_password": "incorrecta",
+                "new_password": "clave-nueva-segura",
+            },
+        )
+        assert response.status_code == 401
+        assert response.json()["detail"] == "La contraseña actual es incorrecta."
+
+        client.cookies.clear()
+        old_login = client.post(
+            "/api/auth/login",
+            json={"username": "admin", "password": "clave-inicial"},
+        )
+        assert old_login.status_code == 200
+
+
+def test_change_password_rejects_short_or_unchanged_password(tmp_path: Path):
+    """Exijo ocho caracteres y que la contraseña nueva sea diferente."""
+    app = _create_app(tmp_path)
+
+    with TestClient(app, base_url="http://127.0.0.1:80") as client:
+        client.post(
+            "/api/auth/setup",
+            json={"username": "admin", "password": "clave-inicial"},
+        )
+
+        short_password = client.post(
+            "/api/auth/change-password",
+            json={
+                "current_password": "clave-inicial",
+                "new_password": "1234567",
+            },
+        )
+        assert short_password.status_code == 422
+
+        unchanged_password = client.post(
+            "/api/auth/change-password",
+            json={
+                "current_password": "clave-inicial",
+                "new_password": "clave-inicial",
+            },
+        )
+        assert unchanged_password.status_code == 422
+
+
+def test_change_password_preserves_recovery_code_and_records_audit(tmp_path: Path):
+    """Cambio la contraseña sin alterar el código de recuperación ni la sesión."""
+    app = _create_app(tmp_path)
+
+    with TestClient(app, base_url="http://127.0.0.1:80") as client:
+        setup = client.post(
+            "/api/auth/setup",
+            json={"username": "admin", "password": "clave-inicial"},
+        )
+        assert setup.status_code == 201
+        recovery_code = setup.json()["recovery_code"]
+
+        with app.state.session_factory() as session:
+            original_user = session.scalar(select(User))
+            original_recovery_hash = original_user.recovery_code_hash
+
+        response = client.post(
+            "/api/auth/change-password",
+            json={
+                "current_password": "clave-inicial",
+                "new_password": "clave-nueva-segura",
+            },
+        )
+        assert response.status_code == 200
+        assert response.json() == {
+            "message": "La contraseña se cambió correctamente."
+        }
+
+        status_response = client.get("/api/auth/status")
+        assert status_response.json()["authenticated"] is True
+
+        with app.state.session_factory() as session:
+            user = session.scalar(select(User))
+            events = session.scalars(
+                select(AuditLog).order_by(AuditLog.id)
+            ).all()
+            assert user.recovery_code_hash == original_recovery_hash
+            assert [event.event_type for event in events] == [
+                "account_created",
+                "password_changed",
+            ]
+            assert all(
+                recovery_code not in str(event.__dict__)
+                for event in events
+            )
+
+        client.cookies.clear()
+        old_login = client.post(
+            "/api/auth/login",
+            json={"username": "admin", "password": "clave-inicial"},
+        )
+        assert old_login.status_code == 401
+
+        new_login = client.post(
+            "/api/auth/login",
+            json={"username": "admin", "password": "clave-nueva-segura"},
+        )
+        assert new_login.status_code == 200
