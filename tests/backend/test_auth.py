@@ -194,3 +194,138 @@ def test_login_rejects_inactive_account(tmp_path: Path):
     assert response.json() == {
         "detail": "Usuario o contraseña incorrectos."
     }
+
+
+def test_recovery_resets_password_rotates_code_and_revokes_sessions(tmp_path: Path):
+    """Recupero la cuenta, roto el código y cierro las sesiones activas."""
+    app = _create_app(tmp_path)
+
+    with TestClient(app, base_url="http://127.0.0.1:80") as client:
+        setup = client.post(
+            "/api/auth/setup",
+            json={"username": "admin", "password": "clave-inicial"},
+        )
+        assert setup.status_code == 201
+        original_code = setup.json()["recovery_code"]
+
+        response = client.post(
+            "/api/auth/recover",
+            json={
+                "recovery_code": original_code,
+                "new_password": "clave-nueva-segura",
+            },
+        )
+
+        assert response.status_code == 200
+        new_code = response.json()["recovery_code"]
+        assert new_code != original_code
+        assert response.json()["message"] == (
+            "La contraseña se actualizó correctamente."
+        )
+
+        # La recuperación invalida también la sesión creada durante el alta.
+        status_response = client.get("/api/auth/status")
+        assert status_response.json() == {
+            "setup_required": False,
+            "authenticated": False,
+            "username": None,
+        }
+
+        # El código anterior ya no permite otra recuperación.
+        reused = client.post(
+            "/api/auth/recover",
+            json={
+                "recovery_code": original_code,
+                "new_password": "otra-clave-segura",
+            },
+        )
+        assert reused.status_code == 401
+
+        # El código nuevo sí puede utilizarse una vez y vuelve a rotarse.
+        second_recovery = client.post(
+            "/api/auth/recover",
+            json={
+                "recovery_code": new_code,
+                "new_password": "segunda-clave-segura",
+            },
+        )
+        assert second_recovery.status_code == 200
+        assert second_recovery.json()["recovery_code"] != new_code
+
+        # La contraseña vigente es la última establecida.
+        login = client.post(
+            "/api/auth/login",
+            json={"username": "admin", "password": "segunda-clave-segura"},
+        )
+        assert login.status_code == 200
+
+        with app.state.session_factory() as session:
+            events = session.scalars(
+                select(AuditLog).order_by(AuditLog.id)
+            ).all()
+        assert [event.event_type for event in events] == [
+            "account_created",
+            "password_recovered",
+            "recovery_failed",
+            "password_recovered",
+            "login_succeeded",
+        ]
+
+
+def test_recovery_blocks_after_five_invalid_codes(tmp_path: Path):
+    """Bloqueo temporalmente los intentos fallidos de recuperación."""
+    app = _create_app(tmp_path)
+
+    with TestClient(app, base_url="http://127.0.0.1:80") as client:
+        setup = client.post(
+            "/api/auth/setup",
+            json={"username": "admin", "password": "clave-inicial"},
+        )
+        assert setup.status_code == 201
+
+        for _ in range(5):
+            response = client.post(
+                "/api/auth/recover",
+                json={
+                    "recovery_code": "codigo-incorrecto",
+                    "new_password": "clave-nueva-segura",
+                },
+            )
+            assert response.status_code == 401
+
+        blocked = client.post(
+            "/api/auth/recover",
+            json={
+                "recovery_code": setup.json()["recovery_code"],
+                "new_password": "clave-nueva-segura",
+            },
+        )
+        assert blocked.status_code == 429
+        assert blocked.headers["retry-after"] == "60"
+
+
+def test_recovery_rejects_short_password_without_consuming_code(tmp_path: Path):
+    """No consumo el código si la nueva contraseña incumple la longitud mínima."""
+    app = _create_app(tmp_path)
+
+    with TestClient(app, base_url="http://127.0.0.1:80") as client:
+        setup = client.post(
+            "/api/auth/setup",
+            json={"username": "admin", "password": "clave-inicial"},
+        )
+        recovery_code = setup.json()["recovery_code"]
+
+        invalid_password = client.post(
+            "/api/auth/recover",
+            json={"recovery_code": recovery_code, "new_password": "1234567"},
+        )
+        assert invalid_password.status_code == 422
+
+        valid_recovery = client.post(
+            "/api/auth/recover",
+            json={
+                "recovery_code": recovery_code,
+                "new_password": "clave-nueva-segura",
+            },
+        )
+        assert valid_recovery.status_code == 200
