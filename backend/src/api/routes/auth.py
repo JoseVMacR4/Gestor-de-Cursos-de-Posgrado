@@ -9,9 +9,9 @@ from sqlalchemy import select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
-from backend.src.api.dependencies import get_db_session
+from backend.src.api.dependencies import get_db_session, require_authenticated_user
 from backend.src.models import AuditLog, User
-from backend.src.security.passwords import verify_password
+from backend.src.security.passwords import hash_password, verify_password
 from backend.src.services.account_setup import (
     AccountAlreadyExistsError,
     create_initial_account,
@@ -42,6 +42,13 @@ class AccountRecoveryRequest(BaseModel):
     """Defino el código y la nueva contraseña para recuperar la cuenta."""
 
     recovery_code: str = Field(min_length=1, max_length=128)
+    new_password: str = Field(max_length=1024)
+
+
+class PasswordChangeRequest(BaseModel):
+    """Defino las credenciales necesarias para cambiar la contraseña."""
+
+    current_password: str = Field(min_length=1, max_length=1024)
     new_password: str = Field(max_length=1024)
 
 
@@ -197,6 +204,40 @@ def login(
         "authenticated": True,
         "username": user.username,
     }
+
+
+@router.post("/change-password")
+def change_local_password(
+    payload: PasswordChangeRequest,
+    user: Annotated[User, Depends(require_authenticated_user)],
+    session: Annotated[Session, Depends(get_db_session)],
+) -> dict[str, str]:
+    """Cambio la contraseña de la cuenta después de verificar la actual."""
+
+    if not verify_password(user.password_hash, payload.current_password):
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail="La contraseña actual es incorrecta.",
+        )
+
+    if verify_password(user.password_hash, payload.new_password):
+        raise HTTPException(
+            status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
+            detail="La nueva contraseña debe ser distinta de la actual.",
+        )
+
+    try:
+        user.password_hash = hash_password(payload.new_password)
+    except ValueError as error:
+        raise HTTPException(
+            status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
+            detail=str(error),
+        ) from error
+
+    _record_event(session, "password_changed", user.username, user.id)
+    session.commit()
+
+    return {"message": "La contraseña se cambió correctamente."}
 
 
 @router.post("/recover")
