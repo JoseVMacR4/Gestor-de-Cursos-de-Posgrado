@@ -58,7 +58,7 @@ jobs:
 
       # Preparo Node.js 22 para compilar la aplicación React.
       - name: Configurar Node.js
-      uses: actions/setup-node@v6
+        uses: actions/setup-node@v6
         with:
           node-version: "22"
 
