@@ -13,7 +13,9 @@ from backend.src.core.database import (
 )
 from backend.src.core.paths import get_database_path
 from backend.src.models import Base
+from backend.src.security.login_limiter import LoginAttemptLimiter
 from backend.src.security.sessions import SessionStore
+from backend.src.api.routes.auth import router as auth_router
 
 
 def create_app(database_path: Path | None = None) -> FastAPI:
@@ -26,6 +28,7 @@ def create_app(database_path: Path | None = None) -> FastAPI:
         # Mantengo las sesiones autenticadas solo durante la vida de la API.
         session_store = SessionStore()
         app.state.session_store = session_store
+        app.state.login_limiter = LoginAttemptLimiter()
         engine = None
 
         try:
@@ -57,6 +60,8 @@ def create_app(database_path: Path | None = None) -> FastAPI:
         description="API local para gestionar los cursos de posgrado.",
         lifespan=lifespan,
     )
+
+    app.include_router(auth_router)
 
     @app.get("/api/health", tags=["health"])
     def health_check() -> dict[str, str]:
