@@ -1,4 +1,4 @@
-"""Compruebo que el modelo SQLAlchemy registra las nueve tablas y sus reglas."""
+"""Compruebo que el modelo SQLAlchemy registra las diez tablas y sus reglas."""
 
 import warnings
 
@@ -7,6 +7,7 @@ from sqlalchemy.exc import IntegrityError, SAWarning
 from sqlalchemy.orm import configure_mappers
 
 from backend.src.models import (
+    AuditLog,
     Base,
     Book,
     Folio,
@@ -20,10 +21,11 @@ from backend.src.models import (
 )
 
 
-def test_metadata_contains_all_nine_tables():
+def test_metadata_contains_all_ten_tables():
     """Verifico que la importación del paquete registra todas las entidades."""
     assert set(Base.metadata.tables) == {
         "users",
+        "audit_logs",
         "books",
         "volumes",
         "folios",
@@ -298,6 +300,7 @@ def test_model_classes_match_the_expected_tables():
     assert ReportPerson.__tablename__ == "report_persons"
     assert FolioEntry.__tablename__ == "folio_entries"
     assert ReportApproval.__tablename__ == "report_approvals"
+    assert AuditLog.__tablename__ == "audit_logs"
 
 
 
