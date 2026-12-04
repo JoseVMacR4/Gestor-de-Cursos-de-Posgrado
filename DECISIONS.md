@@ -11,6 +11,20 @@
 
 ---
 
+### [2026-12-04] Implementación y validación de SYS-03 — Seguridad y Login Local
+
+- **Contexto:** proteger el acceso a la aplicación local mediante una cuenta administradora única y sin servicios externos.
+- **Decisiones implementadas:** cuenta única creada en primer inicio; contraseña mínima de 8 caracteres; Argon2id para contraseñas y códigos de recuperación; código aleatorio de 32 bytes, de un solo uso y rotado al recuperar; cinco fallos consecutivos y bloqueo temporal de 60 segundos.
+- **Implementación:** endpoints de estado, setup, login, logout, recuperación y cambio de contraseña; sesiones en memoria con tokens aleatorios cuyo hash SHA-256 conserva `SessionStore`; cookie `gestor_session` HttpOnly, SameSite Strict y Path `/`; limitadores separados; auditoría; middleware de validación Host/Origin loopback; limpieza de sesiones en el cierre del lifespan FastAPI.
+- **Migraciones:** versión 4 añade el hash de recuperación; versión 5 refuerza la cuenta única; versión 6 incorpora auditoría.
+- **Frontend:** configuración inicial, login, visualización única y confirmación del código, recuperación con código rotado, cambio de contraseña y cierre de sesión con feedback de error.
+- **Validación:** GitHub Actions `47416474742` — SUCCESS. Backend: 104 pruebas aprobadas, 3 warnings. Frontend: `npm run build` correcto. No hay pruebas automatizadas de interacción frontend.
+- **Rama:** `feature/sys-03-security`. **Commit validado:** `f8a835fe1a743b8979b1387a78d40e234ef7433a`.
+- **Estado:** IMPLEMENTADO Y VALIDADO EN CI; pendiente de integración en `main`.
+- **Pendiente:** definir y documentar el procedimiento de mantenimiento local si se pierden contraseña y código de recuperación.
+
+---
+
 ## [2026-11-30] Arquitectura web local empaquetada como aplicación Windows
 
 - **Contexto:**

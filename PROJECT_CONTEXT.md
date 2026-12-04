@@ -4,7 +4,7 @@
 >
 > Propósito: permitir que cualquier modelo o desarrollador retome el proyecto conociendo qué se decidió, qué se implementó, qué está pendiente y cuáles son las reglas que no deben alterarse.
 >
-> **Nota sobre el estado (2026-11-30):** el usuario confirmó que el contenido del repositorio remoto coincide con su copia local y que no existen avances adicionales de implementación. La arquitectura web local está aprobada, pero aún no hay código de aplicación. El estado descrito abajo refleja la revisión del repositorio.
+> **Nota sobre el estado (2026-12-04):** el estado de implementación se actualizó tras verificar las ramas y las ejecuciones de CI. SYS-01 está integrado en `main`; SYS-02 y SYS-03 están implementados y validados en sus ramas, pero SYS-03 aún no se ha fusionado en `main`.
 
 ---
 
@@ -34,7 +34,7 @@ La siguiente arquitectura fue aprobada por el usuario el **2026-11-30**. Las ver
 | ORM | SQLAlchemy 2.0+ | Modelado y acceso a datos |
 | Procesamiento DOCX | python-docx 1.1+ | Lectura y análisis de informes finales para `INF-01` |
 | Generación PDF | ReportLab 4.2+ | Certificados, maquetación de impresión y exportación masiva |
-| Hash de contraseñas | bcrypt o argon2-cffi | Almacenamiento seguro de credenciales locales; algoritmo concreto pendiente de fijar en `SYS-03` |
+| Hash de contraseñas | Argon2id (`argon2-cffi`) | Hash de contraseñas y códigos de recuperación locales, sin almacenar valores en texto plano |
 | Configuración | python-dotenv | Carga de configuración local durante desarrollo; no almacenar secretos reales en el repositorio |
 | Empaquetado | PyInstaller 6.x | Distribución del backend, el contenedor de escritorio y recursos requeridos |
 | Pruebas backend | pytest | Pruebas unitarias y de integración de Python |
@@ -47,7 +47,7 @@ La siguiente arquitectura fue aprobada por el usuario el **2026-11-30**. Las ver
 
 - **Se sustituye:** PySide6 como tecnología de interfaz gráfica.
 - **Se incorpora:** React, TypeScript, Vite, FastAPI, Uvicorn y pywebview.
-- **Se conserva:** Python 3.12, SQLite 3, SQLAlchemy 2.0+, python-docx, ReportLab, bcrypt/argon2-cffi como alternativa de hashing, python-dotenv y PyInstaller 6.x.
+- **Se conserva:** Python 3.12, SQLite 3, SQLAlchemy 2.0+, python-docx, ReportLab, `argon2-cffi` con Argon2id, python-dotenv y PyInstaller 6.x.
 - **Se amplía el conjunto de pruebas:** pytest se mantiene y se incorpora Vitest para frontend.
 - **Se conserva la obligación:** desarrollo, pruebas y empaquetado Python se ejecutan dentro de `.venv`; nunca usar el intérprete global.
 
@@ -61,7 +61,7 @@ La siguiente arquitectura fue aprobada por el usuario el **2026-11-30**. Las ver
 6. **Ventana de escritorio:** pywebview abre la interfaz web local en una ventana de Windows.
 7. **Distribución:** PyInstaller empaqueta los componentes Python y los recursos necesarios para la ejecución offline.
 
-La selección exacta del mecanismo para servir los archivos compilados de React, el ciclo de vida del servidor Uvicorn, la elección del puerto local, la política CORS/origen y el mecanismo de cierre coordinado deben detallarse en `SYS-02`. La solución deberá mantener el servicio limitado a la propia máquina (`127.0.0.1`) y evitar exponer la API a la red local.
+El servidor Uvicorn se ejecuta en loopback (`127.0.0.1`) con puerto local reservado durante el arranque. El ciclo de vida del servidor, la ventana y las conexiones de base de datos se coordina desde el backend. SYS-03 añade validación de Host y Origin para las peticiones locales; los detalles de seguridad se describen en `docs/SYS-03-SEGURIDAD.md`.
 
 ### 1.4 Persistencia, rutas y distribución
 
@@ -81,7 +81,9 @@ La selección exacta del mecanismo para servir los archivos compilados de React,
 - El puerto, el origen permitido y la comunicación entre la ventana y la API deben controlarse y documentarse en `SYS-02`.
 - La aplicación debe impedir, o gestionar de forma segura, la apertura concurrente de varias instancias sobre la misma base de datos.
 - Debe existir cierre ordenado de la ventana, servidor, sesiones y conexiones de base de datos.
-- Las credenciales locales se almacenarán mediante hash seguro; nunca en texto plano.
+- Las credenciales locales se almacenan mediante Argon2id; nunca en texto plano.
+- SYS-03 establece una única cuenta administradora local, sesiones en memoria, cookie HttpOnly y protección de peticiones loopback.
+- El código de recuperación se muestra una sola vez, se almacena mediante hash y se rota al utilizarlo.
 - `.env` es local y debe permanecer fuera del control de versiones. `.env.example` documentará nombres de variables sin valores secretos.
 - No se incorporarán telemetría, analítica remota, sincronización cloud ni dependencias de servicios externos.
 - La ejecución offline se refiere al uso normal del programa ya distribuido. La preparación de instaladores/prerrequisitos en equipos nuevos deberá resolverse de forma que tampoco requiera conexión durante la instalación o primer arranque.
@@ -90,14 +92,14 @@ La selección exacta del mecanismo para servir los archivos compilados de React,
 
 ## 2. Estado actual del proyecto
 
-- **Fecha de actualización:** 2026-11-30.
+- **Fecha de actualización:** 2026-12-04.
 - **Fase prioritaria:** Fase 1 — entrega prevista para el 10/12/2026 (faltan 10 días calendario).
 - **Repositorio:** `JoseVMacR4/Gestor-de-Cursos-de-Posgrado`.
-- **Rama de trabajo revisada:** `feature/sys-01-database-model`.
-- **Último commit de implementación:** `a2dcd3243873e2bdd027107e7a81466437433038` — `test(sys-01): preparar informe previo antes de registrarlo`.
-- **Estado de `main`:** no se ha modificado ni fusionado esta rama.
+- **Ramas de trabajo relevantes:** `feature/sys-02-architecture` (integrada en `main`) y `feature/sys-03-security` (implementada y validada; pendiente de integración).
+- **Último commit de SYS-03 verificado antes de documentar:** `f8a835fe1a743b8979b1387a78d40e234ef7433a`.
+- **Estado de `main`:** SYS-01, SYS-02 y la interfaz base están integrados; SYS-03 permanece en su rama de trabajo.
 - **Estado local:** no se ha verificado una copia local durante esta actualización documental.
-- **Estado de arquitectura:** aprobada; la arquitectura de la aplicación aún está pendiente de implementación.
+- **Estado de arquitectura:** SYS-02 implementado y validado.
 
 ### 2.1 Qué está aprobado
 
@@ -113,15 +115,19 @@ La selección exacta del mecanismo para servir los archivos compilados de React,
 
 La última ejecución de GitHub Actions (`46488609620`) terminó correctamente: 43 pruebas aprobadas, 0 fallidas; instalación de dependencias y verificación de sintaxis Python también correctas. [Consultar CI](https://github.com/JoseVMacR4/Gestor-de-Cursos-de-Posgrado/actions/runs/46488609620).
 
-**No implementado todavía:** interfaz React, API completa FastAPI, ventana pywebview, autenticación/login y empaquetado de escritorio.
+**SYS-02 — Arquitectura backend y escritorio:** implementada e integrada en `main`. Incluye ciclo de vida FastAPI, persistencia SQLite, servidor local Uvicorn, coordinación del escritorio con pywebview y scaffold React/Vite. La validación CI de SYS-02 terminó correctamente en sus jobs backend y frontend.
+
+**SYS-03 — Seguridad y login local:** implementado y validado en `feature/sys-03-security`; aún no fusionado en `main`. Incluye cuenta administradora única, Argon2id, setup/login/logout, cambio y recuperación de contraseña, sesiones en memoria, limitación de intentos, auditoría y protección de peticiones loopback. El backend pasó 104 pruebas y el frontend compiló correctamente en la validación registrada; el detalle se encuentra en `docs/SYS-03-SEGURIDAD.md`.
+
+**Pendiente:** módulos MAE-01 y MAE-02, además de los requerimientos de fases posteriores.
 
 ### 2.3 Qué está en curso
 
-No hay otro requerimiento en implementación en este momento. SYS-01 está terminado y validado en su rama de trabajo; queda pendiente decidir su integración con `main`.
+SYS-03 está terminado y validado en `feature/sys-03-security`; queda pendiente la decisión de integración mediante PR/merge. No se ha creado PR ni se ha fusionado SYS-03.
 
 ### 2.4 Qué está pendiente
 
-- **Fase 1 — entrega 10/12/2026:** `SYS-02` Arquitectura del Proyecto; `SYS-03` Seguridad y Login Local; `MAE-01` CRUD Libros y tomos; `MAE-02` CRUD Folios Operativos y números/posiciones. `SYS-01` está implementado y validado.
+- **Fase 1 — entrega 10/12/2026:** `SYS-01` Modelo de datos, `SYS-02` Arquitectura del Proyecto y `SYS-03` Seguridad y Login Local están implementados y validados. `MAE-01` CRUD Libros y tomos y `MAE-02` CRUD Folios Operativos y números/posiciones siguen pendientes.
 - **Fase 2 — entrega 11/01/2027:** `INF-01` Importar Informe Final (`.docx`); `INF-02` Registrar Informe Final; `INF-03` Mostrar Informe Final; `INF-04` Editar Informe Final; `SYS-04` Motor de Respaldo Local.
 - **Fase 3 — entrega 29/01/2027:** `CER-01` Motor de Generación PDF de Certificados; `CER-02` Gestión de Datos y Firmas; `CER-03` Exportación Masiva; `SYS-05` Empaquetado y Distribución.
 
@@ -139,6 +145,20 @@ Las tareas se consideran pendientes hasta que exista implementación y pruebas v
 ## 3. Decisiones aprobadas e historial cronológico
 
 Las decisiones se muestran de más reciente a más antigua. Las decisiones históricas sustituidas se conservan para trazabilidad; no deben interpretarse como configuración vigente cuando contradigan una decisión posterior.
+
+### [2026-12-04] Implementación y validación de SYS-03 — Seguridad y Login Local
+
+- **Contexto:** proteger el acceso a la aplicación local mediante una cuenta administradora única y sin servicios externos.
+- **Decisiones implementadas:** cuenta única creada en primer inicio; contraseña mínima de 8 caracteres; Argon2id para contraseñas y códigos de recuperación; código aleatorio de 32 bytes, de un solo uso y rotado al recuperar; cinco fallos consecutivos y bloqueo temporal de 60 segundos.
+- **Implementación:** endpoints de estado, setup, login, logout, recuperación y cambio de contraseña; sesiones en memoria con tokens aleatorios cuyo hash SHA-256 conserva `SessionStore`; cookie `gestor_session` HttpOnly, SameSite Strict y Path `/`; limitadores separados; auditoría; middleware de validación Host/Origin loopback; limpieza de sesiones en el cierre del lifespan FastAPI.
+- **Migraciones:** versión 4 añade el hash de recuperación; versión 5 refuerza la cuenta única; versión 6 incorpora auditoría.
+- **Frontend:** configuración inicial, login, visualización única y confirmación del código, recuperación con código rotado, cambio de contraseña y cierre de sesión con feedback de error.
+- **Validación:** GitHub Actions `47416474742` — SUCCESS. Backend: 104 pruebas aprobadas, 3 warnings. Frontend: `npm run build` correcto. No hay pruebas automatizadas de interacción frontend.
+- **Rama:** `feature/sys-03-security`. **Commit validado:** `f8a835fe1a743b8979b1387a78d40e234ef7433a`.
+- **Estado:** IMPLEMENTADO Y VALIDADO EN CI; pendiente de integración en `main`.
+- **Pendiente:** definir y documentar el procedimiento de mantenimiento local si se pierden contraseña y código de recuperación.
+
+---
 
 ### [2026-11-30] Arquitectura web local empaquetada como aplicación Windows
 
@@ -325,7 +345,7 @@ Cualquier cambio en estos elementos requiere seguir el protocolo de aprobación 
 
 ### Próxima acción conocida
 
-**Iniciar `SYS-02` (Arquitectura del Proyecto)**. SYS-01 ya está implementado y validado en `feature/sys-01-database-model` (43 pruebas aprobadas, 0 fallidas en CI). Antes de comenzar SYS-02, revisar su requerimiento y los documentos de arquitectura aprobados; presentar la propuesta técnica y los cambios concretos para aprobación antes de modificar código. No fusionar la rama de SYS-01 con `main` sin autorización expresa.
+Continuar con el siguiente requerimiento pendiente de la Fase 1: `MAE-01` (CRUD Libros y tomos). Antes de comenzar, revisar su especificación y el estado real del repositorio, presentar el alcance y los cambios concretos y esperar aprobación. SYS-03 permanece en `feature/sys-03-security`; no crear PR ni fusionar con `main` sin autorización expresa.
 
 ---
 

@@ -19,7 +19,7 @@ Aplicación de escritorio Windows con interfaz web local, empaquetada para funci
 | Escritorio | pywebview |
 | Documentos Word | python-docx |
 | PDF | ReportLab |
-| Seguridad | bcrypt o argon2-cffi |
+| Seguridad | Argon2id (`argon2-cffi`) |
 | Empaquetado | PyInstaller 6 |
 | Tests | pytest + Vitest |
 | Calidad | Ruff |
@@ -39,7 +39,7 @@ Aplicación de escritorio Windows con interfaz web local, empaquetada para funci
 
 ## Estado del proyecto
 
-Actualmente en preparación e inicio de implementación de la **Fase 1**.
+La Fase 1 se encuentra en implementación. SYS-01, SYS-02 y SYS-03 están implementados y validados en sus respectivas ramas; los módulos MAE-01 y MAE-02 siguen pendientes.
 
 ### Fases previstas
 
@@ -51,13 +51,14 @@ Actualmente en preparación e inicio de implementación de la **Fase 1**.
 
 - `PROJECT_CONTEXT.md` — contexto, estado actual, cronología y próximos pasos.
 - `DECISIONS.md` — registro de decisiones arquitectónicas y funcionales.
+- `docs/SYS-03-SEGURIDAD.md` — diseño técnico, flujos y validación de la seguridad local.
 - `DOC_GUIDE.md` — normas para la documentación del proyecto.
 - `MODEL_ROL.md` — protocolo de trabajo, autorizaciones y control de cambios.
 
 ## Instalación y ejecución
 
-Las instrucciones de instalación, configuración, ejecución y pruebas se incorporarán cuando se cree la estructura de código y se establezcan los entornos de desarrollo.
+Las instrucciones de instalación, configuración, ejecución y pruebas se completarán conforme avance la integración de los módulos y el empaquetado.
 
 ## Estado de desarrollo
 
-Este proyecto se encuentra en desarrollo. Las tecnologías y decisiones arquitectónicas indicadas han sido aprobadas, pero no todas las funcionalidades están implementadas.
+Este proyecto se encuentra en desarrollo. SYS-01, SYS-02 y SYS-03 están implementados y validados en ramas de trabajo; SYS-03 aún no está fusionado en `main`. El resto de funcionalidades continúa sujeto al cronograma y alcance aprobados.
