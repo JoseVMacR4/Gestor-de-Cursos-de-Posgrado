@@ -137,7 +137,7 @@ def test_initial_account_works_after_applying_all_real_migrations(
 ):
     """Compruebo la creación de la cuenta sobre el esquema real de la aplicación."""
     # Inicio con una base vacía y ejecuto todas las migraciones registradas.
-    assert apply_migrations(engine, Base.metadata) == 5
+    assert apply_migrations(engine, Base.metadata) == 6
 
     with session_factory() as session:
         user, recovery_code = create_initial_account(
