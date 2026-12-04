@@ -2,8 +2,8 @@
 
 from math import ceil
 from threading import Lock
-from time import monotonic
 from collections.abc import Callable
+from time import monotonic
 
 
 class LoginAttemptLimiter:
