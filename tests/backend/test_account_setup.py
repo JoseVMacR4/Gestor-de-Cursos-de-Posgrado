@@ -130,3 +130,45 @@ def test_migration_adds_recovery_hash_and_preserves_existing_user(engine):
     assert user.username == "admin"
     assert user.password_hash == "hash-anterior"
     assert user.recovery_code_hash is None
+
+
+def test_initial_account_works_after_applying_all_real_migrations(
+    engine, session_factory
+):
+    """Compruebo la creación de la cuenta sobre el esquema real de la aplicación."""
+    # Inicio con una base vacía y ejecuto todas las migraciones registradas.
+    assert apply_migrations(engine, Base.metadata) == 5
+
+    with session_factory() as session:
+        user, recovery_code = create_initial_account(
+            session,
+            "a" * 100,
+            "clave-de-ocho",
+        )
+
+        assert user.username == "a" * 100
+        assert verify_password(user.password_hash, "clave-de-ocho")
+        assert verify_recovery_code(user.recovery_code_hash, recovery_code)
+        assert len(session.scalars(select(User)).all()) == 1
+
+    # Verifico que el trigger de cuenta única está instalado en el esquema migrado.
+    with engine.connect() as connection:
+        trigger = connection.exec_driver_sql(
+            "SELECT name FROM sqlite_master "
+            "WHERE type = 'trigger' AND name = 'prevent_multiple_users'"
+        ).scalar_one_or_none()
+
+    assert trigger == "prevent_multiple_users"
+
+
+def test_initial_account_rejects_username_longer_than_100_characters(
+    engine, session_factory
+):
+    """Rechazo nombres que superan el límite declarado por el modelo."""
+    Base.metadata.create_all(engine)
+
+    with session_factory() as session:
+        with pytest.raises(ValueError, match="100 caracteres"):
+            create_initial_account(session, "a" * 101, "clave-de-ocho")
+
+        assert session.scalar(select(User.id)) is None
