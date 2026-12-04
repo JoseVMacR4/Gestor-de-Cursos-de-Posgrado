@@ -1,8 +1,8 @@
-/* Estilos base para la primera comprobación visual de React. */
+/* Estilos de la pantalla inicial, siguiendo la referencia visual aprobada. */
 :root {
-  font-family: Inter, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-  color: #17324d;
-  background: #f3f6f9;
+  font-family: "Plus Jakarta Sans", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  color: #161b20;
+  background: #f2f5f7;
   font-synthesis: none;
   text-rendering: optimizeLegibility;
   -webkit-font-smoothing: antialiased;
@@ -24,70 +24,207 @@ body {
 }
 
 .app-shell {
-  display: grid;
   min-height: 100vh;
+  background: #f2f5f7;
+}
+
+.topbar {
+  display: flex;
+  min-height: 76px;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 1rem clamp(1.25rem, 4vw, 4rem);
+  color: #ffffff;
+  background: #13524c;
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 0.85rem;
+  min-width: 0;
+}
+
+.brand-mark {
+  display: grid;
+  width: 2.5rem;
+  height: 2.5rem;
+  flex: 0 0 auto;
   place-items: center;
-  padding: 2rem;
-}
-
-.welcome-panel {
-  width: min(100%, 760px);
-  padding: clamp(2rem, 5vw, 4rem);
-  background: #ffffff;
-  border: 1px solid #dce5ed;
-  border-radius: 18px;
-  box-shadow: 0 18px 48px rgb(23 50 77 / 8%);
-}
-
-.eyebrow {
-  margin: 0 0 0.75rem;
-  color: #50718e;
+  border: 1px solid rgb(255 255 255 / 35%);
+  border-radius: 0.7rem;
   font-size: 0.8rem;
   font-weight: 700;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
+  letter-spacing: 0.04em;
 }
 
-h1 {
-  margin: 0;
-  font-size: clamp(1.8rem, 4vw, 2.75rem);
-  line-height: 1.2;
+.brand-name {
+  font-size: 1rem;
+  font-weight: 700;
 }
 
-.welcome-message {
-  max-width: 56ch;
-  margin: 1.25rem 0 0;
-  color: #526779;
-  font-size: 1.05rem;
-  line-height: 1.7;
+.local-status {
+  color: #d5e6e3;
+  font-size: 0.85rem;
+  white-space: nowrap;
 }
 
-.status-indicator {
+.main-nav {
+  display: flex;
+  gap: clamp(1rem, 3vw, 2.25rem);
+  overflow-x: auto;
+  padding: 0 clamp(1.25rem, 4vw, 4rem);
+  background: #ffffff;
+  border-bottom: 1px solid #e0e7e9;
+}
+
+.nav-item {
   display: inline-flex;
+  min-height: 58px;
   align-items: center;
-  gap: 0.6rem;
-  margin-top: 2rem;
-  padding: 0.65rem 0.9rem;
-  color: #236446;
-  background: #edf8f1;
-  border-radius: 999px;
+  flex: 0 0 auto;
+  color: #52616a;
   font-size: 0.9rem;
   font-weight: 600;
 }
 
-.status-dot {
-  width: 0.55rem;
-  height: 0.55rem;
-  background: #35a66b;
-  border-radius: 50%;
+.nav-item-active {
+  color: #13524c;
+  border-bottom: 3px solid #13524c;
 }
 
-@media (max-width: 480px) {
-  .app-shell {
-    padding: 1rem;
+.page-content {
+  width: min(100%, 1240px);
+  margin: 0 auto;
+  padding: clamp(1.5rem, 4vw, 3.5rem);
+}
+
+.page-heading {
+  margin-bottom: 2rem;
+}
+
+.eyebrow,
+.card-kicker {
+  margin: 0 0 0.65rem;
+  color: #55716e;
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+h1,
+h2,
+p {
+  margin-top: 0;
+}
+
+h1 {
+  margin-bottom: 0.65rem;
+  font-size: clamp(1.8rem, 4vw, 2.5rem);
+  line-height: 1.2;
+}
+
+.page-description {
+  margin-bottom: 0;
+  color: #59676f;
+  line-height: 1.6;
+}
+
+.primary-actions {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1.25rem;
+}
+
+.action-card,
+.info-panel {
+  padding: clamp(1.25rem, 2.5vw, 2rem);
+  background: #ffffff;
+  border: 1px solid #e0e7e9;
+  border-radius: 1rem;
+}
+
+.action-card {
+  display: flex;
+  min-height: 250px;
+  flex-direction: column;
+  align-items: flex-start;
+}
+
+.action-card h2,
+.info-panel h2 {
+  margin-bottom: 0.75rem;
+  font-size: 1.2rem;
+  line-height: 1.4;
+}
+
+.action-card p,
+.info-panel p {
+  margin-bottom: 1.25rem;
+  color: #59676f;
+  line-height: 1.65;
+}
+
+.card-note {
+  margin-top: auto;
+  color: #13524c;
+  font-size: 0.85rem;
+  font-weight: 700;
+}
+
+.info-panel {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 1.5rem;
+  margin-top: 1.25rem;
+}
+
+.info-panel > div {
+  max-width: 70ch;
+}
+
+.info-panel p:last-child {
+  margin-bottom: 0;
+}
+
+.planned-label {
+  flex: 0 0 auto;
+  padding: 0.4rem 0.7rem;
+  color: #6c5a2c;
+  background: #f8f2e4;
+  border-radius: 999px;
+  font-size: 0.75rem;
+  font-weight: 700;
+}
+
+@media (max-width: 700px) {
+  .topbar {
+    align-items: flex-start;
+    flex-direction: column;
   }
 
-  .welcome-panel {
-    padding: 1.5rem;
+  .primary-actions {
+    grid-template-columns: 1fr;
+  }
+
+  .action-card {
+    min-height: auto;
+  }
+
+  .info-panel {
+    flex-direction: column;
+  }
+}
+
+@media (max-width: 420px) {
+  .brand-name {
+    font-size: 0.9rem;
+  }
+
+  .page-content {
+    padding: 1.25rem 1rem;
   }
 }
