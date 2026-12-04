@@ -4,7 +4,7 @@
 >
 > Propósito: permitir que cualquier modelo o desarrollador retome el proyecto conociendo qué se decidió, qué se implementó, qué está pendiente y cuáles son las reglas que no deben alterarse.
 >
-> **Nota sobre el estado (2026-12-04):** el estado de implementación se actualizó tras verificar las ramas y las ejecuciones de CI. SYS-01 está integrado en `main`; SYS-02 y SYS-03 están implementados y validados en sus ramas, pero SYS-03 aún no se ha fusionado en `main`.
+> **Nota sobre el estado (2026-12-04):** SYS-01, SYS-02 y SYS-03 están implementados, validados e integrados en `main`. SYS-03 se incorporó mediante el PR #5, con merge commit `8cd4baa9f50a1092326a6517a47d6cddfa63d5ca`.
 
 ---
 
@@ -95,9 +95,9 @@ El servidor Uvicorn se ejecuta en loopback (`127.0.0.1`) con puerto local reserv
 - **Fecha de actualización:** 2026-12-04.
 - **Fase prioritaria:** Fase 1 — entrega prevista para el 10/12/2026 (faltan 10 días calendario).
 - **Repositorio:** `JoseVMacR4/Gestor-de-Cursos-de-Posgrado`.
-- **Ramas de trabajo relevantes:** `feature/sys-02-architecture` (integrada en `main`) y `feature/sys-03-security` (implementada y validada; pendiente de integración).
-- **Último commit de SYS-03 verificado antes de documentar:** `f8a835fe1a743b8979b1387a78d40e234ef7433a`.
-- **Estado de `main`:** SYS-01, SYS-02 y la interfaz base están integrados; SYS-03 permanece en su rama de trabajo.
+- **Ramas de trabajo relevantes:** `feature/sys-02-architecture` y `feature/sys-03-security` (ambas integradas en `main`).
+- **Integración de SYS-03:** PR #5, merge commit `8cd4baa9f50a1092326a6517a47d6cddfa63d5ca`.
+- **Estado de `main`:** SYS-01, SYS-02, la interfaz base y SYS-03 están integrados.
 - **Estado local:** no se ha verificado una copia local durante esta actualización documental.
 - **Estado de arquitectura:** SYS-02 implementado y validado.
 
@@ -117,13 +117,13 @@ La última ejecución de GitHub Actions (`46488609620`) terminó correctamente: 
 
 **SYS-02 — Arquitectura backend y escritorio:** implementada e integrada en `main`. Incluye ciclo de vida FastAPI, persistencia SQLite, servidor local Uvicorn, coordinación del escritorio con pywebview y scaffold React/Vite. La validación CI de SYS-02 terminó correctamente en sus jobs backend y frontend.
 
-**SYS-03 — Seguridad y login local:** implementado y validado en `feature/sys-03-security`; aún no fusionado en `main`. Incluye cuenta administradora única, Argon2id, setup/login/logout, cambio y recuperación de contraseña, sesiones en memoria, limitación de intentos, auditoría y protección de peticiones loopback. El backend pasó 104 pruebas y el frontend compiló correctamente en la validación registrada; el detalle se encuentra en `docs/SYS-03-SEGURIDAD.md`.
+**SYS-03 — Seguridad y login local:** implementado, validado e integrado en `main` mediante el PR #5. Incluye cuenta administradora única, Argon2id, setup/login/logout, cambio y recuperación de contraseña, sesiones en memoria, limitación de intentos, auditoría y protección de peticiones loopback. El backend pasó 104 pruebas y el frontend compiló correctamente en CI; el detalle se encuentra en `docs/SYS-03-SEGURIDAD.md`.
 
 **Pendiente:** módulos MAE-01 y MAE-02, además de los requerimientos de fases posteriores.
 
 ### 2.3 Qué está en curso
 
-SYS-03 está terminado y validado en `feature/sys-03-security`; el PR #5 hacia `main` está abierto y pendiente de integración.
+SYS-03 está terminado, validado e integrado en `main` mediante el PR #5.
 
 ### 2.4 Qué está pendiente
 
@@ -154,8 +154,8 @@ Las decisiones se muestran de más reciente a más antigua. Las decisiones hist�
 - **Migraciones:** versión 4 añade el hash de recuperación; versión 5 refuerza la cuenta única; versión 6 incorpora auditoría.
 - **Frontend:** configuración inicial, login, visualización única y confirmación del código, recuperación con código rotado, cambio de contraseña y cierre de sesión con feedback de error.
 - **Validación:** GitHub Actions `47416474742` — SUCCESS. Backend: 104 pruebas aprobadas, 3 warnings. Frontend: `npm run build` correcto. No hay pruebas automatizadas de interacción frontend.
-- **Rama:** `feature/sys-03-security`. **Commit validado:** `f8a835fe1a743b8979b1387a78d40e234ef7433a`.
-- **Estado:** IMPLEMENTADO Y VALIDADO EN CI; pendiente de integración en `main`.
+- **Rama:** `feature/sys-03-security`. **Commit final de la rama:** `e865242353b78ad0f79ccf35945d6ea8f60f21fc`. **Merge commit:** `8cd4baa9f50a1092326a6517a47d6cddfa63d5ca`.
+- **Estado:** IMPLEMENTADO, VALIDADO E INTEGRADO EN `main` mediante el PR #5.
 - **Pendiente:** definir y documentar el procedimiento de mantenimiento local si se pierden contraseña y código de recuperación.
 
 ---
@@ -345,7 +345,7 @@ Cualquier cambio en estos elementos requiere seguir el protocolo de aprobación 
 
 ### Próxima acción conocida
 
-Continuar con el siguiente requerimiento pendiente de la Fase 1: `MAE-01` (CRUD Libros y tomos). Antes de comenzar, revisar su especificación y el estado real del repositorio, presentar el alcance y los cambios concretos y esperar aprobación. SYS-03 permanece en `feature/sys-03-security` hasta completar la integración del PR #5.
+Continuar con el siguiente requerimiento pendiente de la Fase 1: `MAE-01` (CRUD Libros y tomos). Antes de comenzar, revisar su especificación y el estado real del repositorio, presentar el alcance y los cambios concretos y esperar aprobación. SYS-03 ya está integrado en `main` mediante el PR #5.
 
 ---
 
