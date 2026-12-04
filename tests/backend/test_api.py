@@ -46,7 +46,7 @@ def test_application_creates_database_and_applies_migrations(
                 "PRAGMA user_version"
             ).scalar_one()
 
-        assert schema_version == 4
+        assert schema_version == 5
 
 
 def test_database_session_dependency_provides_a_working_session(
@@ -72,4 +72,4 @@ def test_database_session_dependency_provides_a_working_session(
         response = client.get("/api/test-session")
 
     assert response.status_code == 200
-    assert response.json() == {"schema_version": 4}
+    assert response.json() == {"schema_version": 5}
