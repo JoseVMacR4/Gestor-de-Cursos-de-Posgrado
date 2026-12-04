@@ -46,7 +46,7 @@ def test_application_creates_database_and_applies_migrations(
                 "PRAGMA user_version"
             ).scalar_one()
 
-        assert schema_version == 5
+        assert schema_version == 6
 
 
 def test_database_session_dependency_provides_a_working_session(
