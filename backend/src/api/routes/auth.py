@@ -16,6 +16,10 @@ from backend.src.services.account_setup import (
     AccountAlreadyExistsError,
     create_initial_account,
 )
+from backend.src.services.account_recovery import (
+    InvalidRecoveryCodeError,
+    recover_account,
+)
 
 router = APIRouter(prefix="/api/auth", tags=["auth"])
 
@@ -32,6 +36,13 @@ class CredentialsRequest(BaseModel):
 
 class InitialAccountRequest(CredentialsRequest):
     """Defino los datos necesarios para crear la cuenta local."""
+
+
+class AccountRecoveryRequest(BaseModel):
+    """Defino el código y la nueva contraseña para recuperar la cuenta."""
+
+    recovery_code: str = Field(min_length=1, max_length=128)
+    new_password: str = Field(max_length=1024)
 
 
 def _set_session_cookie(response: Response, token: str) -> None:
@@ -185,6 +196,57 @@ def login(
     return {
         "authenticated": True,
         "username": user.username,
+    }
+
+
+@router.post("/recover")
+def recover_local_account(
+    payload: AccountRecoveryRequest,
+    request: Request,
+    session: Annotated[Session, Depends(get_db_session)],
+) -> dict[str, str]:
+    """Restablezco la contraseña y entrego un código de recuperación nuevo."""
+
+    limiter = request.app.state.recovery_limiter
+    remaining = limiter.remaining_block_seconds()
+    if remaining:
+        raise HTTPException(
+            status_code=status.HTTP_429_TOO_MANY_REQUESTS,
+            detail="Demasiados intentos de recuperación. Inténtalo más tarde.",
+            headers={"Retry-After": str(remaining)},
+        )
+
+    try:
+        user, new_recovery_code = recover_account(
+            session,
+            payload.recovery_code,
+            payload.new_password,
+        )
+    except InvalidRecoveryCodeError as error:
+        limiter.register_failure()
+        _record_event(session, "recovery_failed", None)
+        session.commit()
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail="No se pudo recuperar la cuenta con los datos proporcionados.",
+        ) from error
+    except ValueError as error:
+        raise HTTPException(
+            status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
+            detail=str(error),
+        ) from error
+
+    _record_event(session, "password_recovered", user.username, user.id)
+    session.commit()
+
+    # Cierro todas las sesiones para exigir autenticación con la nueva contraseña.
+    request.app.state.session_store.clear()
+    limiter.register_success()
+
+    # El código nuevo solo se entrega en esta respuesta.
+    return {
+        "message": "La contraseña se actualizó correctamente.",
+        "recovery_code": new_recovery_code,
     }
 
 
