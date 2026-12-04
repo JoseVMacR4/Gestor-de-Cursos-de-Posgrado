@@ -49,7 +49,7 @@ def test_session_factory_creates_sessions(session_factory):
 
 
 def test_initial_migration_creates_all_ten_model_tables(engine):
-    """Ejecuto la migración real y verifico las nueve tablas del proyecto."""
+    """Ejecuto la migración real y verifico las diez tablas del proyecto."""
     # Uso la metadata real, no una tabla ficticia, en una base temporal.
     version = apply_migrations(engine, Base.metadata)
 
@@ -170,7 +170,7 @@ def test_second_migration_preserves_existing_reports_and_assignments(engine):
         connection.exec_driver_sql("PRAGMA user_version = 1")
 
     # La migración debe permitir los campos opcionales sin perder las relaciones.
-    assert apply_migrations(engine, Base.metadata) == 5
+    assert apply_migrations(engine, Base.metadata) == 6
 
     with engine.connect() as connection:
         report = connection.execute(
