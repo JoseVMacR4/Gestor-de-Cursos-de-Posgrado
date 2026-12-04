@@ -7,15 +7,16 @@ from pathlib import Path
 from fastapi import FastAPI
 
 from backend.migrations.runner import apply_migrations
+from backend.src.api.routes.auth import router as auth_router
 from backend.src.core.database import (
     create_database_file,
     create_session_factory,
 )
 from backend.src.core.paths import get_database_path
 from backend.src.models import Base
+from backend.src.security.local_request_guard import LocalRequestGuard
 from backend.src.security.login_limiter import LoginAttemptLimiter
 from backend.src.security.sessions import SessionStore
-from backend.src.api.routes.auth import router as auth_router
 
 
 def create_app(database_path: Path | None = None) -> FastAPI:
@@ -60,6 +61,7 @@ def create_app(database_path: Path | None = None) -> FastAPI:
         description="API local para gestionar los cursos de posgrado.",
         lifespan=lifespan,
     )
+    app.add_middleware(LocalRequestGuard)
 
     app.include_router(auth_router)
 
