@@ -454,3 +454,11 @@ def test_folio_entry_relationships_are_readable_and_consistent(engine, session_f
         assert stored_entry.report.id == report_id
         assert stored_person.folio_entry.id == entry_id
         assert stored_report.entries[0].id == entry_id
+
+
+def test_user_model_includes_optional_recovery_code_hash():
+    """Compruebo que el usuario almacene solo el hash opcional de recuperación."""
+    recovery_column = User.__table__.columns["recovery_code_hash"]
+
+    assert recovery_column.nullable is True
+    assert recovery_column.type.length == 255
