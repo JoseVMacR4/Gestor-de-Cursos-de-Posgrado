@@ -1,4 +1,4 @@
-import { useState, type FormEvent } from "react";
+import { useEffect, useState, type FormEvent } from "react";
 
 const navigationItems = [
   "Inicio",
@@ -9,16 +9,189 @@ const navigationItems = [
 ] as const;
 
 type Section = (typeof navigationItems)[number];
+type AuthStatus = {
+  setup_required: boolean;
+  authenticated: boolean;
+  username: string | null;
+};
+type ApiError = { detail?: string };
+type AuthenticatedState = { username: string; recoveryCode?: string };
 
-// Componente raíz: permite acceder al inicio y a la configuración local.
+async function readApiError(response: Response, fallback: string) {
+  const result = (await response.json().catch(() => ({}))) as ApiError;
+  if (response.status === 429) {
+    const seconds = response.headers.get("Retry-After");
+    return seconds
+      ? `Demasiados intentos. Inténtalo de nuevo en ${seconds} segundos.`
+      : result.detail ?? fallback;
+  }
+  return result.detail ?? fallback;
+}
+
+// Componente raíz: compruebo la sesión antes de mostrar las áreas de trabajo.
 export default function App() {
+  const [authStatus, setAuthStatus] = useState<AuthStatus | null>(null);
+  const [authLoading, setAuthLoading] = useState(true);
+  const [authError, setAuthError] = useState("");
+  const [authBusy, setAuthBusy] = useState(false);
+  const [username, setUsername] = useState("");
+  const [password, setPassword] = useState("");
+  const [confirmPassword, setConfirmPassword] = useState("");
+  const [authenticatedUser, setAuthenticatedUser] = useState("");
+  const [recoveryCode, setRecoveryCode] = useState("");
   const [activeSection, setActiveSection] = useState<Section>("Inicio");
   const [currentPassword, setCurrentPassword] = useState("");
   const [newPassword, setNewPassword] = useState("");
-  const [confirmPassword, setConfirmPassword] = useState("");
+  const [confirmNewPassword, setConfirmNewPassword] = useState("");
   const [feedback, setFeedback] = useState("");
   const [feedbackType, setFeedbackType] = useState<"success" | "error" | "">("");
   const [isSaving, setIsSaving] = useState(false);
+
+  async function refreshAuthStatus() {
+    setAuthLoading(true);
+    setAuthError("");
+    try {
+      const response = await fetch("/api/auth/status", {
+        credentials: "include",
+      });
+      if (!response.ok) {
+        throw new Error("No se pudo comprobar el estado de la cuenta local.");
+      }
+      const status = (await response.json()) as AuthStatus;
+      setAuthStatus(status);
+      setAuthenticatedUser(status.username ?? "");
+    } catch (error) {
+      setAuthError(
+        error instanceof Error
+          ? error.message
+          : "No se pudo conectar con el servicio local.",
+      );
+    } finally {
+      setAuthLoading(false);
+    }
+  }
+
+  useEffect(() => {
+    void refreshAuthStatus();
+  }, []);
+
+  async function handleSetup(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    setAuthError("");
+    if (password.length < 8) {
+      setAuthError("La contraseña debe tener al menos 8 caracteres.");
+      return;
+    }
+    if (password !== confirmPassword) {
+      setAuthError("La confirmación no coincide con la contraseña.");
+      return;
+    }
+
+    setAuthBusy(true);
+    try {
+      const response = await fetch("/api/auth/setup", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        credentials: "include",
+        body: JSON.stringify({ username: username.trim(), password }),
+      });
+      if (!response.ok) {
+        throw new Error(
+          await readApiError(response, "No se pudo crear la cuenta local."),
+        );
+      }
+      const result = (await response.json()) as {
+        username: string;
+        recovery_code: string;
+      };
+      setAuthenticatedUser(result.username);
+      setRecoveryCode(result.recovery_code);
+      setAuthStatus({
+        setup_required: false,
+        authenticated: true,
+        username: result.username,
+      });
+      setPassword("");
+      setConfirmPassword("");
+    } catch (error) {
+      setAuthError(
+        error instanceof Error ? error.message : "No se pudo crear la cuenta.",
+      );
+    } finally {
+      setAuthBusy(false);
+    }
+  }
+
+  async function handleLogin(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    setAuthError("");
+    setAuthBusy(true);
+    try {
+      const response = await fetch("/api/auth/login", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        credentials: "include",
+        body: JSON.stringify({ username: username.trim(), password }),
+      });
+      if (!response.ok) {
+        throw new Error(
+          await readApiError(response, "Usuario o contraseña incorrectos."),
+        );
+      }
+      const result = (await response.json()) as {
+        authenticated: boolean;
+        username: string;
+      };
+      setAuthenticatedUser(result.username);
+      setAuthStatus({
+        setup_required: false,
+        authenticated: true,
+        username: result.username,
+      });
+      setPassword("");
+    } catch (error) {
+      setAuthError(
+        error instanceof Error ? error.message : "No se pudo iniciar sesión.",
+      );
+    } finally {
+      setAuthBusy(false);
+    }
+  }
+
+  async function handleLogout() {
+    setAuthBusy(true);
+    setAuthError("");
+    try {
+      const response = await fetch("/api/auth/logout", {
+        method: "POST",
+        credentials: "include",
+      });
+      if (!response.ok) {
+        throw new Error("No se pudo cerrar la sesión.");
+      }
+      setAuthStatus({
+        setup_required: false,
+        authenticated: false,
+        username: null,
+      });
+      setAuthenticatedUser("");
+      setUsername("");
+      setPassword("");
+      setActiveSection("Inicio");
+      setFeedback("");
+      setFeedbackType("");
+    } catch (error) {
+      setAuthError(
+        error instanceof Error ? error.message : "No se pudo cerrar la sesión.",
+      );
+    } finally {
+      setAuthBusy(false);
+    }
+  }
+
+  function acknowledgeRecoveryCode() {
+    setRecoveryCode("");
+  }
 
   async function handlePasswordChange(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -30,8 +203,7 @@ export default function App() {
       setFeedbackType("error");
       return;
     }
-
-    if (newPassword !== confirmPassword) {
+    if (newPassword !== confirmNewPassword) {
       setFeedback("La confirmación no coincide con la nueva contraseña.");
       setFeedbackType("error");
       return;
@@ -48,20 +220,17 @@ export default function App() {
           new_password: newPassword,
         }),
       });
-      const result = (await response.json()) as {
-        message?: string;
-        detail?: string;
-      };
-
       if (!response.ok) {
-        throw new Error(result.detail ?? "No se pudo cambiar la contraseña.");
+        throw new Error(
+          await readApiError(response, "No se pudo cambiar la contraseña."),
+        );
       }
-
+      const result = (await response.json()) as { message?: string };
       setFeedback(result.message ?? "La contraseña se cambió correctamente.");
       setFeedbackType("success");
       setCurrentPassword("");
       setNewPassword("");
-      setConfirmPassword("");
+      setConfirmNewPassword("");
     } catch (error) {
       setFeedback(
         error instanceof Error
@@ -74,6 +243,129 @@ export default function App() {
     }
   }
 
+  if (authLoading) {
+    return (
+      <main className="auth-shell">
+        <section className="auth-card">
+          <span className="brand-mark" aria-hidden="true">GP</span>
+          <p>Comprobando la sesión local...</p>
+        </section>
+      </main>
+    );
+  }
+
+  if (authError && authStatus === null) {
+    return (
+      <main className="auth-shell">
+        <section className="auth-card">
+          <span className="brand-mark" aria-hidden="true">GP</span>
+          <h1>Gestor de Cursos de Posgrado</h1>
+          <p className="auth-error" role="alert">{authError}</p>
+          <button className="primary-button" type="button" onClick={() => void refreshAuthStatus()}>
+            Reintentar conexión
+          </button>
+        </section>
+      </main>
+    );
+  }
+
+  if (!authStatus?.authenticated) {
+    const isSetup = authStatus?.setup_required ?? false;
+    return (
+      <main className="auth-shell">
+        <section className="auth-card">
+          <div className="auth-brand">
+            <span className="brand-mark" aria-hidden="true">GP</span>
+            <span>Gestor de Cursos de Posgrado</span>
+          </div>
+          <p className="eyebrow">{isSetup ? "Primera configuración" : "Acceso local"}</p>
+          <h1>{isSetup ? "Crear cuenta administradora" : "Iniciar sesión"}</h1>
+          <p className="auth-description">
+            {isSetup
+              ? "Crea la única cuenta que administrará esta instalación."
+              : "Introduce tus credenciales para continuar."}
+          </p>
+
+          <form className="auth-form" onSubmit={isSetup ? handleSetup : handleLogin}>
+            <label className="field-label" htmlFor="auth-username">Usuario</label>
+            <input
+              id="auth-username"
+              type="text"
+              autoComplete="username"
+              maxLength={100}
+              value={username}
+              onChange={(event) => setUsername(event.target.value)}
+              required
+            />
+            <label className="field-label" htmlFor="auth-password">Contraseña</label>
+            <input
+              id="auth-password"
+              type="password"
+              autoComplete={isSetup ? "new-password" : "current-password"}
+              minLength={isSetup ? 8 : undefined}
+              value={password}
+              onChange={(event) => setPassword(event.target.value)}
+              required
+            />
+            {isSetup && (
+              <>
+                <p className="field-hint">Debe contener al menos 8 caracteres.</p>
+                <label className="field-label" htmlFor="auth-confirm-password">
+                  Confirmar contraseña
+                </label>
+                <input
+                  id="auth-confirm-password"
+                  type="password"
+                  autoComplete="new-password"
+                  minLength={8}
+                  value={confirmPassword}
+                  onChange={(event) => setConfirmPassword(event.target.value)}
+                  required
+                />
+              </>
+            )}
+
+            {authError && <p className="form-feedback form-feedback-error" role="alert">{authError}</p>}
+
+            <button className="primary-button auth-submit" type="submit" disabled={authBusy}>
+              {authBusy
+                ? "Procesando..."
+                : isSetup
+                  ? "Crear cuenta"
+                  : "Entrar"}
+            </button>
+          </form>
+          <p className="auth-footnote">Sesión protegida en este equipo. No compartas tus credenciales.</p>
+        </section>
+      </main>
+    );
+  }
+
+  if (recoveryCode) {
+    return (
+      <main className="auth-shell">
+        <section className="auth-card recovery-card">
+          <p className="eyebrow">Cuenta creada correctamente</p>
+          <h1>Guarda tu código de recuperación</h1>
+          <p className="auth-description">
+            Este código se muestra una sola vez. Guárdalo en un lugar seguro:
+            lo necesitarás si pierdes la contraseña.
+          </p>
+          <div className="recovery-code" aria-label="Código de recuperación">
+            {recoveryCode}
+          </div>
+          <p className="recovery-warning">
+            Si cierras esta pantalla sin guardarlo, no podremos volver a mostrar
+            este mismo código.
+          </p>
+          <button className="primary-button auth-submit" type="button" onClick={acknowledgeRecoveryCode}>
+            Ya he guardado el código
+          </button>
+        </section>
+      </main>
+    );
+  }
+
   return (
     <main className="app-shell">
       <header className="topbar">
@@ -81,7 +373,12 @@ export default function App() {
           <span className="brand-mark" aria-hidden="true">GP</span>
           <span className="brand-name">Gestor de Cursos de Posgrado</span>
         </div>
-        <span className="local-status">Aplicación local</span>
+        <div className="account-actions">
+          <span className="local-status">Sesión: {authenticatedUser}</span>
+          <button className="logout-button" type="button" onClick={() => void handleLogout()} disabled={authBusy}>
+            Cerrar sesión
+          </button>
+        </div>
       </header>
 
       <nav className="main-nav" aria-label="Navegación principal">
@@ -128,9 +425,7 @@ export default function App() {
             </div>
 
             <form className="password-form" onSubmit={handlePasswordChange}>
-              <label className="field-label" htmlFor="current-password">
-                Contraseña actual
-              </label>
+              <label className="field-label" htmlFor="current-password">Contraseña actual</label>
               <input
                 id="current-password"
                 type="password"
@@ -139,10 +434,7 @@ export default function App() {
                 onChange={(event) => setCurrentPassword(event.target.value)}
                 required
               />
-
-              <label className="field-label" htmlFor="new-password">
-                Nueva contraseña
-              </label>
+              <label className="field-label" htmlFor="new-password">Nueva contraseña</label>
               <input
                 id="new-password"
                 type="password"
@@ -153,26 +445,23 @@ export default function App() {
                 required
               />
               <p className="field-hint">Debe contener al menos 8 caracteres.</p>
-
-              <label className="field-label" htmlFor="confirm-password">
+              <label className="field-label" htmlFor="confirm-new-password">
                 Confirmar nueva contraseña
               </label>
               <input
-                id="confirm-password"
+                id="confirm-new-password"
                 type="password"
                 autoComplete="new-password"
                 minLength={8}
-                value={confirmPassword}
-                onChange={(event) => setConfirmPassword(event.target.value)}
+                value={confirmNewPassword}
+                onChange={(event) => setConfirmNewPassword(event.target.value)}
                 required
               />
-
               {feedback && (
                 <p className={`form-feedback form-feedback-${feedbackType}`} role="status">
                   {feedback}
                 </p>
               )}
-
               <button className="primary-button" type="submit" disabled={isSaving}>
                 {isSaving ? "Guardando..." : "Actualizar contraseña"}
               </button>
@@ -199,7 +488,6 @@ export default function App() {
               </p>
               <span className="card-note">Consulta del registro</span>
             </article>
-
             <article className="action-card">
               <span className="card-kicker">Certificados</span>
               <h2>Consulta de certificados</h2>
