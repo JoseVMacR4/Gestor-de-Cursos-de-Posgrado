@@ -41,7 +41,14 @@ jobs:
         run: |
           python -m compileall -q backend tests
 
-      # Ejecuto las pruebas de modelos, relaciones y migraciones.
+      # Ejecuto únicamente las pruebas que pertenecen a SYS-01.
+      # Así evito cargar pruebas de API y escritorio que dependen de FastAPI.
       - name: Ejecutar pruebas SYS-01
         run: |
-          python -m pytest tests/backend -v
+          python -m pytest \
+            tests/backend/test_database.py \
+            tests/backend/test_models.py \
+            tests/backend/test_report_protection.py \
+            tests/backend/test_report_service.py \
+            tests/backend/test_volume_service.py \
+            -v
