@@ -4,7 +4,9 @@ from importlib import import_module
 
 import pytest
 from sqlalchemy import inspect, select
+from sqlalchemy.exc import IntegrityError
 
+from backend.migrations.runner import apply_migrations
 from backend.src.models import Base, User
 from backend.src.security.passwords import (
     verify_password,
@@ -48,6 +50,32 @@ def test_initial_account_cannot_be_created_twice(engine, session_factory):
             create_initial_account(session, "otro-admin", "otra-clave-segura")
 
         assert len(session.scalars(select(User)).all()) == 1
+
+
+def test_database_rejects_a_second_user_even_without_the_service(
+    engine, session_factory
+):
+    """Compruebo que SQLite impida una segunda cuenta sin pasar por el servicio."""
+    apply_migrations(engine, Base.metadata)
+
+    with session_factory() as session:
+        create_initial_account(session, "admin", "clave-de-ocho")
+
+    # Intento insertar directamente otra fila para comprobar la protección de SQLite.
+    with pytest.raises(IntegrityError):
+        with engine.begin() as connection:
+            connection.exec_driver_sql(
+                """
+                INSERT INTO users (
+                    username, password_hash, recovery_code_hash,
+                    is_active, created_at
+                )
+                VALUES (
+                    'segundo-admin', 'hash-de-prueba', NULL,
+                    1, CURRENT_TIMESTAMP
+                )
+                """
+            )
 
 
 def test_initial_account_rejects_password_shorter_than_eight_characters(
