@@ -1,0 +1,17 @@
+# Entorno virtual de Python
+.venv/
+
+# Dependencias y compilación del frontend
+frontend/node_modules/
+frontend/dist/
+
+# Archivos generados por Python
+__pycache__/
+*.py[cod]
+
+# Configuración local y bases de datos de desarrollo
+.env
+.env.*
+!.env.example
+*.sqlite3
+*.db
