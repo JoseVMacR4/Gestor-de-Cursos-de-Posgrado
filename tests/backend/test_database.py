@@ -48,7 +48,7 @@ def test_session_factory_creates_sessions(session_factory):
         assert session.is_active
 
 
-def test_initial_migration_creates_all_nine_model_tables(engine):
+def test_initial_migration_creates_all_ten_model_tables(engine):
     """Ejecuto la migración real y verifico las nueve tablas del proyecto."""
     # Uso la metadata real, no una tabla ficticia, en una base temporal.
     version = apply_migrations(engine, Base.metadata)
