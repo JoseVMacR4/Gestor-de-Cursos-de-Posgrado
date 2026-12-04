@@ -502,6 +502,11 @@ export default function App() {
         </div>
         <div className="account-actions">
           <span className="local-status">Sesión: {authenticatedUser}</span>
+          {authError && (
+            <p className="form-feedback form-feedback-error" role="alert">
+              {authError}
+            </p>
+          )}
           <button className="logout-button" type="button" onClick={() => void handleLogout()} disabled={authBusy}>
             Cerrar sesión
           </button>
