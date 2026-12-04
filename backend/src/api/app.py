@@ -30,6 +30,7 @@ def create_app(database_path: Path | None = None) -> FastAPI:
         session_store = SessionStore()
         app.state.session_store = session_store
         app.state.login_limiter = LoginAttemptLimiter()
+        app.state.recovery_limiter = LoginAttemptLimiter()
         engine = None
 
         try:
