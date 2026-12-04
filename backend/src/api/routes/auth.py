@@ -1,5 +1,6 @@
 """Publico los endpoints locales para crear, iniciar y cerrar sesiones."""
 
+from datetime import datetime, timezone
 from typing import Annotated
 
 from fastapi import APIRouter, Depends, HTTPException, Request, Response, status
@@ -174,6 +175,7 @@ def login(
         )
 
     limiter.register_success()
+    user.last_login_at = datetime.now(timezone.utc)
     token = request.app.state.session_store.create_session(user.id)
     _set_session_cookie(response, token)
 
