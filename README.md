@@ -57,7 +57,42 @@ La Fase 1 se encuentra en implementación. SYS-01, SYS-02 y SYS-03 están implem
 
 ## Instalación y ejecución
 
-Las instrucciones de instalación, configuración, ejecución y pruebas se completarán conforme avance la integración de los módulos y el empaquetado.
+### Requisitos de desarrollo
+
+- Python 3.12.
+- Node.js 22 y npm.
+- Git.
+
+### Preparación
+
+Desde la raíz del repositorio, crea el entorno virtual e instala las dependencias:
+
+```powershell
+py -3.12 -m venv .venv
+.\.venv\Scripts\python.exe -m pip install -r backend\requirements-dev.txt
+```
+
+Instala las dependencias del frontend:
+
+```powershell
+cd frontend
+npm install
+cd ..
+```
+
+### Inicio local
+
+Desde la raíz del repositorio, ejecuta:
+
+```powershell
+.\scripts\dev.ps1
+```
+
+Abre `http://127.0.0.1:5173` en el navegador. El script inicia FastAPI y Vite; pulsa `Ctrl+C` en esa terminal para detenerlos.
+
+La base de datos de desarrollo se guarda en la ubicación local configurada por la aplicación. Para usar otra carpeta, define `GESTOR_POSGRADO_DATA_DIR` antes de iniciar el script.
+
+Este modo permite probar la interfaz y la API desde el navegador. No es todavía el ejecutable de escritorio empaquetado.
 
 ## Estado de desarrollo
 
