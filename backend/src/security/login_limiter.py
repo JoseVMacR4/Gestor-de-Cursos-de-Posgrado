@@ -26,6 +26,9 @@ class LoginAttemptLimiter:
     def remaining_block_seconds(self) -> int:
         """Indico cuántos segundos quedan antes de permitir otro intento."""
         with self._lock:
+            if self._blocked_until == 0.0:
+                return 0
+
             remaining = self._blocked_until - self._clock()
             if remaining <= 0:
                 self._blocked_until = 0.0
