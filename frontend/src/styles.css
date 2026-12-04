@@ -228,3 +228,114 @@ h1 {
     padding: 1.25rem 1rem;
   }
 }
+
+
+.nav-button {
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  cursor: pointer;
+  font: inherit;
+}
+
+.nav-button:focus-visible,
+.primary-button:focus-visible,
+.password-form input:focus-visible {
+  outline: 3px solid #d5a84d;
+  outline-offset: 3px;
+}
+
+.settings-panel {
+  display: grid;
+  grid-template-columns: minmax(220px, 0.8fr) minmax(280px, 1.2fr);
+  gap: clamp(1.5rem, 4vw, 3.5rem);
+  padding: clamp(1.25rem, 2.5vw, 2rem);
+  background: #ffffff;
+  border: 1px solid #e0e7e9;
+  border-radius: 1rem;
+}
+
+.settings-heading h2 {
+  margin-bottom: 0.75rem;
+  font-size: 1.2rem;
+}
+
+.settings-heading > p:last-child {
+  color: #59676f;
+  line-height: 1.65;
+}
+
+.password-form {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+}
+
+.field-label {
+  margin: 0 0 0.45rem;
+  font-size: 0.88rem;
+  font-weight: 700;
+}
+
+.password-form input {
+  width: 100%;
+  min-height: 46px;
+  margin-bottom: 1.15rem;
+  padding: 0.7rem 0.85rem;
+  color: #161b20;
+  background: #ffffff;
+  border: 1px solid #cbd5d9;
+  border-radius: 0.55rem;
+  font: inherit;
+}
+
+.field-hint {
+  margin: -0.8rem 0 1.15rem;
+  color: #65737a;
+  font-size: 0.8rem;
+}
+
+.primary-button {
+  align-self: flex-start;
+  min-height: 44px;
+  margin-top: 0.5rem;
+  padding: 0.7rem 1.15rem;
+  color: #ffffff;
+  background: #13524c;
+  border: 0;
+  border-radius: 0.55rem;
+  font: inherit;
+  font-size: 0.9rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.primary-button:disabled {
+  cursor: wait;
+  opacity: 0.65;
+}
+
+.form-feedback {
+  margin: 0 0 0.75rem;
+  padding: 0.75rem 0.9rem;
+  border-radius: 0.55rem;
+  font-size: 0.88rem;
+  line-height: 1.5;
+}
+
+.form-feedback-success {
+  color: #13524c;
+  background: #eaf3f1;
+}
+
+.form-feedback-error {
+  color: #8a3029;
+  background: #fbefed;
+}
+
+@media (max-width: 700px) {
+  .settings-panel {
+    grid-template-columns: 1fr;
+  }
+}
