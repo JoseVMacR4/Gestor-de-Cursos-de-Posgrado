@@ -492,3 +492,33 @@ h1 {
     gap: 0.65rem;
   }
 }
+
+
+.auth-secondary-actions {
+  display: flex;
+  justify-content: center;
+  margin-top: 1rem;
+}
+
+.text-button {
+  padding: 0.35rem 0.5rem;
+  color: #13524c;
+  background: transparent;
+  border: 0;
+  font: inherit;
+  font-size: 0.88rem;
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+
+.text-button:hover {
+  color: #0d3d39;
+}
+
+.text-button:focus-visible {
+  outline: 3px solid #d5a84d;
+  outline-offset: 3px;
+  border-radius: 0.25rem;
+}
