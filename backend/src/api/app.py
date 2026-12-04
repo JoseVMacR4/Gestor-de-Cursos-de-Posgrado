@@ -13,6 +13,7 @@ from backend.src.core.database import (
 )
 from backend.src.core.paths import get_database_path
 from backend.src.models import Base
+from backend.src.security.sessions import SessionStore
 
 
 def create_app(database_path: Path | None = None) -> FastAPI:
@@ -20,28 +21,36 @@ def create_app(database_path: Path | None = None) -> FastAPI:
 
     @asynccontextmanager
     async def lifespan(app: FastAPI) -> AsyncIterator[None]:
-        """Preparo SQLite al iniciar y libero sus recursos al cerrar."""
+        """Preparo los recursos locales y los libero al cerrar."""
 
-        # Permito utilizar una ruta temporal durante las pruebas automatizadas.
-        selected_database_path = database_path or get_database_path()
-
-        # Creo el archivo y configuro SQLite mediante la infraestructura SYS-01.
-        engine = create_database_file(selected_database_path)
+        # Mantengo las sesiones autenticadas solo durante la vida de la API.
+        session_store = SessionStore()
+        app.state.session_store = session_store
+        engine = None
 
         try:
+            # Permito utilizar una ruta temporal durante las pruebas automatizadas.
+            selected_database_path = database_path or get_database_path()
+
+            # Creo el archivo y configuro SQLite mediante la infraestructura SYS-01.
+            engine = create_database_file(selected_database_path)
+
             # Registro los modelos y aplico únicamente las migraciones pendientes.
             apply_migrations(engine, Base.metadata)
 
-            # Comparto la fábrica de sesiones con los endpoints de la aplicación.
+            # Comparto los recursos con los endpoints de la aplicación.
             app.state.session_factory = create_session_factory(engine)
             app.state.database_engine = engine
             app.state.database_path = selected_database_path
 
             yield
         finally:
-            # Libero las conexiones cuando FastAPI termina su ciclo de vida.
-            engine.dispose()
+            # Invalido todas las sesiones incluso si el inicio o el cierre falla.
+            session_store.clear()
 
+            # Libero las conexiones si el motor llegó a crearse.
+            if engine is not None:
+                engine.dispose()
 
     app = FastAPI(
         title="Gestor de Cursos de Posgrado",
