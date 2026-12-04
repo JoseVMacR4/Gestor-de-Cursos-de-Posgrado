@@ -1,7 +1,8 @@
 """Compruebo la creación protegida de la cuenta administradora inicial."""
 
-import pytest
 from importlib import import_module
+
+import pytest
 from sqlalchemy import inspect, select
 
 from backend.src.models import Base, User
