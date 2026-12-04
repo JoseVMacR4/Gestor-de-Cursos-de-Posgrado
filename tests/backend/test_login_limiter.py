@@ -48,7 +48,7 @@ def test_success_resets_consecutive_failures():
 
 
 def test_failure_during_block_does_not_extend_it():
-    """No prolongó el bloqueo por peticiones que llegan mientras está activo."""
+    """No prolongo el bloqueo por peticiones que llegan mientras está activo."""
     now = [100.0]
     limiter = LoginAttemptLimiter(clock=lambda: now[0])
 
