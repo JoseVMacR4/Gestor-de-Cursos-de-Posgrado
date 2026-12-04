@@ -123,7 +123,7 @@ La última ejecución de GitHub Actions (`46488609620`) terminó correctamente: 
 
 ### 2.3 Qué está en curso
 
-SYS-03 está terminado y validado en `feature/sys-03-security`; queda pendiente la decisión de integración mediante PR/merge. No se ha creado PR ni se ha fusionado SYS-03.
+SYS-03 está terminado y validado en `feature/sys-03-security`; el PR #5 hacia `main` está abierto y pendiente de integración.
 
 ### 2.4 Qué está pendiente
 
@@ -345,7 +345,7 @@ Cualquier cambio en estos elementos requiere seguir el protocolo de aprobación 
 
 ### Próxima acción conocida
 
-Continuar con el siguiente requerimiento pendiente de la Fase 1: `MAE-01` (CRUD Libros y tomos). Antes de comenzar, revisar su especificación y el estado real del repositorio, presentar el alcance y los cambios concretos y esperar aprobación. SYS-03 permanece en `feature/sys-03-security`; no crear PR ni fusionar con `main` sin autorización expresa.
+Continuar con el siguiente requerimiento pendiente de la Fase 1: `MAE-01` (CRUD Libros y tomos). Antes de comenzar, revisar su especificación y el estado real del repositorio, presentar el alcance y los cambios concretos y esperar aprobación. SYS-03 permanece en `feature/sys-03-security` hasta completar la integración del PR #5.
 
 ---
 
