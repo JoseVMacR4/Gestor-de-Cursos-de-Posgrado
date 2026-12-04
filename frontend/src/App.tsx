@@ -39,6 +39,11 @@ export default function App() {
   const [confirmPassword, setConfirmPassword] = useState("");
   const [authenticatedUser, setAuthenticatedUser] = useState("");
   const [recoveryCode, setRecoveryCode] = useState("");
+  const [recoveryMode, setRecoveryMode] = useState(false);
+  const [recoveryCodeInput, setRecoveryCodeInput] = useState("");
+  const [recoveryPassword, setRecoveryPassword] = useState("");
+  const [confirmRecoveryPassword, setConfirmRecoveryPassword] = useState("");
+  const [newRecoveryCode, setNewRecoveryCode] = useState("");
   const [activeSection, setActiveSection] = useState<Section>("Inicio");
   const [currentPassword, setCurrentPassword] = useState("");
   const [newPassword, setNewPassword] = useState("");
@@ -156,6 +161,66 @@ export default function App() {
     } finally {
       setAuthBusy(false);
     }
+  }
+
+  async function handleRecovery(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    setAuthError("");
+    if (recoveryPassword.length < 8) {
+      setAuthError("La nueva contraseña debe tener al menos 8 caracteres.");
+      return;
+    }
+    if (recoveryPassword !== confirmRecoveryPassword) {
+      setAuthError("La confirmación no coincide con la nueva contraseña.");
+      return;
+    }
+
+    setAuthBusy(true);
+    try {
+      const response = await fetch("/api/auth/recover", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        credentials: "include",
+        body: JSON.stringify({
+          recovery_code: recoveryCodeInput.trim(),
+          new_password: recoveryPassword,
+        }),
+      });
+      if (!response.ok) {
+        throw new Error(
+          await readApiError(response, "No se pudo recuperar la cuenta."),
+        );
+      }
+      const result = (await response.json()) as {
+        message: string;
+        recovery_code: string;
+      };
+      setNewRecoveryCode(result.recovery_code);
+      setRecoveryCodeInput("");
+      setRecoveryPassword("");
+      setConfirmRecoveryPassword("");
+      setRecoveryMode(false);
+      setAuthStatus({
+        setup_required: false,
+        authenticated: false,
+        username: null,
+      });
+      setPassword("");
+    } catch (error) {
+      setAuthError(
+        error instanceof Error ? error.message : "No se pudo recuperar la cuenta.",
+      );
+    } finally {
+      setAuthBusy(false);
+    }
+  }
+
+  function acknowledgeNewRecoveryCode() {
+    setNewRecoveryCode("");
+    setRecoveryMode(false);
+    setAuthError("");
+    setUsername("");
+    setPassword("");
   }
 
   async function handleLogout() {
@@ -278,50 +343,93 @@ export default function App() {
             <span className="brand-mark" aria-hidden="true">GP</span>
             <span>Gestor de Cursos de Posgrado</span>
           </div>
-          <p className="eyebrow">{isSetup ? "Primera configuración" : "Acceso local"}</p>
-          <h1>{isSetup ? "Crear cuenta administradora" : "Iniciar sesión"}</h1>
+          <p className="eyebrow">{isSetup ? "Primera configuración" : recoveryMode ? "Recuperación de acceso" : "Acceso local"}</p>
+          <h1>{isSetup ? "Crear cuenta administradora" : recoveryMode ? "Restablecer contraseña" : "Iniciar sesión"}</h1>
           <p className="auth-description">
             {isSetup
               ? "Crea la única cuenta que administrará esta instalación."
-              : "Introduce tus credenciales para continuar."}
+              : recoveryMode
+                ? "Introduce tu código de recuperación y define una contraseña nueva."
+                : "Introduce tus credenciales para continuar."}
           </p>
 
-          <form className="auth-form" onSubmit={isSetup ? handleSetup : handleLogin}>
-            <label className="field-label" htmlFor="auth-username">Usuario</label>
-            <input
-              id="auth-username"
-              type="text"
-              autoComplete="username"
-              maxLength={100}
-              value={username}
-              onChange={(event) => setUsername(event.target.value)}
-              required
-            />
-            <label className="field-label" htmlFor="auth-password">Contraseña</label>
-            <input
-              id="auth-password"
-              type="password"
-              autoComplete={isSetup ? "new-password" : "current-password"}
-              minLength={isSetup ? 8 : undefined}
-              value={password}
-              onChange={(event) => setPassword(event.target.value)}
-              required
-            />
-            {isSetup && (
+          <form
+            className="auth-form"
+            onSubmit={isSetup ? handleSetup : recoveryMode ? handleRecovery : handleLogin}
+          >
+            {recoveryMode ? (
               <>
-                <p className="field-hint">Debe contener al menos 8 caracteres.</p>
-                <label className="field-label" htmlFor="auth-confirm-password">
-                  Confirmar contraseña
-                </label>
+                <label className="field-label" htmlFor="recovery-code-input">Código de recuperación</label>
                 <input
-                  id="auth-confirm-password"
+                  id="recovery-code-input"
+                  type="text"
+                  autoComplete="off"
+                  maxLength={128}
+                  value={recoveryCodeInput}
+                  onChange={(event) => setRecoveryCodeInput(event.target.value)}
+                  required
+                />
+                <label className="field-label" htmlFor="recovery-new-password">Nueva contraseña</label>
+                <input
+                  id="recovery-new-password"
                   type="password"
                   autoComplete="new-password"
                   minLength={8}
-                  value={confirmPassword}
-                  onChange={(event) => setConfirmPassword(event.target.value)}
+                  value={recoveryPassword}
+                  onChange={(event) => setRecoveryPassword(event.target.value)}
                   required
                 />
+                <p className="field-hint">Debe contener al menos 8 caracteres.</p>
+                <label className="field-label" htmlFor="recovery-confirm-password">Confirmar nueva contraseña</label>
+                <input
+                  id="recovery-confirm-password"
+                  type="password"
+                  autoComplete="new-password"
+                  minLength={8}
+                  value={confirmRecoveryPassword}
+                  onChange={(event) => setConfirmRecoveryPassword(event.target.value)}
+                  required
+                />
+              </>
+            ) : (
+              <>
+                <label className="field-label" htmlFor="auth-username">Usuario</label>
+                <input
+                  id="auth-username"
+                  type="text"
+                  autoComplete="username"
+                  maxLength={100}
+                  value={username}
+                  onChange={(event) => setUsername(event.target.value)}
+                  required
+                />
+                <label className="field-label" htmlFor="auth-password">Contraseña</label>
+                <input
+                  id="auth-password"
+                  type="password"
+                  autoComplete={isSetup ? "new-password" : "current-password"}
+                  minLength={isSetup ? 8 : undefined}
+                  value={password}
+                  onChange={(event) => setPassword(event.target.value)}
+                  required
+                />
+                {isSetup && (
+                  <>
+                    <p className="field-hint">Debe contener al menos 8 caracteres.</p>
+                    <label className="field-label" htmlFor="auth-confirm-password">
+                      Confirmar contraseña
+                    </label>
+                    <input
+                      id="auth-confirm-password"
+                      type="password"
+                      autoComplete="new-password"
+                      minLength={8}
+                      value={confirmPassword}
+                      onChange={(event) => setConfirmPassword(event.target.value)}
+                      required
+                    />
+                  </>
+                )}
               </>
             )}
 
@@ -332,9 +440,28 @@ export default function App() {
                 ? "Procesando..."
                 : isSetup
                   ? "Crear cuenta"
-                  : "Entrar"}
+                  : recoveryMode
+                    ? "Restablecer contraseña"
+                    : "Entrar"}
             </button>
           </form>
+          {!isSetup && (
+            <div className="auth-secondary-actions">
+              <button
+                className="text-button"
+                type="button"
+                onClick={() => {
+                  setRecoveryMode(!recoveryMode);
+                  setAuthError("");
+                  setRecoveryCodeInput("");
+                  setRecoveryPassword("");
+                  setConfirmRecoveryPassword("");
+                }}
+              >
+                {recoveryMode ? "Volver al inicio de sesión" : "¿Olvidaste tu contraseña?"}
+              </button>
+            </div>
+          )}
           <p className="auth-footnote">Sesión protegida en este equipo. No compartas tus credenciales.</p>
         </section>
       </main>
