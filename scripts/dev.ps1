@@ -57,7 +57,7 @@ try {
 finally {
     foreach ($process in @($frontendProcess, $backendProcess)) {
         if ($null -ne $process -and -not $process.HasExited) {
-            Stop-Process -Id $process.Id -Force
+            & taskkill.exe /PID $process.Id /T /F | Out-Null
         }
     }
 }
