@@ -22,6 +22,8 @@ def create_initial_account(
     normalized_username = username.strip()
     if not normalized_username:
         raise ValueError("El nombre de usuario no puede estar vacío.")
+    if len(normalized_username) > 100:
+        raise ValueError("El nombre de usuario no puede superar los 100 caracteres.")
 
     # Solo permito una cuenta local, independientemente del nombre elegido.
     existing_user = session.scalar(select(User.id).limit(1))
