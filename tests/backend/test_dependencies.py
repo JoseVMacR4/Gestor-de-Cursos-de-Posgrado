@@ -4,7 +4,6 @@ from pathlib import Path
 
 from fastapi import Depends, FastAPI
 from fastapi.testclient import TestClient
-from sqlalchemy.orm import Session
 
 from backend.src.api.app import create_app
 from backend.src.api.dependencies import require_authenticated_user
