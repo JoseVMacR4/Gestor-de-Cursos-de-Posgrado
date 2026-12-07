@@ -62,7 +62,7 @@ function selectDocx() {
 describe("Importación CR-03 (INF-01)", () => {
   it("permite analizar, corregir y guardar un borrador sin registro físico", async () => {
     const user = userEvent.setup();
-    let savedPayload: Record<string, unknown> | null = null;
+    const savedPayload: { value: Record<string, unknown> | null } = { value: null };
 
     server.use(
       emptyDrafts,
@@ -70,7 +70,7 @@ describe("Importación CR-03 (INF-01)", () => {
         HttpResponse.json(makePreview()),
       ),
       http.post(`${api}/api/reports/drafts`, async ({ request }) => {
-        savedPayload = await request.json() as Record<string, unknown>;
+        savedPayload.value = await request.json() as Record<string, unknown>;
         return HttpResponse.json(
           { id: 7, status: "DRAFT", physical_assignments_created: 0 },
           { status: 201 },
@@ -90,10 +90,10 @@ describe("Importación CR-03 (INF-01)", () => {
     expect(await screen.findByRole("status")).toBeTruthy();
     expect((await screen.findByRole("status")).textContent).toContain("borrador N.º 7");
     await waitFor(() => expect(savedPayload).not.toBeNull());
-    expect(savedPayload?.title).toBe("Título corregido");
-    expect(savedPayload?.book_id).toBeUndefined();
-    expect(savedPayload?.professors).toHaveLength(1);
-    expect(savedPayload?.students).toHaveLength(1);
+    expect(savedPayload.value?.title).toBe("Título corregido");
+    expect(savedPayload.value?.book_id).toBeUndefined();
+    expect(savedPayload.value?.professors).toHaveLength(1);
+    expect(savedPayload.value?.students).toHaveLength(1);
   });
 
   it("permite revisar más de 30 profesores y cursistas", async () => {
@@ -155,7 +155,7 @@ describe("Importación CR-03 (INF-01)", () => {
 
   it("recupera un borrador guardado, permite corregirlo y actualiza sus datos", async () => {
     const user = userEvent.setup();
-    let updatedPayload: Record<string, unknown> | null = null;
+    const updatedPayload: { value: Record<string, unknown> | null } = { value: null };
     server.use(
       http.get(`${api}/api/reports/drafts`, () => HttpResponse.json([{
         id: 7,
@@ -168,7 +168,7 @@ describe("Importación CR-03 (INF-01)", () => {
       }])),
       http.get(`${api}/api/reports/drafts/7`, () => HttpResponse.json(makePreview())),
       http.put(`${api}/api/reports/drafts/7`, async ({ request }) => {
-        updatedPayload = await request.json() as Record<string, unknown>;
+        updatedPayload.value = await request.json() as Record<string, unknown>;
         return HttpResponse.json({
           id: 7,
           status: "DRAFT",
@@ -188,7 +188,7 @@ describe("Importación CR-03 (INF-01)", () => {
     expect(await screen.findByRole("status")).toBeTruthy();
     expect((await screen.findByRole("status")).textContent).toContain("borrador N.º 7 se actualizó");
     await waitFor(() => expect(updatedPayload).not.toBeNull());
-    expect(updatedPayload?.title).toBe("Borrador corregido");
+    expect(updatedPayload.value?.title).toBe("Borrador corregido");
   });
 
 });
