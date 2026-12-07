@@ -1,6 +1,6 @@
 # SYS-02 — Arquitectura de la aplicación
 
-**Estado:** Propuesta para aprobación  
+**Estado:** Arquitectura aprobada; infraestructura base implementada e integrada. Aceptación integral de producción y distribución offline pendiente de SYS-05.  
 **Fase:** 1  
 **Prioridad:** Alta  
 **Dependencia:** SYS-01 — Modelo de datos  
@@ -204,20 +204,20 @@ La estructura definitiva respetará los archivos y directorios ya existentes en 
 
 ## 13. Criterios de aceptación
 
-SYS-02 se considerará implementado cuando:
+La implementación base de SYS-02 está integrada. La aceptación completa de producción deberá comprobar:
 
-- [ ] El backend FastAPI pueda iniciarse correctamente.
-- [ ] El servidor escuche exclusivamente en `127.0.0.1`.
+- [x] El backend FastAPI pueda iniciarse correctamente.
+- [x] El servidor escuche exclusivamente en `127.0.0.1`.
 - [ ] Se gestione un puerto disponible sin condiciones de carrera.
-- [ ] El frontend React pueda comunicarse con la API.
+- [x] El frontend React pueda comunicarse con la API.
 - [ ] FastAPI sirva el frontend compilado en producción.
 - [ ] La navegación interna funcione después de recargar una ruta.
-- [ ] pywebview abra correctamente la aplicación.
-- [ ] El cierre de la ventana detenga el backend ordenadamente.
-- [ ] Las conexiones de base de datos se liberen correctamente.
+- [x] pywebview abra correctamente la aplicación en el flujo local revisado.
+- [x] El cierre de la ventana detenga el backend ordenadamente.
+- [x] Las conexiones de base de datos se liberen correctamente.
 - [ ] Los recursos necesarios estén disponibles sin conexión a Internet.
-- [ ] Existan pruebas automatizadas para los componentes y su integración.
-- [ ] La documentación describa cómo desarrollar, ejecutar y empaquetar la aplicación.
+- [ ] Existan pruebas automatizadas de componentes e integración frontend; actualmente CI comprueba TypeScript y build, no interacciones.
+- [x] La documentación describe desarrollo y ejecución; empaquetado final pendiente de SYS-05.
 
 ## 14. Fuera del alcance de SYS-02
 
