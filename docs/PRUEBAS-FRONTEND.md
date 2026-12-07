@@ -1,6 +1,6 @@
 # Estrategia de pruebas frontend
 
-**Estado:** infraestructura base, pruebas de componentes, integración frontend/API con MSW y pruebas E2E con Playwright implementadas; validación CI en curso.  
+**Estado:** infraestructura base, pruebas de componentes, integración frontend/API con MSW y pruebas E2E con Playwright implementadas y validadas en GitHub Actions.  
 **Fecha:** 7 de diciembre de 2026.  
 **Ámbito:** frontend React + TypeScript + Vite del Gestor de Cursos de Posgrado.
 
@@ -121,6 +121,8 @@ Recorridos automatizados actualmente:
 4. Consultar una posición ocupada, verificar los datos permitidos y comprobar que no se muestra el carné de identidad.
 5. Consultar una posición libre y verificar que no aparecen datos de persona o informe ni acciones de modificación.
 6. Cambiar la contraseña desde Configuración.
+
+Validación CI: ejecución [47880014398](https://github.com/JoseVMacR4/Gestor-de-Cursos-de-Posgrado/actions/runs/47880014398) — SUCCESS. Se aprobaron los 3 recorridos E2E, las 19 pruebas de Vitest y la compilación TypeScript/Vite. El informe Playwright se conserva como artefacto de GitHub Actions.
 
 Quedan como ampliaciones futuras del conjunto E2E: cierre de sesión, expiración de sesión y recarga/navegación directa de rutas.
 
