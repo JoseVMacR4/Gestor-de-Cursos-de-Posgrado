@@ -91,6 +91,7 @@ export default function ReportImport() {
   const [error, setError] = useState("");
   const [feedback, setFeedback] = useState("");
   const [draftsError, setDraftsError] = useState("");
+  const [editingDraftId, setEditingDraftId] = useState<number | null>(null);
 
   async function loadDrafts() {
     setDraftsError("");
@@ -112,6 +113,24 @@ export default function ReportImport() {
     setPreview(null);
     setError("");
     setFeedback("");
+  }
+
+  async function openDraft(draftId: number) {
+    setError("");
+    setFeedback("");
+    try {
+      const response = await fetch(`/api/reports/drafts/${draftId}`, {
+        credentials: "include",
+      });
+      if (!response.ok) throw new Error(await apiError(response, "No se pudo recuperar el borrador."));
+      setPreview((await response.json()) as ImportPreview);
+      setEditingDraftId(draftId);
+      setSelectedFile(null);
+      const fileInput = document.getElementById("cr03-file") as HTMLInputElement | null;
+      if (fileInput) fileInput.value = "";
+    } catch (reason) {
+      setError(reason instanceof Error ? reason.message : "No se pudo recuperar el borrador.");
+    }
   }
 
   async function handlePreview(event: FormEvent<HTMLFormElement>) {
@@ -238,16 +257,25 @@ export default function ReportImport() {
 
     setSavingDraft(true);
     try {
-      const response = await fetch("/api/reports/drafts", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        credentials: "include",
-        body: JSON.stringify(payload),
-      });
+      const updatingDraft = editingDraftId !== null;
+      const response = await fetch(
+        updatingDraft ? `/api/reports/drafts/${editingDraftId}` : "/api/reports/drafts",
+        {
+          method: updatingDraft ? "PUT" : "POST",
+          headers: { "Content-Type": "application/json" },
+          credentials: "include",
+          body: JSON.stringify(payload),
+        },
+      );
       if (!response.ok) throw new Error(await apiError(response, "No se pudo guardar el borrador."));
       const result = (await response.json()) as { id: number };
-      setFeedback(`El informe se guardó como borrador N.º ${result.id}. No se asignaron posiciones físicas.`);
+      setFeedback(
+        updatingDraft
+          ? `El borrador N.º ${result.id} se actualizó correctamente.`
+          : `El informe se guardó como borrador N.º ${result.id}. No se asignaron posiciones físicas.`,
+      );
       setPreview(null);
+      setEditingDraftId(null);
       setSelectedFile(null);
       const fileInput = document.getElementById("cr03-file") as HTMLInputElement | null;
       if (fileInput) fileInput.value = "";
@@ -365,7 +393,7 @@ export default function ReportImport() {
               El coordinador o profesor principal se toma del primer profesor. Las firmas no se importan automáticamente.
             </p>
             <button className="primary-button" type="submit" disabled={savingDraft}>
-              {savingDraft ? "Guardando borrador..." : "Guardar como borrador"}
+              {savingDraft ? "Guardando borrador..." : editingDraftId !== null ? "Actualizar borrador" : "Guardar como borrador"}
             </button>
           </form>
         </section>
@@ -390,7 +418,10 @@ export default function ReportImport() {
                   <strong>{draft.title || "Informe sin título"}</strong>
                   <span>{draft.academic_year || "Curso académico pendiente"} · {draft.professors_count} profesores · {draft.students_count} cursistas</span>
                 </div>
-                <span className="draft-status">Borrador</span>
+                <div className="draft-actions">
+                  <span className="draft-status">Borrador</span>
+                  <button className="text-button" type="button" onClick={() => void openDraft(draft.id)}>Abrir y editar</button>
+                </div>
               </li>
             ))}
           </ul>
