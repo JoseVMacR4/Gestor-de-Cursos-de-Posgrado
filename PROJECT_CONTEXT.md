@@ -4,7 +4,7 @@
 >
 > Propósito: permitir que cualquier modelo o desarrollador retome el proyecto conociendo qué se decidió, qué se implementó, qué está pendiente y cuáles son las reglas que no deben alterarse.
 >
-> **Nota sobre el estado (2026-12-07):** SYS-01, SYS-02, SYS-03 y MAE-01 están implementados, probados e integrados en `main`. MAE-01 se incorporó mediante el PR #9 (`c14829bbb304f18cb8f77322c9b61d65707bbd1c`); su validación automatizada quedó integrada mediante el PR #11 (`398e4aaeea98b33d87e15f56fc51e746ae58aeb1`).
+> **Nota sobre el estado (2026-12-07):** SYS-01, SYS-02, SYS-03 y MAE-01 están implementados, probados e integrados en `main`. La especificación funcional de MAE-02 fue aprobada y documentada en la rama `docs/mae-02-specification`; su implementación sigue pendiente y no se ha integrado en `main`.
 
 ---
 
@@ -120,7 +120,7 @@ La última ejecución de GitHub Actions (`46488609620`) terminó correctamente: 
 
 **SYS-03 — Seguridad y login local:** implementado, validado e integrado en `main` mediante el PR #5. Incluye cuenta administradora única, Argon2id, setup/login/logout, cambio y recuperación de contraseña, sesiones en memoria, limitación de intentos, auditoría y protección de peticiones loopback. El backend pasó 104 pruebas y el frontend compiló correctamente en CI; el detalle se encuentra en `docs/SYS-03-SEGURIDAD.md`.
 
-**MAE-01 — Registro físico anual:** implementado e integrado en `main` mediante el PR #9; validado en GitHub Actions mediante el flujo incorporado por el PR #11. La ejecución #47847139149 terminó correctamente: 3 pruebas específicas MAE-01 y 107 pruebas del backend aprobadas, con 3 advertencias deprecadas. **Pendiente:** MAE-02 y los requerimientos de fases posteriores.
+**MAE-01 — Registro físico anual:** implementado e integrado en `main` mediante el PR #9; validado en GitHub Actions mediante el flujo incorporado por el PR #11. La ejecución #47847139149 terminó correctamente: 3 pruebas específicas MAE-01 y 107 pruebas del backend aprobadas, con 3 advertencias deprecadas. **Pendiente:** implementación de MAE-02 conforme a la especificación aprobada y los requerimientos de fases posteriores.
 
 ### 2.3 Qué está en curso
 
@@ -128,7 +128,7 @@ SYS-03 y MAE-01 están terminados, validados e integrados en `main` mediante los
 
 ### 2.4 Qué está pendiente
 
-- **Fase 1 — entrega 10/12/2026:** `SYS-01` Modelo de datos, `SYS-02` Arquitectura del Proyecto y `SYS-03` Seguridad y Login Local están implementados y validados. `MAE-01` está implementado e integrado en `main` mediante el PR #9. GitHub Actions, en la ejecución [#47847139149](https://github.com/JoseVMacR4/Gestor-de-Cursos-de-Posgrado/actions/runs/47847139149), aprobó las 3 pruebas específicas y las 107 pruebas del backend (3 advertencias deprecadas, 0 fallos). El flujo se incorporó mediante el PR #11. `MAE-02` sigue pendiente.
+- **Fase 1 — entrega 10/12/2026:** `SYS-01` Modelo de datos, `SYS-02` Arquitectura del Proyecto y `SYS-03` Seguridad y Login Local están implementados y validados. `MAE-01` está implementado e integrado en `main` mediante el PR #9. GitHub Actions, en la ejecución [#47847139149](https://github.com/JoseVMacR4/Gestor-de-Cursos-de-Posgrado/actions/runs/47847139149), aprobó las 3 pruebas específicas y las 107 pruebas del backend (3 advertencias deprecadas, 0 fallos). El flujo se incorporó mediante el PR #11. `MAE-02` tiene especificación funcional aprobada y documentada en `docs/MAE-02-CONSULTA-FOLIOS-POSICIONES.md`; su implementación y pruebas siguen pendientes.
 - **Fase 2 — entrega 11/01/2027:** `INF-01` Importar Informe Final (`.docx`); `INF-02` Registrar Informe Final; `INF-03` Mostrar Informe Final; `INF-04` Editar Informe Final; `SYS-04` Motor de Respaldo Local.
 - **Fase 3 — entrega 29/01/2027:** `CER-01` Motor de Generación PDF de Certificados; `CER-02` Gestión de Datos y Firmas; `CER-03` Exportación Masiva; `SYS-05` Empaquetado y Distribución.
 
@@ -358,7 +358,7 @@ Cualquier cambio en estos elementos requiere seguir el protocolo de aprobación 
 
 ### Próxima acción conocida
 
-Continuar con `MAE-02` — Folios operativos y números/posiciones. Antes de implementarlo, revisar su especificación, el estado real del repositorio y las reglas de dominio; presentar el alcance y los cambios concretos y esperar aprobación. MAE-01 ya está integrado en `main` mediante el PR #9.
+Continuar con la implementación de `MAE-02` conforme a `docs/MAE-02-CONSULTA-FOLIOS-POSICIONES.md`. La especificación fue aprobada el 2026-12-07. Antes de modificar código, inspeccionar las rutas, esquemas, componentes y pruebas reales del repositorio; implementar solo consultas autenticadas y de solo lectura. MAE-01 ya está integrado en `main` mediante el PR #9.
 
 ---
 
