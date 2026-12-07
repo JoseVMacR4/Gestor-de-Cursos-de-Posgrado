@@ -128,7 +128,7 @@ SYS-03, MAE-01 y MAE-02 están terminados, validados e integrados en `main` medi
 
 ### 2.4 Qué está pendiente
 
-- **Fase 1 — entrega 10/12/2026:** `SYS-01` Modelo de datos, `SYS-02` Arquitectura del Proyecto y `SYS-03` Seguridad y Login Local están implementados y validados. `MAE-01` está implementado e integrado en `main` mediante el PR #9. GitHub Actions, en la ejecución [#47847139149](https://github.com/JoseVMacR4/Gestor-de-Cursos-de-Posgrado/actions/runs/47847139149), aprobó las 3 pruebas específicas y las 107 pruebas del backend (3 advertencias deprecadas, 0 fallos). El flujo se incorporó mediante el PR #11. `MAE-02` está implementado, validado e integrado mediante PR #14. La suite backend y el build frontend pasaron en CI; no hay todavía pruebas automatizadas de interacción frontend.
+- **Fase 1 — entrega 10/12/2026:** `SYS-01` Modelo de datos y `SYS-03` Seguridad y Login Local están implementados y validados; `SYS-02` tiene su infraestructura base integrada y queda pendiente la aceptación completa de producción y distribución offline. `MAE-01` está implementado e integrado en `main` mediante el PR #9. GitHub Actions, en la ejecución [#47847139149](https://github.com/JoseVMacR4/Gestor-de-Cursos-de-Posgrado/actions/runs/47847139149), aprobó las 3 pruebas específicas y las 107 pruebas del backend (3 advertencias deprecadas, 0 fallos). El flujo se incorporó mediante el PR #11. `MAE-02` está implementado, validado e integrado mediante PR #14. La suite backend y el build frontend pasaron en CI; no hay todavía pruebas automatizadas de interacción frontend.
 - **Fase 2 — entrega 11/01/2027:** `INF-01` Importar Informe Final (`.docx`); `INF-02` Registrar Informe Final; `INF-03` Mostrar Informe Final; `INF-04` Editar Informe Final; `SYS-04` Motor de Respaldo Local.
 - **Fase 3 — entrega 29/01/2027:** `CER-01` Motor de Generación PDF de Certificados; `CER-02` Gestión de Datos y Firmas; `CER-03` Exportación Masiva; `SYS-05` Empaquetado y Distribución.
 
@@ -248,7 +248,7 @@ No incorporar nuevas funcionalidades por iniciativa propia. Toda ampliación deb
 ### 5.4 Pruebas y calidad
 
 - Backend: pruebas unitarias y de integración con `pytest` para cada requerimiento nuevo.
-- Frontend: pruebas apropiadas con `Vitest` para componentes y lógica relevante.
+- Frontend: estrategia recomendada de Vitest y React Testing Library documentada en `docs/PRUEBAS-FRONTEND.md`; todavía no está instalada ni integrada en CI.
 - Ejecutar las pruebas correspondientes antes de considerar terminado un requerimiento.
 - Ruff para linting y formateo de Python.
 - Mantener tipado estático básico en Python con type hints y tipado estricto/consistente en TypeScript.
