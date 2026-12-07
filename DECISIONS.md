@@ -1,3 +1,16 @@
+### [2026-12-07] Pruebas E2E frontend con Playwright
+
+- **Contexto:** las pruebas de componentes e integración con MSW no ejecutan la aplicación en un navegador real ni recorren el ciclo completo de interfaz.
+- **Decisión aprobada:** incorporar Playwright Test 1.56.1 como dependencia exclusiva de desarrollo y ejecutar Chromium en GitHub Actions contra el servidor Vite local.
+- **Cobertura:** configuración inicial de cuenta, autenticación, navegación del registro físico Libro → Tomo → Folio, detalle de posiciones ocupadas/libres y cambio de contraseña. Las respuestas de API se simulan en el navegador; no se inicia FastAPI ni se accede a bases de datos personales.
+- **CI:** instalar Chromium, ejecutar `npm run test:e2e`, mantener `npm test` y `npm run build`. El lockfile se sincroniza en la rama de trabajo y se conserva mediante commit automatizado del workflow.
+- **Restricciones:** no modificar código de producción, reglas de negocio ni runtime; Playwright y Chromium no se distribuyen con la aplicación. No se requieren servicios remotos para ejecutar la aplicación ni las pruebas, salvo la descarga inicial de dependencias/navegador durante CI.
+- **Estado:** IMPLEMENTADO EN `feature/frontend-playwright-e2e`; pendiente de validación CI y revisión del usuario.
+- **Aprobada por:** Usuario.
+- **Fecha de aprobación:** 2026-12-07.
+
+---
+
 ### [2026-12-07] Integración frontend/API mediante MSW
 
 - **Contexto:** las pruebas de componentes simulaban `fetch` directamente. Se requiere interceptar las solicitudes HTTP en el límite de red para validar los estados de la interfaz sin iniciar el backend.
