@@ -38,7 +38,7 @@ La siguiente arquitectura fue aprobada por el usuario el **2026-11-30**. Las ver
 | Configuración | python-dotenv | Carga de configuración local durante desarrollo; no almacenar secretos reales en el repositorio |
 | Empaquetado | PyInstaller 6.x | Distribución del backend, el contenedor de escritorio y recursos requeridos |
 | Pruebas backend | pytest | Pruebas unitarias y de integración de Python |
-| Pruebas frontend | Vitest | Pruebas de componentes y lógica frontend |
+| Pruebas frontend previstas | Vitest | Herramienta objetivo; aún no está instalada/configurada en package.json |
 | Calidad Python | Ruff | Linting y formateo de Python |
 
 **Importante sobre frontend y runtime:** React, TypeScript, Vite y sus dependencias se utilizan para desarrollar y compilar la interfaz. La aplicación distribuida debe incluir los recursos frontend ya compilados; el usuario final no debe necesitar Node.js, npm ni conexión a Internet para ejecutar el programa.
@@ -48,7 +48,7 @@ La siguiente arquitectura fue aprobada por el usuario el **2026-11-30**. Las ver
 - **Se sustituye:** PySide6 como tecnología de interfaz gráfica.
 - **Se incorpora:** React, TypeScript, Vite, FastAPI, Uvicorn y pywebview.
 - **Se conserva:** Python 3.12, SQLite 3, SQLAlchemy 2.0+, python-docx, ReportLab, `argon2-cffi` con Argon2id, python-dotenv y PyInstaller 6.x.
-- **Se amplía el conjunto de pruebas:** pytest se mantiene y se incorpora Vitest para frontend.
+- **Pruebas frontend:** Vitest está previsto, pero todavía no se ha incorporado al package.json ni a CI.
 - **Se conserva la obligación:** desarrollo, pruebas y empaquetado Python se ejecutan dentro de `.venv`; nunca usar el intérprete global.
 
 ### 1.3 Arquitectura lógica aprobada
@@ -120,7 +120,7 @@ La última ejecución de GitHub Actions (`46488609620`) terminó correctamente: 
 
 **SYS-03 — Seguridad y login local:** implementado, validado e integrado en `main` mediante el PR #5. Incluye cuenta administradora única, Argon2id, setup/login/logout, cambio y recuperación de contraseña, sesiones en memoria, limitación de intentos, auditoría y protección de peticiones loopback. El backend pasó 104 pruebas y el frontend compiló correctamente en CI; el detalle se encuentra en `docs/SYS-03-SEGURIDAD.md`.
 
-**MAE-01 — Registro físico anual:** implementado e integrado en `main` mediante el PR #9; validado en GitHub Actions mediante el flujo incorporado por el PR #11. La ejecución #47847139149 terminó correctamente: 3 pruebas específicas MAE-01 y 107 pruebas del backend aprobadas, con 3 advertencias deprecadas. **Estado:** MAE-02 ya está implementado e integrado; no se incorpora CRUD manual.
+**MAE-01 — Registro físico anual:** implementado e integrado en `main` mediante el PR #9; validado en GitHub Actions mediante el flujo incorporado por el PR #11. La ejecución #47847139149 terminó correctamente: 3 pruebas específicas MAE-01 y 107 pruebas del backend aprobadas, con 3 advertencias deprecadas. **MAE-02:** implementado e integrado mediante PR #14; se documenta en su especificación y en la matriz de trazabilidad. No se incorpora CRUD manual.
 
 ### 2.3 Qué está en curso
 
@@ -128,7 +128,7 @@ SYS-03 y MAE-01 están terminados, validados e integrados en `main` mediante los
 
 ### 2.4 Qué está pendiente
 
-- **Fase 1 — entrega 10/12/2026:** `SYS-01` Modelo de datos, `SYS-02` Arquitectura del Proyecto y `SYS-03` Seguridad y Login Local están implementados y validados. `MAE-01` está implementado e integrado en `main` mediante el PR #9. GitHub Actions, en la ejecución [#47847139149](https://github.com/JoseVMacR4/Gestor-de-Cursos-de-Posgrado/actions/runs/47847139149), aprobó las 3 pruebas específicas y las 107 pruebas del backend (3 advertencias deprecadas, 0 fallos). El flujo se incorporó mediante el PR #11. `MAE-02` tiene especificación funcional aprobada y documentada en `docs/MAE-02-CONSULTA-FOLIOS-POSICIONES.md`; su implementación y pruebas siguen pendientes.
+- **Fase 1 — entrega 10/12/2026:** `SYS-01` Modelo de datos, `SYS-02` Arquitectura del Proyecto y `SYS-03` Seguridad y Login Local están implementados y validados. `MAE-01` está implementado e integrado en `main` mediante el PR #9. GitHub Actions, en la ejecución [#47847139149](https://github.com/JoseVMacR4/Gestor-de-Cursos-de-Posgrado/actions/runs/47847139149), aprobó las 3 pruebas específicas y las 107 pruebas del backend (3 advertencias deprecadas, 0 fallos). El flujo se incorporó mediante el PR #11. `MAE-02` está implementado, validado e integrado mediante PR #14. La suite backend y el build frontend pasaron en CI; no hay todavía pruebas automatizadas de interacción frontend.
 - **Fase 2 — entrega 11/01/2027:** `INF-01` Importar Informe Final (`.docx`); `INF-02` Registrar Informe Final; `INF-03` Mostrar Informe Final; `INF-04` Editar Informe Final; `SYS-04` Motor de Respaldo Local.
 - **Fase 3 — entrega 29/01/2027:** `CER-01` Motor de Generación PDF de Certificados; `CER-02` Gestión de Datos y Firmas; `CER-03` Exportación Masiva; `SYS-05` Empaquetado y Distribución.
 
