@@ -75,7 +75,8 @@ El nombre del Vice Director Docente se puede extraer del área de visto bueno cu
 |---|---|---|
 | POST | `/api/reports/import/preview` | Analizar un DOCX y devolver datos preliminares sin persistir |
 | POST | `/api/reports/drafts` | Guardar los datos revisados como borrador |
-| GET | `/api/reports/drafts` | Consultar los borradores existentes |\n| GET | `/api/reports/drafts/{report_id}` | Recuperar el contenido completo de un borrador |\n| PUT | `/api/reports/drafts/{report_id}` | Actualizar un borrador sin asignaciones físicas |
+| GET | `/api/reports/drafts` | Consultar los borradores existentes |
+| GET | `/api/reports/drafts/{report_id}` | Recuperar el contenido completo de un borrador |\n| PUT | `/api/reports/drafts/{report_id}` | Actualizar un borrador sin asignaciones físicas |
 
 ## Pruebas de aceptación
 
@@ -88,12 +89,13 @@ El nombre del Vice Director Docente se puede extraer del área de visto bueno cu
 - El borrador queda en estado DRAFT, sin libro ni asignaciones físicas.
 - Se conserva el orden global de profesores y cursistas.
 - El listado de borradores no expone datos personales.
+- Recuperación y actualización de borradores en estado DRAFT.
+- Un informe registrado no se puede recuperar ni actualizar como borrador.
 - Validación automática mediante GitHub Actions.
 
 ## Fuera del alcance de INF-01
 
 - Registro definitivo y asignación física (INF-02).
-- Edición posterior de un borrador ya guardado, si requiere una pantalla de mantenimiento independiente.
 - Generación o edición de documentos PDF.
 - Gestión independiente de profesores o cursistas.
 - Incorporación de servicios cloud, OCR remoto o dependencias de Internet durante el uso.
