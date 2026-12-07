@@ -124,7 +124,7 @@ La última ejecución de GitHub Actions (`46488609620`) terminó correctamente: 
 
 ### 2.3 Qué está en curso
 
-SYS-03 y MAE-01 están terminados, validados e integrados en `main` mediante los PR #5 y #9, respectivamente. El flujo CI de MAE-01 también está integrado mediante el PR #11.
+SYS-03, MAE-01 y MAE-02 están terminados, validados e integrados en `main` mediante los PR #5, #9 y #14. El flujo CI de MAE-01 también está integrado mediante el PR #11.
 
 ### 2.4 Qué está pendiente
 
