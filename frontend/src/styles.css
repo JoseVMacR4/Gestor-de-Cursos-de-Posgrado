@@ -719,3 +719,184 @@ h1 {
   .position-cell { min-height: 58px; }
   .position-cell small { font-size: 0.6rem; }
 }
+
+
+/* Importación y revisión del informe oficial CR-03 (INF-01). */
+.reports-panel,
+.report-review-panel {
+  margin-bottom: 1.25rem;
+  padding: clamp(1.1rem, 2.5vw, 1.8rem);
+  background: #ffffff;
+  border: 1px solid #e0e7e9;
+  border-radius: 0.9rem;
+}
+.reports-panel h2,
+.report-review-panel h2 {
+  margin-bottom: 0.65rem;
+  font-size: 1.2rem;
+}
+.reports-panel p,
+.report-review-heading p {
+  color: #59676f;
+  line-height: 1.6;
+}
+.report-upload-form {
+  display: flex;
+  align-items: flex-start;
+  flex-direction: column;
+  gap: 0.65rem;
+  margin-top: 1.25rem;
+}
+.report-upload-form input[type="file"] {
+  width: 100%;
+  max-width: 620px;
+  padding: 0.65rem;
+  border: 1px solid #cbd5d9;
+  border-radius: 0.5rem;
+  background: #ffffff;
+  font: inherit;
+}
+.report-review-panel {
+  margin-top: 1.25rem;
+}
+.report-review-heading {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 1rem;
+}
+.report-review-heading h2 {
+  margin-bottom: 0.5rem;
+}
+.report-count {
+  flex: 0 0 auto;
+  padding: 0.45rem 0.7rem;
+  color: #13524c;
+  background: #eaf3f1;
+  border-radius: 999px;
+  font-size: 0.8rem;
+  font-weight: 700;
+}
+.report-warnings {
+  margin: 1rem 0;
+  padding: 1rem 1.1rem;
+  color: #765b24;
+  background: #fbf6e9;
+  border: 1px solid #eee1bd;
+  border-radius: 0.65rem;
+  line-height: 1.55;
+}
+.report-warnings ul {
+  margin: 0.6rem 0 0;
+  padding-left: 1.2rem;
+}
+.report-review-form {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+.report-review-form h3 {
+  margin: 1.25rem 0 0;
+  color: #26343a;
+  font-size: 1rem;
+}
+.report-fields-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1rem;
+}
+.report-field {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: 0.4rem;
+  color: #34464b;
+  font-size: 0.84rem;
+  font-weight: 700;
+}
+.report-field input {
+  width: 100%;
+  min-height: 42px;
+  padding: 0.6rem 0.7rem;
+  color: #202a2e;
+  background: #ffffff;
+  border: 1px solid #cbd5d9;
+  border-radius: 0.5rem;
+  font: inherit;
+  font-weight: 400;
+}
+.report-field input:focus-visible,
+.report-upload-form input:focus-visible {
+  outline: 3px solid #d5a84d;
+  outline-offset: 2px;
+}
+.report-person-card {
+  min-width: 0;
+  margin: 0;
+  padding: 1rem;
+  border: 1px solid #e0e7e9;
+  border-radius: 0.7rem;
+}
+.report-person-card legend {
+  padding: 0 0.4rem;
+  color: #13524c;
+  font-size: 0.86rem;
+  font-weight: 700;
+}
+.report-approval-field {
+  max-width: 620px;
+}
+.drafts-panel {
+  margin-top: 1.25rem;
+}
+.draft-list {
+  display: grid;
+  gap: 0.75rem;
+  margin: 1rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+.draft-list li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.9rem 0;
+  border-bottom: 1px solid #edf0f1;
+}
+.draft-list li:last-child {
+  border-bottom: 0;
+}
+.draft-list li div {
+  display: grid;
+  gap: 0.3rem;
+  min-width: 0;
+}
+.draft-list li strong {
+  color: #26343a;
+  overflow-wrap: anywhere;
+}
+.draft-list li span {
+  color: #65737a;
+  font-size: 0.8rem;
+}
+.draft-list .draft-status {
+  flex: 0 0 auto;
+  padding: 0.35rem 0.6rem;
+  color: #52616a;
+  background: #edf2f3;
+  border-radius: 999px;
+  font-weight: 700;
+}
+@media (max-width: 650px) {
+  .report-fields-grid {
+    grid-template-columns: 1fr;
+  }
+  .report-review-heading {
+    flex-direction: column;
+  }
+  .draft-list li {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+}
