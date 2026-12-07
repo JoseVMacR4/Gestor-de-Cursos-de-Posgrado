@@ -1,4 +1,5 @@
 import { useEffect, useState, type FormEvent } from "react";
+import ReportImport from "./components/ReportImport";
 
 const navigationItems = [
   "Inicio",
@@ -566,7 +567,7 @@ export default function App() {
 
       <nav className="main-nav" aria-label="Navegación principal">
         {navigationItems.map((item) => {
-          const isAvailable = item === "Inicio" || item === "Registro físico" || item === "Configuración";
+          const isAvailable = item === "Inicio" || item === "Informes" || item === "Registro físico" || item === "Configuración";
           return isAvailable ? (
             <button
               className={`nav-item nav-button${activeSection === item ? " nav-item-active" : ""}`}
@@ -587,7 +588,9 @@ export default function App() {
         })}
       </nav>
 
-      {activeSection === "Registro físico" ? (
+      {activeSection === "Informes" ? (
+        <ReportImport />
+      ) : activeSection === "Registro físico" ? (
         <section className="page-content physical-page" aria-labelledby="page-title">
           <div className="page-heading">
             <p className="eyebrow">Consulta de solo lectura</p>
