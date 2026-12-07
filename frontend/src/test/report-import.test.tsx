@@ -114,13 +114,13 @@ describe("Importación CR-03 (INF-01)", () => {
     expect(await screen.findByText("31 cursistas")).toBeTruthy();
     expect(screen.getByText("Profesores que impartieron la actividad (32)")).toBeTruthy();
     expect(screen.getByText("Relación de cursistas con evaluación satisfactoria (31)")).toBeTruthy();
-    expect(screen.getByLabelText("Nombres y apellidos", { selector: "input" })).toBeTruthy();
+    expect(screen.getAllByLabelText("Nombres y apellidos")).toHaveLength(63);
   });
 
   it("impide guardar si faltan datos obligatorios de una persona", async () => {
     const user = userEvent.setup();
     const preview = makePreview();
-    preview.data.professors[0].identity_card = null;
+    preview.data.professors[0].identity_card = "";
     server.use(
       emptyDrafts,
       http.post(`${api}/api/reports/import/preview`, () => HttpResponse.json(preview)),
