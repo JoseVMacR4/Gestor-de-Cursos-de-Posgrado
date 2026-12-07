@@ -1,5 +1,7 @@
 """Compruebo la importación CR-03 y el guardado seguro de borradores."""
 
+from datetime import date
+
 from fastapi.testclient import TestClient
 from sqlalchemy import select
 
@@ -248,7 +250,7 @@ def test_update_draft_replaces_reviewed_data_without_assignments(tmp_path):
 
 def test_registered_report_cannot_be_reopened_as_a_draft(tmp_path):
     """No permito recuperar un informe que ya fue registrado definitivamente."""
-    from backend.src.models import Book, ReportPerson
+    from backend.src.models import ReportPerson
     from backend.src.services.report_service import register_report
     from backend.src.services.physical_registry import ensure_current_book
 
@@ -265,8 +267,8 @@ def test_registered_report_cannot_be_reopened_as_a_draft(tmp_path):
                 venue="Hospital",
                 execution_level="Provincial",
                 teaching_hours=40,
-                start_date="2026-02-01",
-                end_date="2026-02-02",
+                start_date=date(2026, 2, 1),
+                end_date=date(2026, 2, 2),
                 student_credits=2,
                 ruling="Aprobado",
             )
