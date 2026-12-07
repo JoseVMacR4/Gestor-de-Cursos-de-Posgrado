@@ -30,6 +30,7 @@ FIELD_PATTERNS = (
     ("start_date", r"FECHA\s+INICIO"),
     ("end_date", r"FECHA\s+TERMINACI[ÓO]N"),
     ("student_credits", r"NO\.?\s*CR[EÉ]DITOS\s+A\s+OTORGAR\s+A\s+LOS\s+CURSISTAS"),
+    ("_ignored_professors_section", r"PROFESORES\s+QUE\s+IMPARTIERON\s+LA\s+ACTIVIDAD"),
 )
 FIELD_LABEL_RE = re.compile(
     "|".join(f"(?P<{name}>{pattern})\s*:" for name, pattern in FIELD_PATTERNS),
