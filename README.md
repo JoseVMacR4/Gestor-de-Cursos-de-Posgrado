@@ -117,6 +117,7 @@ En el estado actual no están configurados scripts de test frontend. No ejecutar
 
 - [PROJECT_CONTEXT.md](PROJECT_CONTEXT.md): contexto, estado, cronología y reglas de continuidad.
 - [DECISIONS.md](DECISIONS.md): decisiones aprobadas e historial.
+- [CHANGELOG.md](CHANGELOG.md): registro de cambios del proyecto.
 - [MANUAL_USUARIO.md](MANUAL_USUARIO.md): procedimientos de usuario disponibles.
 - [docs/MATRIZ-TRAZABILIDAD.md](docs/MATRIZ-TRAZABILIDAD.md): presupuesto, requisitos, código, pruebas y documentación.
 - [docs/PRUEBAS-FRONTEND.md](docs/PRUEBAS-FRONTEND.md): estrategia de pruebas frontend.
