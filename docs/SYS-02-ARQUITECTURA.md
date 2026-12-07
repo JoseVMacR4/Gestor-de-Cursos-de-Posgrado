@@ -72,7 +72,7 @@ Responsabilidades:
 - Comunicarse con el backend mediante solicitudes HTTP.
 - Mostrar los resultados y errores devueltos por la API.
 
-La navegación utilizará React Router.
+La navegación entre vistas deberá mantener una selección coherente y permitir recargar rutas internas en producción. La librería concreta de enrutamiento deberá confirmarse en el frontend real; no se da por instalada una dependencia que no figure en el manifiesto.
 
 En producción, las rutas internas deberán funcionar correctamente incluso cuando se recargue una página.
 
@@ -202,7 +202,7 @@ docs/
 
 La estructura definitiva respetará los archivos y directorios ya existentes en el repositorio. No se eliminarán ni moverán componentes de SYS-01 sin una justificación y aprobación específicas.
 
-## 13. Criterios de aceptación
+### Estado actual de la implementación
 
 La tabla distingue los elementos ya respaldados por el repositorio de los que requieren una prueba de aceptación específica. No marcar SYS-02 como completamente aceptado hasta verificar el ciclo completo en un entorno Windows limpio.
 
