@@ -2,7 +2,7 @@
 
 - **Contexto:** las pruebas de componentes simulaban `fetch` directamente. Se requiere interceptar las solicitudes HTTP en el límite de red para validar los estados de la interfaz sin iniciar el backend.
 - **Decisión aprobada:** incorporar MSW 2.15.0 como dependencia exclusiva de desarrollo y utilizar `setupServer` con handlers HTTP en las pruebas de React.
-- **Cobertura:** respuestas correctas de autenticación y consulta física, error HTTP 401, error HTTP 500, respuesta 503 y reintento, datos vacíos y fallo ante solicitudes no declaradas.
+- **Cobertura:** respuestas correctas de autenticación y consulta física, errores HTTP 401, 404 y 500, respuesta 503 con reintento, datos vacíos, error de red, respuesta demorada y rechazo de solicitudes no declaradas.
 - **Restricciones:** no importar MSW desde código de producción, no modificar rutas ni reglas de negocio, no depender de backend o servicios remotos durante pruebas y conservar la ejecución 100 % offline del producto distribuido. Playwright queda fuera de este bloque.
 - **Lockfile:** el workflow de GitHub Actions sincroniza el lockfile de npm en la rama de trabajo antes de ejecutar `npm ci`; el cambio se conserva como commit automatizado.
 - **Estado:** IMPLEMENTADO EN LA RAMA `feature/frontend-api-integration-tests`; pendiente de validación en GitHub Actions y revisión del usuario.
