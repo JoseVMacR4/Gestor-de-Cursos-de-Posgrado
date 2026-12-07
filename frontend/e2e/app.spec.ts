@@ -102,8 +102,8 @@ test("permite configurar la cuenta administradora en el primer acceso", async ({
 
   await expect(page.getByRole("heading", { name: "Crear cuenta administradora" })).toBeVisible();
   await page.getByLabel("Usuario").fill("admin");
-  await page.getByLabel("Contraseña").fill("ClaveSegura123");
-  await page.getByLabel("Confirmar contraseña").fill("ClaveSegura123");
+  await page.getByLabel("Contraseña", { exact: true }).fill("ClaveSegura123");
+  await page.getByLabel("Confirmar contraseña", { exact: true }).fill("ClaveSegura123");
   await page.getByRole("button", { name: "Crear cuenta" }).click();
 
   await expect(page.getByRole("heading", { name: "Guarda tu código de recuperación" })).toBeVisible();
@@ -131,7 +131,7 @@ test("permite iniciar sesión y consultar el registro físico sin modificarlo", 
   await expect(page.getByText("Actividad de posgrado de prueba")).toBeVisible();
   await expect(page.getByText(/carné|identidad/i)).toHaveCount(0);
 
-  await page.getByRole("button", { name: /2 Libre/ }).click();
+  await page.getByRole("button", { name: "2 Libre", exact: true }).click();
   await expect(page.getByText("Posición libre")).toBeVisible();
   await expect(page.getByText("Ana Pérez")).toHaveCount(0);
   await expect(page.getByRole("button", { name: /crear|editar|eliminar|reasignar/i })).toHaveCount(0);
@@ -144,8 +144,8 @@ test("permite cambiar la contraseña desde configuración", async ({ page }) => 
   await expect(page.getByRole("heading", { name: "Inicio" })).toBeVisible();
   await page.getByRole("button", { name: "Configuración" }).click();
   await page.getByLabel("Contraseña actual").fill("ClaveActual123");
-  await page.getByLabel("Nueva contraseña").fill("ClaveNueva123");
-  await page.getByLabel("Confirmar nueva contraseña").fill("ClaveNueva123");
+  await page.getByLabel("Nueva contraseña", { exact: true }).fill("ClaveNueva123");
+  await page.getByLabel("Confirmar nueva contraseña", { exact: true }).fill("ClaveNueva123");
   await page.getByRole("button", { name: "Actualizar contraseña" }).click();
 
   await expect(page.getByRole("status")).toContainText("La contraseña se cambió correctamente.");
