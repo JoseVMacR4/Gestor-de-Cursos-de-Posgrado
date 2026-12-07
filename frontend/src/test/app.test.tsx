@@ -70,7 +70,10 @@ const physicalBooks = [
       {
         id: 22,
         number: 2,
-        folios: [\n          { number: 1, positions: makePositions(401) },\n          { number: 2, positions: makePositions(426) },\n        ],
+        folios: [
+          { number: 1, positions: makePositions(401) },
+          { number: 2, positions: makePositions(426) },
+        ],
       },
     ],
   },
