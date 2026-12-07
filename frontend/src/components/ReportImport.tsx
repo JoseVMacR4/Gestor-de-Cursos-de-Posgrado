@@ -111,6 +111,7 @@ export default function ReportImport() {
   function selectFile(event: ChangeEvent<HTMLInputElement>) {
     setSelectedFile(event.target.files?.[0] ?? null);
     setPreview(null);
+    setEditingDraftId(null);
     setError("");
     setFeedback("");
   }
