@@ -1,0 +1,44 @@
+# Valido las pruebas automatizadas y la compilación del frontend.
+name: Validación de pruebas frontend
+
+on:
+  push:
+    branches:
+      - feature/frontend-test-infrastructure
+  pull_request:
+    branches:
+      - main
+
+permissions:
+  contents: read
+
+jobs:
+  frontend-tests:
+    name: Pruebas frontend y compilación
+    runs-on: ubuntu-latest
+
+    steps:
+      # Descargo el código de la rama que se está validando.
+      - name: Obtener código del repositorio
+        uses: actions/checkout@v7.0.1
+
+      # Utilizo Node.js 22, igual que en las validaciones frontend existentes.
+      - name: Configurar Node.js
+        uses: actions/setup-node@v6
+        with:
+          node-version: "22"
+
+      # Instalo las dependencias frontend declaradas para desarrollo y pruebas.
+      - name: Instalar dependencias frontend
+        working-directory: frontend
+        run: npm ci --no-audit --no-fund
+
+      # Ejecuto las pruebas unitarias y de interacción.
+      - name: Ejecutar pruebas frontend
+        working-directory: frontend
+        run: npm test
+
+      # Compruebo que las pruebas no afecten la compilación de producción.
+      - name: Compilar frontend
+        working-directory: frontend
+        run: npm run build
