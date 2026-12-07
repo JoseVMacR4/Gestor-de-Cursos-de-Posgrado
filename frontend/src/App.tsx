@@ -16,6 +16,12 @@ type AuthStatus = {
 };
 type ApiError = { detail?: string };
 type AuthenticatedState = { username: string; recoveryCode?: string };
+type PhysicalPosition = { id: number; number: number; occupied: boolean };
+type PhysicalFolio = { number: number; positions: PhysicalPosition[] };
+type PhysicalVolume = { id: number; number: number; folios: PhysicalFolio[] };
+type PhysicalBook = { id: number; year: number; volumes: PhysicalVolume[] };
+type PositionDetail = { id: number; occupied: boolean; person?: { full_name: string; type: string; sequence_number: number }; report?: { title: string; academic_year: string }; location?: { book_year: number; volume_number: number; folio_number: number; position_number: number } };
+
 
 async function readApiError(response: Response, fallback: string) {
   const result = (await response.json().catch(() => ({}))) as ApiError;
@@ -51,6 +57,17 @@ export default function App() {
   const [feedback, setFeedback] = useState("");
   const [feedbackType, setFeedbackType] = useState<"success" | "error" | "">("");
   const [isSaving, setIsSaving] = useState(false);
+  const [physicalBooks, setPhysicalBooks] = useState<PhysicalBook[]>([]);
+  const [physicalLoading, setPhysicalLoading] = useState(false);
+  const [physicalError, setPhysicalError] = useState("");
+  const [selectedBookId, setSelectedBookId] = useState<number | null>(null);
+  const [selectedVolumeId, setSelectedVolumeId] = useState<number | null>(null);
+  const [selectedFolioNumber, setSelectedFolioNumber] = useState<number | null>(null);
+  const [selectedPositionId, setSelectedPositionId] = useState<number | null>(null);
+  const [positionDetail, setPositionDetail] = useState<PositionDetail | null>(null);
+  const [positionLoading, setPositionLoading] = useState(false);
+  const [positionError, setPositionError] = useState("");
+
 
   async function refreshAuthStatus() {
     setAuthLoading(true);
@@ -308,6 +325,39 @@ export default function App() {
     }
   }
 
+  // Cargo el registro al entrar en la consulta y mantengo la pantalla en solo lectura.
+  useEffect(() => {
+    if (activeSection !== "Registro físico") return;
+    let cancelled = false;
+    setPhysicalLoading(true);
+    setPhysicalError("");
+    fetch("/api/physical-registry/books", { credentials: "include" })
+      .then(async (response) => {
+        if (!response.ok) throw new Error(await readApiError(response, "No se pudo cargar el registro físico."));
+        return (await response.json()) as PhysicalBook[];
+      })
+      .then((books) => { if (!cancelled) { setPhysicalBooks(books); setSelectedBookId((current) => books.some((book) => book.id === current) ? current : books[0]?.id ?? null); } })
+      .catch((error: unknown) => { if (!cancelled) setPhysicalError(error instanceof Error ? error.message : "No se pudo cargar el registro físico."); })
+      .finally(() => { if (!cancelled) setPhysicalLoading(false); });
+    return () => { cancelled = true; };
+  }, [activeSection]);
+
+  const selectedBook = physicalBooks.find((book) => book.id === selectedBookId) ?? physicalBooks[0] ?? null;
+  const selectedVolume = selectedBook?.volumes.find((volume) => volume.id === selectedVolumeId) ?? selectedBook?.volumes[0] ?? null;
+  const selectedFolio = selectedVolume?.folios.find((folio) => folio.number === selectedFolioNumber) ?? selectedVolume?.folios[0] ?? null;
+
+  useEffect(() => {
+    if (activeSection !== "Registro físico" || selectedPositionId === null) { setPositionDetail(null); setPositionError(""); return; }
+    let cancelled = false;
+    setPositionLoading(true);
+    setPositionError("");
+    fetch("/api/physical-registry/positions/" + selectedPositionId, { credentials: "include" })
+      .then(async (response) => { if (!response.ok) throw new Error(await readApiError(response, "No se pudo consultar la posición.")); return (await response.json()) as PositionDetail; })
+      .then((detail) => { if (!cancelled) setPositionDetail(detail); })
+      .catch((error: unknown) => { if (!cancelled) setPositionError(error instanceof Error ? error.message : "No se pudo consultar la posición."); })
+      .finally(() => { if (!cancelled) setPositionLoading(false); });
+    return () => { cancelled = true; };
+  }, [activeSection, selectedPositionId]);
   if (authLoading) {
     return (
       <main className="auth-shell">
