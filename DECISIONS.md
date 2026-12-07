@@ -3,9 +3,10 @@
 - **Contexto:** el frontend React + TypeScript + Vite no disponía de un ejecutor de pruebas ni de pruebas automatizadas de componentes e interacciones.
 - **Decisión aprobada:** incorporar Vitest `^3.2.4`, React Testing Library `^16.3.0`, user-event `^14.6.1` y jsdom `^26.1.0` como dependencias exclusivas de desarrollo; añadir scripts de ejecución, configuración de Vitest, una prueba de humo y un workflow dedicado de GitHub Actions.
 - **Restricciones:** las herramientas no forman parte del runtime de producción ni de la distribución offline. No incorporar MSW ni Playwright en este bloque. No modificar `main` directamente.
-- **Validación inicial:** GitHub Actions ejecutó correctamente la prueba de interacción (Vitest) y la compilación de producción en el run `47871160148`. La ejecución quedó en su paso final de limpieza del runner; el resultado de los dos pasos funcionales fue SUCCESS.
-- **Archivo de bloqueo:** el entorno de trabajo no pudo resolver el registro npm para generarlo localmente. El workflow se ajustó para generar `package-lock.json` en GitHub Actions y conservarlo como artefacto; queda pendiente incorporarlo al repositorio y verificar una instalación reproducible.
-- **Estado:** IMPLEMENTADO EN LA RAMA `feature/frontend-test-infrastructure`; pendiente de completar el archivo de bloqueo y la revisión del usuario.
+- **Validación:** el workflow de GitHub Actions ejecutó correctamente `npm ci`, `npm test` y `npm run build` en el run `47873527669`; el trabajo finalizó con conclusión SUCCESS.
+- **Archivo de bloqueo:** `frontend/package-lock.json` está incorporado a la rama y sincronizado con las dependencias declaradas en `frontend/package.json`. El workflow utiliza `npm ci` para comprobar la instalación reproducible.
+- **Alcance:** esta entrega incorpora únicamente la infraestructura base y una prueba de humo de interacción. MSW, Playwright y las pruebas funcionales específicas de pantallas/API quedan para bloques posteriores aprobados por separado.
+- **Estado:** IMPLEMENTADO Y VALIDADO EN LA RAMA `feature/frontend-test-infrastructure`; pendiente de revisión y PR.
 - **Aprobada por:** Usuario.
 - **Fecha de aprobación:** 2026-12-07.
 
