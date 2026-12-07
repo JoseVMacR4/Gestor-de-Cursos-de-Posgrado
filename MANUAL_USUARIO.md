@@ -1,6 +1,6 @@
 # Manual de usuario — Gestor de Cursos de Posgrado
 
-**Versión del documento:** 0.1  
+**Versión del documento:** 0.2  
 **Fecha:** 7 de diciembre de 2026  
 **Funcionalidad documentada:** Consulta del registro físico (MAE-02)
 
