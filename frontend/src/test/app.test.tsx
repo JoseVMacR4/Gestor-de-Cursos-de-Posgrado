@@ -15,7 +15,7 @@ function jsonResponse(body: unknown, status = 200) {
     status,
     json: async () => body,
     headers: { get: () => null },
-  } as Response;
+  } as unknown as Response;
 }
 
 const authenticatedStatus: AuthStatus = {
