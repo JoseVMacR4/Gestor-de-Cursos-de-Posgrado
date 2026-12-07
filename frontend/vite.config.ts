@@ -11,10 +11,8 @@ export default defineConfig({
         target: "http://127.0.0.1:8000",
         changeOrigin: true,
         configure: (proxy) => {
-          proxy.on("proxyReq", (_proxyReq, req) => {
-            if (req.headers.origin) {
-              req.headers.origin = "http://127.0.0.1:8000";
-            }
+          proxy.on("proxyReq", (proxyReq) => {
+            proxyReq.setHeader("origin", "http://127.0.0.1:8000");
           });
         },
       },
