@@ -15,7 +15,7 @@ permissions:
 jobs:
   frontend-tests:
     name: Pruebas frontend y compilación
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
 
     steps:
       # Descargo el código de la rama que se está validando.
@@ -38,7 +38,29 @@ jobs:
         working-directory: frontend
         run: npm test
 
+      # Instalo Chromium para los recorridos E2E en navegador real.
+      - name: Instalar Chromium para Playwright
+        working-directory: frontend
+        run: npx playwright install --with-deps chromium
+
+      # Ejecuto los recorridos completos sobre el frontend local y una API simulada.
+      - name: Ejecutar pruebas E2E
+        working-directory: frontend
+        run: npm run test:e2e
+
       # Compruebo que las pruebas no afecten la compilación de producción.
       - name: Compilar frontend
         working-directory: frontend
         run: npm run build
+
+      # Conservo el informe y las evidencias de Playwright para revisar fallos en CI.
+      - name: Publicar informe E2E
+        if: always()
+        uses: actions/upload-artifact@v6
+        with:
+          name: frontend-playwright-report
+          path: |
+            frontend/playwright-report/
+            frontend/test-results/
+          if-no-files-found: ignore
+          retention-days: 7

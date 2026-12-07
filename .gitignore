@@ -15,3 +15,7 @@ __pycache__/
 !.env.example
 *.sqlite3
 *.db
+
+# Informes y resultados de pruebas E2E
+frontend/playwright-report/
+frontend/test-results/

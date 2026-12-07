@@ -1,6 +1,6 @@
 # Estrategia de pruebas frontend
 
-**Estado:** infraestructura base, pruebas de componentes e integración frontend/API con MSW implementadas y validadas en CI; E2E Playwright pendiente.  
+**Estado:** infraestructura base, pruebas de componentes, integración frontend/API con MSW y pruebas E2E con Playwright implementadas y validadas en GitHub Actions.  
 **Fecha:** 7 de diciembre de 2026.  
 **Ámbito:** frontend React + TypeScript + Vite del Gestor de Cursos de Posgrado.
 
@@ -8,7 +8,7 @@
 
 El frontend utiliza React, TypeScript y Vite. Vitest, React Testing Library, user-event y jsdom están instalados como dependencias exclusivas de desarrollo. El workflow dedicado de GitHub Actions ejecuta instalación reproducible, pruebas y compilación.
 
-MSW y Playwright no están instalados. La suite de componentes e integración intercepta las solicitudes HTTP con MSW en entorno Node/jsdom; no requiere backend real.
+MSW 2.15.0 y Playwright Test 1.56.1 están instalados exclusivamente como dependencias de desarrollo. MSW intercepta solicitudes en Node/jsdom y Playwright ejecuta Chromium contra Vite local con API simulada; no se requiere backend real.
 
 Situación de los comandos:
 
@@ -25,7 +25,7 @@ Situación de los comandos:
 | Componentes | Vitest + React Testing Library | Renderizar componentes y verificar lo que ve y hace el usuario. |
 | Interacción | React Testing Library + user-event | Simular clics, escritura, selección, teclado y confirmaciones. |
 | Integración frontend/API | Vitest + MSW | Simular respuestas HTTP, errores, latencia, sesión no válida y datos vacíos sin depender de un backend compartido. |
-| Extremo a extremo (E2E) | Playwright | Ejecutar los recorridos principales en un navegador real contra la aplicación local. |
+| Extremo a extremo (E2E) | Playwright Test + Chromium | Ejecutar recorridos completos en navegador real contra Vite local y respuestas API simuladas. |
 
 ## 3. Cobertura funcional
 
@@ -111,17 +111,22 @@ Los datos simulados deben ser ficticios y no contener datos personales reales. M
 
 ## 5. Pruebas E2E con Playwright
 
-Los primeros recorridos E2E recomendados son:
+Playwright Test 1.56.1 está incorporado como dependencia exclusiva de desarrollo. El archivo `frontend/playwright.config.ts` inicia Vite en `127.0.0.1:4173`; las pruebas interceptan `/api/**` y usan datos ficticios, por lo que no arrancan FastAPI ni acceden a la base de datos local.
 
-1. Abrir la aplicación local y completar el primer acceso en una base de datos de prueba.
-2. Cerrar sesión e iniciar sesión con la cuenta de prueba.
-3. Abrir Registro físico y recorrer Libro → Tomo → Folio.
-4. Seleccionar una posición ocupada y verificar los datos visibles permitidos.
-5. Seleccionar una posición libre y comprobar que no se muestran datos de persona o informe.
-6. Simular sesión no válida y comprobar la respuesta de la interfaz.
-7. Recargar la ruta y verificar que la navegación no queda rota.
+Recorridos automatizados actualmente:
 
-Los E2E deben utilizar una base de datos temporal y datos sintéticos. No deben operar sobre la base de datos personal/local del usuario.
+1. Completar el primer acceso y crear la cuenta administradora, incluida la confirmación de resguardo del código de recuperación.
+2. Iniciar sesión con la cuenta de prueba.
+3. Abrir Registro físico y comprobar la visualización de folio y sus 25 posiciones.
+4. Consultar una posición ocupada, verificar los datos permitidos y comprobar que no se muestra el carné de identidad.
+5. Consultar una posición libre y verificar que no aparecen datos de persona o informe ni acciones de modificación.
+6. Cambiar la contraseña desde Configuración.
+
+Validación CI: ejecución [47880014398](https://github.com/JoseVMacR4/Gestor-de-Cursos-de-Posgrado/actions/runs/47880014398) — SUCCESS. Se aprobaron los 3 recorridos E2E, las 19 pruebas de Vitest y la compilación TypeScript/Vite. El informe Playwright se conserva como artefacto de GitHub Actions.
+
+Quedan como ampliaciones futuras del conjunto E2E: cierre de sesión, expiración de sesión y recarga/navegación directa de rutas.
+
+Los E2E actuales no utilizan base de datos: simulan la API en el navegador con `page.route`. No operan sobre la base de datos personal/local del usuario ni dependen de servicios externos.
 
 ## 6. Integración con GitHub Actions
 
@@ -131,7 +136,7 @@ El workflow frontend ejecuta actualmente:
 2. Pruebas unitarias y de componentes.
 3. Pruebas de integración con MSW.
 4. Build TypeScript/Vite.
-5. E2E en un job separado si el entorno de CI puede ejecutar los navegadores requeridos.
+5. Instalación de Chromium y ejecución E2E con Playwright sobre Vite local y API simulada.
 
 La instalación de navegadores para CI no debe convertirse en una dependencia de Internet del producto distribuido. La aplicación de producción seguirá incluyendo recursos locales y no utilizará Playwright ni MSW durante su ejecución.
 
@@ -149,11 +154,11 @@ No se fija un porcentaje global de cobertura como criterio inicial: primero se p
 
 ## 8. Dependencias y alcance de las siguientes fases
 
-Herramientas incorporadas: Vitest, React Testing Library, user-event, jsdom y MSW 2.15.0. Todas se mantienen como dependencias exclusivas de desarrollo.
+Herramientas incorporadas: Vitest, React Testing Library, user-event, jsdom, MSW 2.15.0 y Playwright Test 1.56.1. Todas se mantienen como dependencias exclusivas de desarrollo.
 
 Herramientas que requieren bloques aprobados por separado:
 
 - MSW: interceptación y simulación centralizada de solicitudes HTTP para ampliar escenarios de integración.
 - Playwright: automatización E2E en navegador real.
 
-Playwright requiere un bloque aprobado por separado. No incorporar Playwright ni modificar el runtime de producción sin aprobación expresa. La aplicación distribuida seguirá funcionando 100 % offline.
+Playwright se ejecuta únicamente en CI/desarrollo. Sus navegadores y dependencias no forman parte del runtime ni del paquete distribuido. La aplicación distribuida seguirá funcionando 100 % offline.

@@ -1,3 +1,18 @@
+### [2026-12-07] Pruebas E2E frontend con Playwright
+
+- **Contexto:** las pruebas de componentes e integración con MSW no ejecutan la aplicación en un navegador real ni recorren el ciclo completo de interfaz.
+- **Decisión aprobada:** incorporar Playwright Test 1.56.1 como dependencia exclusiva de desarrollo y ejecutar Chromium en GitHub Actions contra el servidor Vite local.
+- **Cobertura:** configuración inicial de cuenta, autenticación, navegación del registro físico Libro → Tomo → Folio, detalle de posiciones ocupadas/libres y cambio de contraseña. Las respuestas de API se simulan en el navegador; no se inicia FastAPI ni se accede a bases de datos personales.
+- **CI:** instalar Chromium, ejecutar `npm run test:e2e`, mantener `npm test` y `npm run build`. El lockfile se sincroniza en la rama de trabajo y se conserva mediante commit automatizado del workflow.
+- **Restricciones:** no modificar código de producción, reglas de negocio ni runtime; Playwright y Chromium no se distribuyen con la aplicación. No se requieren servicios remotos para ejecutar la aplicación ni las pruebas, salvo la descarga inicial de dependencias/navegador durante CI.
+- **Entorno CI:** fijado en Ubuntu 24.04 porque Playwright 1.56.1 no admite el Ubuntu 26.04 ofrecido por `ubuntu-latest` en esta fecha. El lockfile queda versionado y el workflow conserva permisos `contents: read`.
+- **Validación:** GitHub Actions [47880014398](https://github.com/JoseVMacR4/Gestor-de-Cursos-de-Posgrado/actions/runs/47880014398) — SUCCESS. `npm ci`, 19 pruebas Vitest, instalación de Chromium, 3 pruebas E2E y `npm run build` completados correctamente. El informe E2E se publica como artefacto por 7 días.
+- **Estado:** IMPLEMENTADO Y VALIDADO EN `feature/frontend-playwright-e2e`; pendiente de revisión del usuario y PR.
+- **Aprobada por:** Usuario.
+- **Fecha de aprobación:** 2026-12-07.
+
+---
+
 ### [2026-12-07] Integración frontend/API mediante MSW
 
 - **Contexto:** las pruebas de componentes simulaban `fetch` directamente. Se requiere interceptar las solicitudes HTTP en el límite de red para validar los estados de la interfaz sin iniciar el backend.

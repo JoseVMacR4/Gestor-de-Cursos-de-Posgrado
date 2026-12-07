@@ -1,0 +1,152 @@
+import { expect, test, type Page } from "@playwright/test";
+
+const unauthenticatedStatus = {
+  setup_required: false,
+  authenticated: false,
+  username: null,
+};
+
+const authenticatedStatus = {
+  setup_required: false,
+  authenticated: true,
+  username: "admin",
+};
+
+const books = [
+  {
+    id: 1,
+    year: 2026,
+    volumes: [
+      {
+        id: 11,
+        number: 1,
+        folios: [
+          {
+            number: 1,
+            positions: Array.from({ length: 25 }, (_, index) => ({
+              id: index + 1,
+              number: index + 1,
+              occupied: index === 0,
+            })),
+          },
+        ],
+      },
+    ],
+  },
+];
+
+const occupiedPosition = {
+  id: 1,
+  occupied: true,
+  person: {
+    full_name: "Ana Pérez",
+    type: "TEACHER",
+    sequence_number: 1,
+  },
+  report: {
+    title: "Actividad de posgrado de prueba",
+    academic_year: "2025-2026",
+  },
+  location: {
+    book_year: 2026,
+    volume_number: 1,
+    folio_number: 1,
+    position_number: 1,
+  },
+};
+
+// Simulo la API local para que las pruebas no dependan de FastAPI ni de datos reales.
+async function mockApi(page: Page, status = authenticatedStatus) {
+  await page.route("**/api/**", async (route) => {
+    const { pathname } = new URL(route.request().url());
+
+    if (pathname === "/api/auth/status") {
+      return route.fulfill({ json: status });
+    }
+    if (pathname === "/api/auth/login") {
+      return route.fulfill({ json: { authenticated: true, username: "admin" } });
+    }
+    if (pathname === "/api/auth/setup") {
+      return route.fulfill({ json: { username: "admin", recovery_code: "CODIGO-E2E-PRUEBA" } });
+    }
+    if (pathname === "/api/auth/logout") {
+      return route.fulfill({ json: { message: "Sesión cerrada." } });
+    }
+    if (pathname === "/api/auth/change-password") {
+      return route.fulfill({ json: { message: "La contraseña se cambió correctamente." } });
+    }
+    if (pathname === "/api/physical-registry/books") {
+      return route.fulfill({ json: books });
+    }
+    if (pathname.startsWith("/api/physical-registry/positions/")) {
+      const id = Number(pathname.split("/").at(-1));
+      return route.fulfill({
+        json: id === 1 ? occupiedPosition : { id, occupied: false },
+      });
+    }
+
+    return route.fulfill({
+      status: 404,
+      json: { detail: "Ruta no simulada en la prueba E2E." },
+    });
+  });
+}
+
+test("permite configurar la cuenta administradora en el primer acceso", async ({ page }) => {
+  await mockApi(page, {
+    setup_required: true,
+    authenticated: false,
+    username: null,
+  });
+  await page.goto("/");
+
+  await expect(page.getByRole("heading", { name: "Crear cuenta administradora" })).toBeVisible();
+  await page.getByLabel("Usuario").fill("admin");
+  await page.getByLabel("Contraseña", { exact: true }).fill("ClaveSegura123");
+  await page.getByLabel("Confirmar contraseña", { exact: true }).fill("ClaveSegura123");
+  await page.getByRole("button", { name: "Crear cuenta" }).click();
+
+  await expect(page.getByRole("heading", { name: "Guarda tu código de recuperación" })).toBeVisible();
+  await expect(page.getByLabel("Código de recuperación")).toContainText("CODIGO-E2E-PRUEBA");
+  await page.getByRole("button", { name: "Ya he guardado el código" }).click();
+  await expect(page.getByRole("heading", { name: "Inicio" })).toBeVisible();
+});
+
+test("permite iniciar sesión y consultar el registro físico sin modificarlo", async ({ page }) => {
+  await mockApi(page, unauthenticatedStatus);
+  await page.goto("/");
+
+  await expect(page.getByRole("heading", { name: "Iniciar sesión" })).toBeVisible();
+  await page.getByLabel("Usuario").fill("admin");
+  await page.getByLabel("Contraseña").fill("ClaveSegura123");
+  await page.getByRole("button", { name: "Entrar" }).click();
+
+  await expect(page.getByText("Sesión: admin")).toBeVisible();
+  await page.getByRole("button", { name: "Registro físico" }).click();
+  await expect(page.getByRole("heading", { name: "Folio 1" })).toBeVisible();
+  await expect(page.getByText("25 posiciones")).toBeVisible();
+
+  await page.getByRole("button", { name: /1 Ocupada/ }).click();
+  await expect(page.getByRole("heading", { name: "Ana Pérez" })).toBeVisible();
+  await expect(page.getByText("Actividad de posgrado de prueba")).toBeVisible();
+  await expect(page.getByText(/carné|identidad/i)).toHaveCount(0);
+
+  await page.getByRole("button", { name: "2 Libre", exact: true }).click();
+  await expect(page.getByText("Posición libre")).toBeVisible();
+  await expect(page.getByText("Ana Pérez")).toHaveCount(0);
+  await expect(page.getByRole("button", { name: /crear|editar|eliminar|reasignar/i })).toHaveCount(0);
+});
+
+test("permite cambiar la contraseña desde configuración", async ({ page }) => {
+  await mockApi(page);
+  await page.goto("/");
+
+  await expect(page.getByRole("heading", { name: "Inicio" })).toBeVisible();
+  await page.getByRole("button", { name: "Configuración" }).click();
+  await page.getByLabel("Contraseña actual").fill("ClaveActual123");
+  await page.getByLabel("Nueva contraseña", { exact: true }).fill("ClaveNueva123");
+  await page.getByLabel("Confirmar nueva contraseña", { exact: true }).fill("ClaveNueva123");
+  await page.getByRole("button", { name: "Actualizar contraseña" }).click();
+
+  await expect(page.getByRole("status")).toContainText("La contraseña se cambió correctamente.");
+});
