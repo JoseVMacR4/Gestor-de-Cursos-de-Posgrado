@@ -2,7 +2,7 @@
 
 **Versión del documento:** 1.0  
 **Actualizado:** 7 de diciembre de 2026  
-**Ámbito:** API local de consulta del Gestor de Cursos de Posgrado.
+**Ámbito:** API local de consulta del registro físico e importación/gestión de borradores de informes.
 
 La API funciona en el equipo local y requiere una sesión autenticada para las operaciones protegidas. Las respuestas de registro físico son de solo lectura.
 
