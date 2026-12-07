@@ -8,6 +8,7 @@ from fastapi import FastAPI
 
 from backend.migrations.runner import apply_migrations
 from backend.src.api.routes.auth import router as auth_router
+from backend.src.api.routes.physical_registry import router as physical_registry_router
 from backend.src.core.database import (
     create_database_file,
     create_session_factory,
@@ -17,6 +18,7 @@ from backend.src.models import Base
 from backend.src.security.local_request_guard import LocalRequestGuard
 from backend.src.security.login_limiter import LoginAttemptLimiter
 from backend.src.security.sessions import SessionStore
+from backend.src.services.physical_registry import ensure_current_book
 
 
 def create_app(database_path: Path | None = None) -> FastAPI:
@@ -45,6 +47,9 @@ def create_app(database_path: Path | None = None) -> FastAPI:
 
             # Comparto los recursos con los endpoints de la aplicación.
             app.state.session_factory = create_session_factory(engine)
+            # Creo el libro del año y su primer tomo antes de aceptar consultas.
+            with app.state.session_factory() as session:
+                ensure_current_book(session)
             app.state.database_engine = engine
             app.state.database_path = selected_database_path
 
@@ -65,6 +70,7 @@ def create_app(database_path: Path | None = None) -> FastAPI:
     app.add_middleware(LocalRequestGuard)
 
     app.include_router(auth_router)
+    app.include_router(physical_registry_router)
 
     @app.get("/api/health", tags=["health"])
     def health_check() -> dict[str, str]:
