@@ -79,3 +79,24 @@ Valores de `person.type`:
 | `404` | El identificador de posición no existe. |
 
 Estas rutas no permiten crear, editar, eliminar, anular, reasignar ni reutilizar posiciones. Una posición libre no revela información de personas o informes.
+
+## Autenticación local (SYS-03)
+
+Las rutas de autenticación disponibles en la aplicación son:
+
+| Método | Ruta | Uso |
+|---|---|---|
+| GET | /api/auth/status | Consultar si se requiere configuración inicial y el estado de sesión. |
+| POST | /api/auth/setup | Crear la cuenta administradora inicial, iniciar sesión y devolver el código de recuperación una sola vez. |
+| POST | /api/auth/login | Verificar credenciales e iniciar sesión. |
+| POST | /api/auth/logout | Revocar la sesión y eliminar la cookie. |
+| POST | /api/auth/recover | Recuperar el acceso con el código local, cambiar contraseña y rotar el código. |
+| POST | /api/auth/change-password | Cambiar contraseña desde una sesión autenticada. |
+
+Las operaciones protegidas requieren la cookie de sesión local. La contraseña mínima es de 8 caracteres. La cuenta es única y local; no existe autenticación remota, cuenta técnica oculta ni contraseña maestra. Los códigos de recuperación se muestran una sola vez y deben guardarse fuera del equipo de trabajo. La recuperación rota el código anterior e invalida las sesiones activas.
+
+Las respuestas y validaciones exactas deben consultarse en los esquemas y rutas del backend. Los errores de credenciales son genéricos; los límites de intentos pueden responder HTTP 429 e incluir Retry-After. La aplicación no almacena credenciales ni tokens en el almacenamiento web del frontend.
+
+## Alcance y seguridad
+
+La API escucha únicamente en loopback y la validación Host/Origin restringe las solicitudes al origen local esperado. No se habilita acceso remoto a otros equipos. Las rutas de MAE-01/MAE-02 son de consulta y no permiten operaciones de escritura.
