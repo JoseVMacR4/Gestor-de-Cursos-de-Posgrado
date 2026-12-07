@@ -4,7 +4,7 @@
 >
 > Propósito: permitir que cualquier modelo o desarrollador retome el proyecto conociendo qué se decidió, qué se implementó, qué está pendiente y cuáles son las reglas que no deben alterarse.
 >
-> **Nota sobre el estado (2026-12-07):** SYS-01, SYS-02, SYS-03 y MAE-01 están implementados e integrados en `main`. MAE-01 se incorporó mediante el PR #9, con merge commit `c14829bbb304f18cb8f77322c9b61d65707bbd1c`.
+> **Nota sobre el estado (2026-12-07):** SYS-01, SYS-02, SYS-03 y MAE-01 están implementados, probados e integrados en `main`. MAE-01 se incorporó mediante el PR #9 (`c14829bbb304f18cb8f77322c9b61d65707bbd1c`); su validación automatizada quedó integrada mediante el PR #11 (`398e4aaeea98b33d87e15f56fc51e746ae58aeb1`).
 
 ---
 
@@ -93,12 +93,12 @@ El servidor Uvicorn se ejecuta en loopback (`127.0.0.1`) con puerto local reserv
 ## 2. Estado actual del proyecto
 
 - **Fecha de actualización:** 2026-12-07.
-- **Fase prioritaria:** Fase 1 — entrega prevista para el 10/12/2026 (faltan 10 días calendario).
+- **Fase prioritaria:** Fase 1 — entrega prevista para el 10/12/2026 (faltan 3 días calendario).
 - **Repositorio:** `JoseVMacR4/Gestor-de-Cursos-de-Posgrado`.
 - **Ramas de trabajo relevantes:** `feature/sys-02-architecture`, `feature/sys-03-security` y `feature/mae-01-auto-physical-registry` (todas integradas en `main`).
 - **Integración de SYS-03:** PR #5, merge commit `8cd4baa9f50a1092326a6517a47d6cddfa63d5ca`.
 - **Integración de MAE-01:** PR #9, merge commit `c14829bbb304f18cb8f77322c9b61d65707bbd1c`.
-- **Estado de `main`:** SYS-01, SYS-02, la interfaz base y SYS-03 están integrados.
+- **Estado de `main`:** SYS-01, SYS-02, la interfaz base, SYS-03 y MAE-01 están integrados; también está integrado el flujo de GitHub Actions para validar MAE-01.
 - **Estado local:** no se ha verificado una copia local durante esta actualización documental.
 - **Estado de arquitectura:** SYS-02 implementado y validado.
 
@@ -120,15 +120,15 @@ La última ejecución de GitHub Actions (`46488609620`) terminó correctamente: 
 
 **SYS-03 — Seguridad y login local:** implementado, validado e integrado en `main` mediante el PR #5. Incluye cuenta administradora única, Argon2id, setup/login/logout, cambio y recuperación de contraseña, sesiones en memoria, limitación de intentos, auditoría y protección de peticiones loopback. El backend pasó 104 pruebas y el frontend compiló correctamente en CI; el detalle se encuentra en `docs/SYS-03-SEGURIDAD.md`.
 
-**MAE-01 — Registro físico anual:** implementado, probado e integrado en `main` mediante el PR #9. **Pendiente:** MAE-02 y los requerimientos de fases posteriores.
+**MAE-01 — Registro físico anual:** implementado e integrado en `main` mediante el PR #9; validado en GitHub Actions mediante el flujo incorporado por el PR #11. La ejecución #47847139149 terminó correctamente: 3 pruebas específicas MAE-01 y 107 pruebas del backend aprobadas, con 3 advertencias deprecadas. **Pendiente:** MAE-02 y los requerimientos de fases posteriores.
 
 ### 2.3 Qué está en curso
 
-SYS-03 y MAE-01 están terminados, validados e integrados en `main` mediante los PR #5 y #9, respectivamente.
+SYS-03 y MAE-01 están terminados, validados e integrados en `main` mediante los PR #5 y #9, respectivamente. El flujo CI de MAE-01 también está integrado mediante el PR #11.
 
 ### 2.4 Qué está pendiente
 
-- **Fase 1 — entrega 10/12/2026:** `SYS-01` Modelo de datos, `SYS-02` Arquitectura del Proyecto y `SYS-03` Seguridad y Login Local están implementados y validados. `MAE-01` está implementado, validado localmente e integrado en `main` mediante el PR #9. La suite backend local pasó 107 pruebas; no se registró una ejecución de CI para el PR. `MAE-02` sigue pendiente.
+- **Fase 1 — entrega 10/12/2026:** `SYS-01` Modelo de datos, `SYS-02` Arquitectura del Proyecto y `SYS-03` Seguridad y Login Local están implementados y validados. `MAE-01` está implementado e integrado en `main` mediante el PR #9. GitHub Actions, en la ejecución [#47847139149](https://github.com/JoseVMacR4/Gestor-de-Cursos-de-Posgrado/actions/runs/47847139149), aprobó las 3 pruebas específicas y las 107 pruebas del backend (3 advertencias deprecadas, 0 fallos). El flujo se incorporó mediante el PR #11. `MAE-02` sigue pendiente.
 - **Fase 2 — entrega 11/01/2027:** `INF-01` Importar Informe Final (`.docx`); `INF-02` Registrar Informe Final; `INF-03` Mostrar Informe Final; `INF-04` Editar Informe Final; `SYS-04` Motor de Respaldo Local.
 - **Fase 3 — entrega 29/01/2027:** `CER-01` Motor de Generación PDF de Certificados; `CER-02` Gestión de Datos y Firmas; `CER-03` Exportación Masiva; `SYS-05` Empaquetado y Distribución.
 
@@ -147,15 +147,15 @@ Las tareas se consideran pendientes hasta que exista implementación y pruebas v
 
 Las decisiones se muestran de más reciente a más antigua. Las decisiones históricas sustituidas se conservan para trazabilidad; no deben interpretarse como configuración vigente cuando contradigan una decisión posterior.
 
-### [2026-12-07] Implementación, validación local e integración de MAE-01 — Registro físico anual
+### [2026-12-07] Implementación, validación local, CI e integración de MAE-01 — Registro físico anual
 
 - **Alcance aprobado:** inicialización automática del Libro correspondiente al año actual y su primer Tomo; consulta autenticada y de solo lectura de libros, tomos, folios y posiciones. No se incorporó CRUD manual de libros o tomos.
 - **Reglas físicas:** cada Tomo contiene 200 Folios y cada Folio 25 posiciones; la inicialización es idempotente y crea un Libro separado al cambiar el año.
 - **Implementación:** `backend/src/services/physical_registry.py`, ruta `GET /api/physical-registry/books`, inicialización durante el arranque de FastAPI y pruebas en `tests/backend/test_physical_registry.py`.
 - **Validación local realizada por el usuario:** 3 pruebas específicas y 107 pruebas del backend aprobadas; 3 advertencias deprecadas de Starlette/FastAPI, sin fallos.
-- **CI:** no se registró ejecución de GitHub Actions para el PR.
+- **CI:** GitHub Actions [ejecución #47847139149](https://github.com/JoseVMacR4/Gestor-de-Cursos-de-Posgrado/actions/runs/47847139149) — SUCCESS. Las 3 pruebas específicas de `test_physical_registry.py` y la suite completa del backend (107 pruebas) pasaron; se registraron 3 advertencias deprecadas de Starlette/FastAPI y ningún fallo. El flujo se integró mediante PR #11.
 - **Rama:** `feature/mae-01-auto-physical-registry`. **PR:** #9. **Merge commit:** `c14829bbb304f18cb8f77322c9b61d65707bbd1c`.
-- **Estado:** IMPLEMENTADO, VALIDADO LOCALMENTE E INTEGRADO EN `main`.
+- **Estado:** IMPLEMENTADO, VALIDADO LOCALMENTE, VALIDADO EN CI E INTEGRADO EN `main`.
 
 ---
 
