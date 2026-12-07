@@ -149,3 +149,143 @@ def test_list_drafts_returns_only_unregistered_reports(tmp_path):
         assert "identity_card" not in response.text
     finally:
         client.__exit__(None, None, None)
+
+
+def test_read_draft_returns_complete_review_data(tmp_path):
+    """Recupero los datos de un borrador para continuar su revisión."""
+    app, client = authenticated_client(tmp_path)
+    try:
+        created = client.post(
+            "/api/reports/drafts",
+            json={
+                "title": "Borrador recuperable",
+                "vice_director_name": "Dra. Directora",
+                "professors": [{
+                    "full_name": "Profesora Principal",
+                    "identity_card": "ID-P1",
+                    "teaching_hours": "40",
+                    "credits_awarded": "2",
+                }],
+                "students": [{
+                    "full_name": "Cursista Uno",
+                    "identity_card": "ID-C1",
+                    "origin": "Hospital",
+                    "grade": "5",
+                    "specialty": "Medicina",
+                }],
+            },
+        )
+        report_id = created.json()["id"]
+        response = client.get(f"/api/reports/drafts/{report_id}")
+
+        assert response.status_code == 200
+        payload = response.json()
+        assert payload["data"]["report"]["title"] == "Borrador recuperable"
+        assert payload["data"]["professors"][0]["full_name"] == "Profesora Principal"
+        assert payload["data"]["students"][0]["grade"] == "5"
+        assert payload["data"]["approval"]["vice_director_name"] == "Dra. Directora"
+    finally:
+        client.__exit__(None, None, None)
+
+
+def test_update_draft_replaces_reviewed_data_without_assignments(tmp_path):
+    """Actualizo los datos revisados sin crear ubicaciones físicas."""
+    app, client = authenticated_client(tmp_path)
+    try:
+        created = client.post(
+            "/api/reports/drafts",
+            json={
+                "title": "Título inicial",
+                "professors": [{
+                    "full_name": "Profesora Inicial",
+                    "identity_card": "ID-P1",
+                    "teaching_hours": "40",
+                    "credits_awarded": "2",
+                }],
+                "students": [],
+            },
+        )
+        report_id = created.json()["id"]
+        updated = client.put(
+            f"/api/reports/drafts/{report_id}",
+            json={
+                "title": "Título corregido",
+                "vice_director_name": "Dra. Directora",
+                "professors": [{
+                    "full_name": "Profesora Corregida",
+                    "identity_card": "ID-P2",
+                    "teaching_hours": "32",
+                    "credits_awarded": "1.5",
+                }],
+                "students": [{
+                    "full_name": "Nuevo Cursista",
+                    "identity_card": "ID-C1",
+                    "origin": "Hospital",
+                    "grade": "4",
+                    "specialty": "Pediatría",
+                }],
+            },
+        )
+
+        assert updated.status_code == 200
+        assert updated.json()["status"] == "DRAFT"
+        assert updated.json()["physical_assignments_created"] == 0
+        with app.state.session_factory() as session:
+            report = session.get(Report, report_id)
+            people = session.scalars(
+                select(ReportPerson)
+                .where(ReportPerson.report_id == report_id)
+                .order_by(ReportPerson.sequence_number)
+            ).all()
+            assert report.title == "Título corregido"
+            assert [person.full_name for person in people] == [
+                "Profesora Corregida", "Nuevo Cursista"
+            ]
+            assert session.scalars(select(FolioEntry)).all() == []
+    finally:
+        client.__exit__(None, None, None)
+
+
+def test_registered_report_cannot_be_reopened_as_a_draft(tmp_path):
+    """No permito recuperar un informe que ya fue registrado definitivamente."""
+    from backend.src.models import Book, ReportPerson
+    from backend.src.services.report_service import register_report
+    from backend.src.services.physical_registry import ensure_current_book
+
+    app, client = authenticated_client(tmp_path)
+    try:
+        with app.state.session_factory() as session:
+            book = ensure_current_book(session, 2026)
+            report = Report(
+                book_id=book.id,
+                academic_year="2026-2027",
+                activity_type="Curso",
+                title="Informe registrado",
+                executing_cems="Facultad",
+                venue="Hospital",
+                execution_level="Provincial",
+                teaching_hours=40,
+                start_date="2026-02-01",
+                end_date="2026-02-02",
+                student_credits=2,
+                ruling="Aprobado",
+            )
+            session.add(report)
+            session.flush()
+            session.add(ReportPerson(
+                report_id=report.id,
+                person_type="PROFESSOR",
+                sequence_number=1,
+                full_name="Profesora Principal",
+                identity_card="ID-P1",
+                teaching_hours=40,
+                credits_awarded=2,
+            ))
+            session.commit()
+            report_id = report.id
+            register_report(session, report_id)
+
+        response = client.get(f"/api/reports/drafts/{report_id}")
+        assert response.status_code == 404
+    finally:
+        client.__exit__(None, None, None)
