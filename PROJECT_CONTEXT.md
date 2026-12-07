@@ -4,7 +4,7 @@
 >
 > Propósito: permitir que cualquier modelo o desarrollador retome el proyecto conociendo qué se decidió, qué se implementó, qué está pendiente y cuáles son las reglas que no deben alterarse.
 >
-> **Nota sobre el estado (2026-12-07):** SYS-01, SYS-02, SYS-03 y MAE-01 están implementados, probados e integrados en `main`. La especificación funcional de MAE-02 fue aprobada y documentada en la rama `docs/mae-02-specification`; su implementación sigue pendiente y no se ha integrado en `main`.
+> **Nota sobre el estado (2026-12-07):** SYS-01, SYS-03, MAE-01 y MAE-02 están implementados, validados e integrados en `main`. SYS-02 tiene infraestructura integrada; la aceptación del empaquetado final y distribución offline corresponde a SYS-05 y sigue pendiente.
 
 ---
 
@@ -100,7 +100,7 @@ El servidor Uvicorn se ejecuta en loopback (`127.0.0.1`) con puerto local reserv
 - **Integración de MAE-01:** PR #9, merge commit `c14829bbb304f18cb8f77322c9b61d65707bbd1c`.
 - **Estado de `main`:** SYS-01, SYS-02, la interfaz base, SYS-03 y MAE-01 están integrados; también está integrado el flujo de GitHub Actions para validar MAE-01.
 - **Estado local:** no se ha verificado una copia local durante esta actualización documental.
-- **Estado de arquitectura:** SYS-02 implementado y validado.
+- **Estado de arquitectura:** infraestructura SYS-02 implementada e integrada; el empaquetado final offline y la aceptación completa se validarán en SYS-05.
 
 ### 2.1 Qué está aprobado
 
@@ -120,7 +120,7 @@ La última ejecución de GitHub Actions (`46488609620`) terminó correctamente: 
 
 **SYS-03 — Seguridad y login local:** implementado, validado e integrado en `main` mediante el PR #5. Incluye cuenta administradora única, Argon2id, setup/login/logout, cambio y recuperación de contraseña, sesiones en memoria, limitación de intentos, auditoría y protección de peticiones loopback. El backend pasó 104 pruebas y el frontend compiló correctamente en CI; el detalle se encuentra en `docs/SYS-03-SEGURIDAD.md`.
 
-**MAE-01 — Registro físico anual:** implementado e integrado en `main` mediante el PR #9; validado en GitHub Actions mediante el flujo incorporado por el PR #11. La ejecución #47847139149 terminó correctamente: 3 pruebas específicas MAE-01 y 107 pruebas del backend aprobadas, con 3 advertencias deprecadas. **Pendiente:** implementación de MAE-02 conforme a la especificación aprobada y los requerimientos de fases posteriores.
+**MAE-01 — Registro físico anual:** implementado e integrado en `main` mediante el PR #9; validado en GitHub Actions mediante el flujo incorporado por el PR #11. La ejecución #47847139149 terminó correctamente: 3 pruebas específicas MAE-01 y 107 pruebas del backend aprobadas, con 3 advertencias deprecadas. **Estado:** MAE-02 ya está implementado e integrado; no se incorpora CRUD manual.
 
 ### 2.3 Qué está en curso
 
@@ -357,6 +357,8 @@ Cualquier cambio en estos elementos requiere seguir el protocolo de aprobación 
 10. Después de cada decisión o requerimiento implementado, actualizar la documentación aplicable, registrar pruebas y solicitar las aprobaciones previstas por el protocolo.
 
 ### Próxima acción conocida
+
+Con MAE-02 integrado, el siguiente requisito funcional del presupuesto es INF-01 — Importar Informe Final. Antes de implementarlo, inspeccionar el DOCX CR-03 de muestra y presentar el plan para aprobación.
 
 Continuar con la implementación de `MAE-02` conforme a `docs/MAE-02-CONSULTA-FOLIOS-POSICIONES.md`. La especificación fue aprobada el 2026-12-07. Antes de modificar código, inspeccionar las rutas, esquemas, componentes y pruebas reales del repositorio; implementar solo consultas autenticadas y de solo lectura. MAE-01 ya está integrado en `main` mediante el PR #9.
 
