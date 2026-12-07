@@ -9,6 +9,7 @@ from fastapi import FastAPI
 from backend.migrations.runner import apply_migrations
 from backend.src.api.routes.auth import router as auth_router
 from backend.src.api.routes.physical_registry import router as physical_registry_router
+from backend.src.api.routes.reports import router as reports_router
 from backend.src.core.database import (
     create_database_file,
     create_session_factory,
@@ -71,6 +72,7 @@ def create_app(database_path: Path | None = None) -> FastAPI:
 
     app.include_router(auth_router)
     app.include_router(physical_registry_router)
+    app.include_router(reports_router)
 
     @app.get("/api/health", tags=["health"])
     def health_check() -> dict[str, str]:
