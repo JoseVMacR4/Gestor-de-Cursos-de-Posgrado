@@ -1,7 +1,7 @@
 # Matriz de trazabilidad del proyecto
 
 **Fecha de revisión:** 7 de diciembre de 2026  
-**Base revisada:** rama main, commit 21ff61fa0a96725774521b612e7cd77d4accd06e.  
+**Base revisada:** `main` en `3d9cf88df6a8067b477becb943e1b4fd4870108d`, más la implementación INF-01 en `feature/inf-01-cr03-docx-import` (validación en curso al actualizar esta matriz).  
 **Propósito:** relacionar las partidas del presupuesto con requisitos, implementación, pruebas y documentación. Esta matriz refleja evidencias localizadas en el repositorio; no sustituye una prueba funcional de aceptación.
 
 ## Estados utilizados
@@ -20,7 +20,7 @@
 | SYS-03 | Seguridad y login local | Implementado e integrado | Cuenta local única, Argon2id, recuperación, cambio de contraseña, sesiones y protección loopback | CI 47416474742: 104 pruebas backend y build frontend; no cubre interacción frontend | docs/SYS-03-SEGURIDAD.md |
 | MAE-01 | Libros de registro | Implementado e integrado en el alcance automático | Inicialización idempotente del libro del año y primer tomo; creación física automática | CI 47847139149: 3 pruebas específicas y 107 backend aprobadas | docs/MAE-01-REGISTRO-FISICO.md |
 | MAE-02 | Folios operativos | Implementado e integrado como consulta, no CRUD | Consulta Libro → Tomo → Folio → Posición y detalle autenticado | CI MAE-02 reportada satisfactoria; suite backend y build frontend; revisión local del usuario. Pruebas automatizadas de interacción frontend pendientes | docs/MAE-02-CONSULTA-FOLIOS-POSICIONES.md |
-| INF-01 | Importar Informe Final | Pendiente | No se encontró endpoint ni interfaz de importación DOCX; existe muestra CR-03 y modelos/servicios relacionados | No hay pruebas del flujo de importación | Pendiente de especificación/implementación |
+| INF-01 | Importar Informe Final | Implementado en rama; pendiente de integración | Analizador local DOCX CR-03, vista previa editable, guardado/recuperación/actualización de borradores y consulta de borradores; sin asignación física | Backend: 125 pruebas aprobadas en CI 47890537646; pruebas frontend aprobadas en CI 47890537680; E2E y build de esa ejecución aún en curso | docs/INF-01-IMPORTACION-CR03.md; docs/api.md; MANUAL_USUARIO.md |
 | INF-02 | Registrar Informe Final | Parcial | Existen modelos de informes/personas y backend de dominio en report_service.py; la API actual no incluye rutas de informes ni flujo frontend | No se encontró validación end-to-end de registro desde la interfaz | docs/SYS-01-MODELO-DATOS.md; completar especificación INF |
 | INF-03 | Mostrar/consultar Informe Final | Pendiente | No se encontró ruta API ni pantalla de consulta de informes | Sin pruebas funcionales del requisito | Pendiente |
 | INF-04 | Editar Informe Final | Pendiente | Las reglas de protección de datos registrados existen en la capa de persistencia; no se encontró flujo de edición de informes integrado | Sin pruebas del flujo de edición desde la interfaz | docs/SYS-01-MODELO-DATOS.md; pendiente |
@@ -53,7 +53,7 @@
 
 ## Próxima secuencia funcional recomendada
 
-La siguiente partida funcional pendiente es INF-01. Antes de implementarla, inspeccionar la muestra CR-03 y revisar los modelos/servicios existentes para delimitar con precisión qué parte de INF-02 ya está preparada. La implementación de INF-01 no debe asumir que el flujo completo de registro está disponible.
+La siguiente partida funcional pendiente es INF-02 — Registrar Informe Final. INF-01 se implementó en una rama independiente; debe completarse la validación CI y la revisión del usuario antes de crear PR e integrar. INF-02 deberá reutilizar el servicio transaccional de registro y las reglas de asignación física existentes.
 
 ## Evidencia y mantenimiento
 
