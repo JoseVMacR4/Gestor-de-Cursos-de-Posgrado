@@ -1,10 +1,10 @@
 # Gestor de Cursos de Posgrado
 
-Aplicación local para la consulta del registro físico de actividades de posgrado y, en fases posteriores, la gestión de informes finales y la generación de certificados.
+Aplicación local para consultar el registro físico de actividades de posgrado e importar informes finales CR-03 como borradores. El registro definitivo y los certificados se desarrollan en fases posteriores.
 
 ## Estado actual
 
-El proyecto está en desarrollo. La interfaz disponible permite autenticarse y consultar el registro físico mediante la jerarquía Libro → Tomo → Folio → Posición.
+El proyecto está en desarrollo. La interfaz permite autenticarse, consultar el registro físico mediante la jerarquía Libro → Tomo → Folio → Posición e importar/revisar documentos CR-03 para guardarlos como borradores. INF-01 está implementado y en validación en su rama de trabajo; todavía no está integrado en `main`.
 
 | Requerimiento | Estado |
 |---|---|
@@ -47,14 +47,14 @@ La matriz completa y sus evidencias están en [docs/MATRIZ-TRAZABILIDAD.md](docs
 | Persistencia | SQLite 3 + SQLAlchemy |
 | Escritorio | pywebview |
 | Empaquetado previsto | PyInstaller |
-| Procesamiento DOCX previsto | python-docx |
+| Procesamiento DOCX | python-docx + python-multipart |
 | PDF previsto | ReportLab |
 | Seguridad | Argon2id (argon2-cffi) |
 | Pruebas backend | pytest |
-| Pruebas frontend previstas | Vitest y React Testing Library |
+| Pruebas frontend | Vitest, React Testing Library, MSW y Playwright |
 | Calidad Python | Ruff |
 
-El stack aprobado no implica que todos los módulos o paquetes estén instalados o terminados. El empaquetado final y la ejecución offline en un equipo limpio siguen pendientes de aceptación.
+El procesamiento DOCX se realiza localmente con python-docx. Las dependencias de frontend para pruebas son exclusivas de desarrollo. El empaquetado final y la ejecución offline en un equipo limpio siguen pendientes de aceptación.
 
 ## Requisitos para desarrollo
 
