@@ -56,9 +56,6 @@ SYS-01, SYS-03, MAE-01 y MAE-02 están implementados, validados e integrados. SY
 - `docs/TRACEABILIDAD-REQUERIMIENTOS.md` — matriz de trazabilidad del presupuesto.
 - `docs/PRUEBAS-FRONTEND.md` — estrategia de pruebas de interfaz.
 - `CHANGELOG.md` — historial de cambios.
-- `docs/TRACEABILIDAD-REQUERIMIENTOS.md` — matriz presupuesto/implementación/pruebas.
-- `docs/PRUEBAS-FRONTEND.md` — estrategia de pruebas de interfaz.
-- `CHANGELOG.md` — historial de cambios.
 - `MODEL_ROL.md` — protocolo de trabajo, autorizaciones y control de cambios.
 
 ## Instalación y ejecución
