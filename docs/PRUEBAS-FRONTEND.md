@@ -113,15 +113,16 @@ Los datos simulados deben ser ficticios y no contener datos personales reales. M
 
 Playwright Test 1.56.1 está incorporado como dependencia exclusiva de desarrollo. El archivo `frontend/playwright.config.ts` inicia Vite en `127.0.0.1:4173`; las pruebas interceptan `/api/**` y usan datos ficticios, por lo que no arrancan FastAPI ni acceden a la base de datos local.
 
-Recorridos automatizados:
+Recorridos automatizados actualmente:
 
-1. Abrir la aplicación local y completar el primer acceso en una base de datos de prueba.
-2. Cerrar sesión e iniciar sesión con la cuenta de prueba.
-3. Abrir Registro físico y recorrer Libro → Tomo → Folio.
-4. Seleccionar una posición ocupada y verificar los datos visibles permitidos.
-5. Seleccionar una posición libre y comprobar que no se muestran datos de persona o informe.
-6. Simular sesión no válida y comprobar la respuesta de la interfaz.
-7. Recargar la ruta y verificar que la navegación no queda rota.
+1. Completar el primer acceso y crear la cuenta administradora, incluida la confirmación de resguardo del código de recuperación.
+2. Iniciar sesión con la cuenta de prueba.
+3. Abrir Registro físico y comprobar la visualización de folio y sus 25 posiciones.
+4. Consultar una posición ocupada, verificar los datos permitidos y comprobar que no se muestra el carné de identidad.
+5. Consultar una posición libre y verificar que no aparecen datos de persona o informe ni acciones de modificación.
+6. Cambiar la contraseña desde Configuración.
+
+Quedan como ampliaciones futuras del conjunto E2E: cierre de sesión, expiración de sesión y recarga/navegación directa de rutas.
 
 Los E2E actuales no utilizan base de datos: simulan la API en el navegador con `page.route`. No operan sobre la base de datos personal/local del usuario ni dependen de servicios externos.
 
