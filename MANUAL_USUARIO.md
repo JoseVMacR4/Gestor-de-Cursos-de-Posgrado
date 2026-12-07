@@ -7,7 +7,8 @@
 ## Índice
 
 8. [Preguntas frecuentes](#8-preguntas-frecuentes)
-9. [Versión y alcance del manual](#9-versión-y-alcance-del-manual)\n10. [Importar un informe CR-03](#10-importar-un-informe-cr-03)
+9. [Versión y alcance del manual](#9-versión-y-alcance-del-manual)
+10. [Importar un informe CR-03](#10-importar-un-informe-cr-03)
 
 1. [Introducción](#1-introducción)
 2. [Acceso a la aplicación](#2-acceso-a-la-aplicación)
