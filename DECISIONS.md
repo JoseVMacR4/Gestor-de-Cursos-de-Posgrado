@@ -6,7 +6,7 @@
 - **Decisión aprobada:** sincronizar los documentos técnicos y de usuario con el estado verificable del repositorio; añadir matriz de trazabilidad, estrategia de pruebas frontend y changelog inicial. Mantener sin cambios el código funcional, dependencias y workflows.
 - **Alcance:** README, PROJECT_CONTEXT, DECISIONS, SYS-02, MAE-02, manual de usuario, API, matriz de trazabilidad, estrategia de pruebas frontend y CHANGELOG.
 - **Restricciones:** no ampliar MAE-01/MAE-02 a CRUD; no instalar herramientas de pruebas ni modificar CI en esta actualización; no abrir PR ni fusionar sin aprobación posterior.
-- **Estado:** DOCUMENTACIÓN EN ACTUALIZACIÓN EN RAMA `docs/synchronize-project-documentation`.
+- **Estado:** DOCUMENTACIÓN ACTUALIZADA EN LA RAMA `docs/synchronize-project-documentation`; pendiente de revisión del usuario. No se ha abierto PR ni realizado merge.
 - **Aprobada por:** Usuario.
 - **Fecha de aprobación:** 2026-12-07.
 
