@@ -121,7 +121,8 @@ En el estado actual no están configurados scripts de test frontend. No ejecutar
 - [MANUAL_USUARIO.md](MANUAL_USUARIO.md): procedimientos de usuario disponibles.
 - [docs/MATRIZ-TRAZABILIDAD.md](docs/MATRIZ-TRAZABILIDAD.md): presupuesto, requisitos, código, pruebas y documentación.
 - [docs/PRUEBAS-FRONTEND.md](docs/PRUEBAS-FRONTEND.md): estrategia de pruebas frontend.
-- [docs/api.md](docs/api.md): endpoints locales documentados.\n- [docs/INF-01-IMPORTACION-CR03.md](docs/INF-01-IMPORTACION-CR03.md): especificación y comportamiento de importación CR-03.
+- [docs/api.md](docs/api.md): endpoints locales documentados.
+- [docs/INF-01-IMPORTACION-CR03.md](docs/INF-01-IMPORTACION-CR03.md): especificación y comportamiento de importación CR-03.
 - [docs/SYS-01-MODELO-DATOS.md](docs/SYS-01-MODELO-DATOS.md): modelo de datos y reglas de persistencia.
 - [docs/SYS-02-ARQUITECTURA.md](docs/SYS-02-ARQUITECTURA.md): arquitectura local y criterios de aceptación.
 - [docs/SYS-03-SEGURIDAD.md](docs/SYS-03-SEGURIDAD.md): autenticación y seguridad local.
