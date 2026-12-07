@@ -119,7 +119,7 @@ La última ejecución de GitHub Actions (`46488609620`) terminó correctamente: 
 
 **SYS-03 — Seguridad y login local:** implementado, validado e integrado en `main` mediante el PR #5. Incluye cuenta administradora única, Argon2id, setup/login/logout, cambio y recuperación de contraseña, sesiones en memoria, limitación de intentos, auditoría y protección de peticiones loopback. El backend pasó 104 pruebas y el frontend compiló correctamente en CI; el detalle se encuentra en `docs/SYS-03-SEGURIDAD.md`.
 
-**Pendiente:** módulos MAE-01 y MAE-02, además de los requerimientos de fases posteriores.
+**En curso:** MAE-01 — inicialización automática y consulta de solo lectura del registro físico, en la rama `feature/mae-01-auto-physical-registry`. **Pendiente:** MAE-02 y los requerimientos de fases posteriores.
 
 ### 2.3 Qué está en curso
 
@@ -127,7 +127,7 @@ SYS-03 está terminado, validado e integrado en `main` mediante el PR #5.
 
 ### 2.4 Qué está pendiente
 
-- **Fase 1 — entrega 10/12/2026:** `SYS-01` Modelo de datos, `SYS-02` Arquitectura del Proyecto y `SYS-03` Seguridad y Login Local están implementados y validados. `MAE-01` CRUD Libros y tomos y `MAE-02` CRUD Folios Operativos y números/posiciones siguen pendientes.
+- **Fase 1 — entrega 10/12/2026:** `SYS-01` Modelo de datos, `SYS-02` Arquitectura del Proyecto y `SYS-03` Seguridad y Login Local están implementados y validados. `MAE-01` está implementado en una rama de trabajo con inicialización anual automática y consulta de solo lectura; falta ejecutar CI y revisión antes de integrarlo. `MAE-02` sigue pendiente.
 - **Fase 2 — entrega 11/01/2027:** `INF-01` Importar Informe Final (`.docx`); `INF-02` Registrar Informe Final; `INF-03` Mostrar Informe Final; `INF-04` Editar Informe Final; `SYS-04` Motor de Respaldo Local.
 - **Fase 3 — entrega 29/01/2027:** `CER-01` Motor de Generación PDF de Certificados; `CER-02` Gestión de Datos y Firmas; `CER-03` Exportación Masiva; `SYS-05` Empaquetado y Distribución.
 
@@ -345,7 +345,7 @@ Cualquier cambio en estos elementos requiere seguir el protocolo de aprobación 
 
 ### Próxima acción conocida
 
-Continuar con el siguiente requerimiento pendiente de la Fase 1: `MAE-01` (CRUD Libros y tomos). Antes de comenzar, revisar su especificación y el estado real del repositorio, presentar el alcance y los cambios concretos y esperar aprobación. SYS-03 ya está integrado en `main` mediante el PR #5.
+Continuar la revisión de `MAE-01` en `feature/mae-01-auto-physical-registry`: ejecutar pruebas/CI, revisar los cambios y actualizar este contexto antes de solicitar integración. El alcance aprobado es inicialización automática anual y consulta de solo lectura; no CRUD de libros o tomos. SYS-03 ya está integrado en `main` mediante el PR #5.
 
 ---
 
