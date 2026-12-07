@@ -71,17 +71,17 @@ La presentación visual concreta (tabla, cuadrícula, panel lateral o modal) se 
 ## 6. Criterios de aceptación
 
 - [x] Se listan los libros disponibles y se puede seleccionar cada uno.
-- [ ] Se muestran los tomos correspondientes al libro seleccionado.
-- [ ] Cada tomo presenta exactamente 200 folios.
-- [ ] Cada folio presenta exactamente 25 posiciones.
-- [ ] El estado ocupado/libre coincide con las asignaciones reales de SQLite.
-- [ ] El detalle de una posición ocupada identifica persona, tipo, correlativo, informe, curso académico y ubicación completa.
-- [ ] El detalle no expone el carné de identidad ni datos personales innecesarios.
-- [ ] Una posición libre no muestra datos de persona o informe.
-- [ ] La navegación entre niveles funciona correctamente.
-- [ ] Las consultas requieren una sesión autenticada.
-- [ ] Ninguna operación de MAE-02 altera los datos persistidos.
-- [ ] La funcionalidad funciona sin conexión a Internet.
+- [x] Se muestran los tomos correspondientes al libro seleccionado.
+- [x] Cada tomo presenta exactamente 200 folios.
+- [x] Cada folio presenta exactamente 25 posiciones.
+- [x] El estado ocupado/libre coincide con las asignaciones reales de SQLite.
+- [x] El detalle de una posición ocupada identifica persona, tipo, correlativo, informe, curso académico y ubicación completa.
+- [x] El detalle no expone el carné de identidad ni datos personales innecesarios.
+- [x] Una posición libre no muestra datos de persona o informe.
+- [x] La navegación entre niveles funciona correctamente.
+- [x] Las consultas requieren una sesión autenticada.
+- [x] Ninguna operación de MAE-02 altera los datos persistidos.
+- [x] La funcionalidad funciona sin conexión a Internet.
 
 ## 7. Pruebas previstas
 
