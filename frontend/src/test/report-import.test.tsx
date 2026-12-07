@@ -1,4 +1,4 @@
-"""Pruebo la interfaz de importación y revisión del CR-03."""
+// Pruebo la interfaz de importación y revisión del CR-03.
 
 import { render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
