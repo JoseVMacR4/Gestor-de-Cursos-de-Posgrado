@@ -135,7 +135,7 @@ Recorridos automatizados actualmente:
 5. Consultar una posición libre y verificar que no aparecen datos de persona o informe ni acciones de modificación.
 6. Cambiar la contraseña desde Configuración.\n7. Importar un CR-03, revisar y corregir los campos, guardar un borrador, recuperarlo y actualizarlo.
 
-Validación CI INF-01: ejecución [47891781921](https://github.com/JoseVMacR4/Gestor-de-Cursos-de-Posgrado/actions/runs/47891781921) — SUCCESS. Se aprobaron 4 recorridos E2E, 24 pruebas Vitest, instalación reproducible y compilación TypeScript/Vite. El informe Playwright se conserva como artefacto de GitHub Actions.
+Validación CI INF-01: ejecución [47892584396](https://github.com/JoseVMacR4/Gestor-de-Cursos-de-Posgrado/actions/runs/47892584396) — SUCCESS. Se aprobaron 4 recorridos E2E, 24 pruebas Vitest, instalación reproducible y compilación TypeScript/Vite. El informe Playwright se conserva como artefacto de GitHub Actions.
 
 Quedan como ampliaciones futuras del conjunto E2E: cierre de sesión, expiración de sesión y recarga/navegación directa de rutas.
 
