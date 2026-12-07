@@ -101,7 +101,27 @@ def _extract_general_fields(text: str) -> tuple[dict, list[str]]:
         else:
             values[field_name] = parsed.isoformat()
 
+    for field_name in (
+        "academic_year", "ruling", "activity_type", "title",
+        "executing_cems", "venue", "execution_level",
+        "teaching_hours", "start_date", "end_date", "student_credits",
+    ):
+        if values.get(field_name) is None:
+            warnings.append(f"Falta completar el campo general: {field_name}.")
     return values, warnings
+
+
+def _unique_table_text(table) -> str:
+    """Evito repetir texto cuando Word representa una celda combinada."""
+    parts: list[str] = []
+    for row in table.rows:
+        seen_in_row: set[str] = set()
+        for cell in row.cells:
+            cell_text = cell.text
+            if cell_text and cell_text not in seen_in_row:
+                parts.append(cell_text)
+                seen_in_row.add(cell_text)
+    return "\\n".join(parts)
 
 
 def _find_header_row(table, required_labels: tuple[str, ...]) -> int:
