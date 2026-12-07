@@ -28,7 +28,7 @@ jobs:
         with:
           node-version: "22"
 
-      # Instalo las dependencias frontend declaradas para desarrollo y pruebas.
+      # Instalo exactamente las versiones fijadas en el lockfile.
       - name: Instalar dependencias frontend
         working-directory: frontend
         run: npm ci --no-audit --no-fund

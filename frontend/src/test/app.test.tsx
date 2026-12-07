@@ -1,22 +1,15 @@
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { delay, http, HttpResponse } from "msw";
 import App from "../App";
+import { server } from "./setup";
 
 type AuthStatus = {
   setup_required: boolean;
   authenticated: boolean;
   username: string | null;
 };
-
-function jsonResponse(body: unknown, status = 200) {
-  return {
-    ok: status >= 200 && status < 300,
-    status,
-    json: async () => body,
-    headers: { get: () => null },
-  } as unknown as Response;
-}
 
 const authenticatedStatus: AuthStatus = {
   setup_required: false,
@@ -99,43 +92,29 @@ const occupiedPosition = {
   },
 };
 
-let fetchMock: ReturnType<typeof vi.fn>;
+type FetchSpy = { mock: { calls: Array<[RequestInfo | URL, RequestInit?]> } };
+let fetchMock: FetchSpy;
 
-function installFetchMock(initialStatus: AuthStatus = authenticatedStatus) {
-  fetchMock = vi.fn(async (input: RequestInfo | URL, init?: RequestInit) => {
-    const url = String(input);
-    const method = init?.method ?? "GET";
+const api = "http://localhost";
 
-    if (url === "/api/auth/status") return jsonResponse(initialStatus);
-    if (url === "/api/auth/login") {
-      return jsonResponse({ authenticated: true, username: "admin" });
-    }
-    if (url === "/api/auth/setup") {
-      return jsonResponse({ username: "admin", recovery_code: "CODIGO-PRUEBA" });
-    }
-    if (url === "/api/auth/recover") {
-      return jsonResponse({
-        message: "La contraseña se restableció correctamente.",
-        recovery_code: "CODIGO-RENOVADO",
-      });
-    }
-    if (url === "/api/auth/logout" && method === "POST") {
-      return jsonResponse({ message: "Sesión cerrada." });
-    }
-    if (url === "/api/auth/change-password") {
-      return jsonResponse({ message: "La contraseña se cambió correctamente." });
-    }
-    if (url === "/api/physical-registry/books") return jsonResponse(physicalBooks);
-    if (url.startsWith("/api/physical-registry/positions/")) {
-      const id = Number(url.split("/").at(-1));
-      if (id === 1) return jsonResponse(occupiedPosition);
-      return jsonResponse({ id, occupied: false });
-    }
-
-    return jsonResponse({ detail: "Ruta no simulada en la prueba." }, 404);
-  });
-
-  vi.stubGlobal("fetch", fetchMock);
+function installApiHandlers(initialStatus: AuthStatus = authenticatedStatus) {
+  server.use(
+    http.get(`${api}/api/auth/status`, () => HttpResponse.json(initialStatus)),
+    http.post(`${api}/api/auth/login`, () => HttpResponse.json({ authenticated: true, username: "admin" })),
+    http.post(`${api}/api/auth/setup`, () => HttpResponse.json({ username: "admin", recovery_code: "CODIGO-PRUEBA" })),
+    http.post(`${api}/api/auth/recover`, () => HttpResponse.json({
+      message: "La contraseña se restableció correctamente.",
+      recovery_code: "CODIGO-RENOVADO",
+    })),
+    http.post(`${api}/api/auth/logout`, () => HttpResponse.json({ message: "Sesión cerrada." })),
+    http.post(`${api}/api/auth/change-password`, () => HttpResponse.json({ message: "La contraseña se cambió correctamente." })),
+    http.get(`${api}/api/physical-registry/books`, () => HttpResponse.json(physicalBooks)),
+    http.get(`${api}/api/physical-registry/positions/:id`, ({ params }) => {
+      const id = Number(params.id);
+      if (id === 1) return HttpResponse.json(occupiedPosition);
+      return HttpResponse.json({ id, occupied: false });
+    }),
+  );
 }
 
 async function openAuthenticatedApp() {
@@ -144,17 +123,18 @@ async function openAuthenticatedApp() {
 }
 
 beforeEach(() => {
-  installFetchMock();
+  installApiHandlers();
+  fetchMock = vi.spyOn(globalThis, "fetch") as unknown as FetchSpy;
 });
 
 afterEach(() => {
-  vi.unstubAllGlobals();
-  vi.clearAllMocks();
+  server.resetHandlers();
+  vi.restoreAllMocks();
 });
 
 describe("Acceso y autenticación local (SYS-03)", () => {
   it("muestra la configuración inicial y crea la cuenta administradora", async () => {
-    installFetchMock({ setup_required: true, authenticated: false, username: null });
+    installApiHandlers({ setup_required: true, authenticated: false, username: null });
     const user = userEvent.setup();
     render(<App />);
 
@@ -179,7 +159,7 @@ describe("Acceso y autenticación local (SYS-03)", () => {
   });
 
   it("impide crear la cuenta si la confirmación de contraseña no coincide", async () => {
-    installFetchMock({ setup_required: true, authenticated: false, username: null });
+    installApiHandlers({ setup_required: true, authenticated: false, username: null });
     const user = userEvent.setup();
     render(<App />);
 
@@ -196,7 +176,7 @@ describe("Acceso y autenticación local (SYS-03)", () => {
   });
 
   it("permite iniciar sesión y muestra el usuario autenticado", async () => {
-    installFetchMock(unauthenticatedStatus);
+    installApiHandlers(unauthenticatedStatus);
     const user = userEvent.setup();
     render(<App />);
 
@@ -213,14 +193,12 @@ describe("Acceso y autenticación local (SYS-03)", () => {
   });
 
   it("muestra el error devuelto cuando las credenciales no son válidas", async () => {
-    installFetchMock(unauthenticatedStatus);
-    fetchMock.mockImplementation(async (input: RequestInfo | URL) => {
-      if (String(input) === "/api/auth/status") return jsonResponse(unauthenticatedStatus);
-      if (String(input) === "/api/auth/login") {
-        return jsonResponse({ detail: "Usuario o contraseña incorrectos." }, 401);
-      }
-      return jsonResponse({});
-    });
+    installApiHandlers(unauthenticatedStatus);
+    server.use(
+      http.post(`${api}/api/auth/login`, () =>
+        HttpResponse.json({ detail: "Usuario o contraseña incorrectos." }, { status: 401 }),
+      ),
+    );
     const user = userEvent.setup();
     render(<App />);
 
@@ -235,7 +213,7 @@ describe("Acceso y autenticación local (SYS-03)", () => {
   });
 
   it("permite abrir la recuperación y valida que las contraseñas coincidan", async () => {
-    installFetchMock(unauthenticatedStatus);
+    installApiHandlers(unauthenticatedStatus);
     const user = userEvent.setup();
     render(<App />);
 
@@ -267,13 +245,20 @@ describe("Acceso y autenticación local (SYS-03)", () => {
   });
 
   it("muestra el estado de error si no puede comprobar la sesión y permite reintentar", async () => {
-    fetchMock.mockImplementation(async () => jsonResponse({ detail: "Servicio no disponible." }, 503));
+    let statusRequests = 0;
+    server.use(
+      http.get(`${api}/api/auth/status`, () => {
+        statusRequests += 1;
+        return statusRequests === 1
+          ? HttpResponse.json({ detail: "Servicio no disponible." }, { status: 503 })
+          : HttpResponse.json(unauthenticatedStatus);
+      }),
+    );
     render(<App />);
 
     expect((await screen.findByRole("alert")).textContent).toContain(
       "No se pudo comprobar el estado de la cuenta local.",
     );
-    fetchMock.mockImplementation(async () => jsonResponse(unauthenticatedStatus));
     await userEvent.setup().click(screen.getByRole("button", { name: "Reintentar conexión" }));
 
     expect(await screen.findByRole("heading", { name: "Iniciar sesión" })).toBeTruthy();
@@ -296,24 +281,20 @@ describe("Navegación y consulta del registro físico (MAE-02)", () => {
   });
 
   it("muestra los estados vacío y de error al cargar los libros", async () => {
-    fetchMock.mockImplementation(async (input: RequestInfo | URL) => {
-      if (String(input) === "/api/auth/status") return jsonResponse(authenticatedStatus);
-      if (String(input) === "/api/physical-registry/books") return jsonResponse([]);
-      return jsonResponse({});
-    });
+    server.use(
+      http.get(`${api}/api/physical-registry/books`, () => HttpResponse.json([])),
+    );
     const user = userEvent.setup();
     await openAuthenticatedApp();
     await user.click(screen.getByRole("button", { name: "Registro físico" }));
 
     expect(await screen.findByText("Todavía no hay libros disponibles en el registro físico.")).toBeTruthy();
 
-    fetchMock.mockImplementation(async (input: RequestInfo | URL) => {
-      if (String(input) === "/api/auth/status") return jsonResponse(authenticatedStatus);
-      if (String(input) === "/api/physical-registry/books") {
-        return jsonResponse({ detail: "No se pudo cargar el registro físico." }, 500);
-      }
-      return jsonResponse({});
-    });
+    server.use(
+      http.get(`${api}/api/physical-registry/books`, () =>
+        HttpResponse.json({ detail: "No se pudo cargar el registro físico." }, { status: 500 }),
+      ),
+    );
     await user.click(screen.getByRole("button", { name: "Inicio" }));
     await user.click(screen.getByRole("button", { name: "Registro físico" }));
 
@@ -366,6 +347,49 @@ describe("Navegación y consulta del registro físico (MAE-02)", () => {
     expect(await screen.findByText("Posición libre")).toBeTruthy();
     expect(screen.queryByText("Ana Pérez")).toBeNull();
     expect(screen.queryByText("Actividad de posgrado de prueba")).toBeNull();
+  });
+
+  it("muestra el error HTTP 404 al consultar una posición inexistente", async () => {
+    server.use(
+      http.get(`${api}/api/physical-registry/positions/:id`, () =>
+        HttpResponse.json({ detail: "La posición solicitada no existe." }, { status: 404 }),
+      ),
+    );
+    const user = userEvent.setup();
+    await openAuthenticatedApp();
+    await user.click(screen.getByRole("button", { name: "Registro físico" }));
+    await screen.findByRole("heading", { name: "Folio 1" });
+    await user.click(screen.getByRole("button", { name: /1 Ocupada/ }));
+
+    expect((await screen.findByRole("alert")).textContent).toContain(
+      "La posición solicitada no existe.",
+    );
+  });
+
+  it("muestra un error de conexión cuando la API no responde", async () => {
+    server.use(
+      http.get(`${api}/api/physical-registry/books`, () => HttpResponse.error()),
+    );
+    const user = userEvent.setup();
+    await openAuthenticatedApp();
+    await user.click(screen.getByRole("button", { name: "Registro físico" }));
+
+    expect(await screen.findByRole("alert")).toBeTruthy();
+  });
+
+  it("mantiene visible el estado de carga mientras espera la respuesta de la API", async () => {
+    server.use(
+      http.get(`${api}/api/physical-registry/books`, async () => {
+        await delay(150);
+        return HttpResponse.json(physicalBooks);
+      }),
+    );
+    const user = userEvent.setup();
+    await openAuthenticatedApp();
+    await user.click(screen.getByRole("button", { name: "Registro físico" }));
+
+    expect(screen.getByText("Cargando libros y posiciones...")).toBeTruthy();
+    expect(await screen.findByRole("heading", { name: "Folio 1" })).toBeTruthy();
   });
 
   it("no ofrece operaciones de modificación del registro físico", async () => {
