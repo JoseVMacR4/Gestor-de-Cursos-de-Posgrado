@@ -19,4 +19,4 @@ El registro físico es de consulta, no de mantenimiento manual. La aplicación c
 
 ## Estado
 
-Implementado y fusionado en `main` mediante el PR #9. La validación local del usuario pasó 3 pruebas específicas y 107 pruebas del backend. No se registró ejecución de GitHub Actions para este PR.
+Implementado y fusionado en `main` mediante el PR #9. La validación local del usuario pasó 3 pruebas específicas y 107 pruebas del backend. Posteriormente se incorporó el flujo automatizado de GitHub Actions mediante el PR #11, cuya ejecución [#47847139149](https://github.com/JoseVMacR4/Gestor-de-Cursos-de-Posgrado/actions/runs/47847139149) terminó correctamente: 3 pruebas específicas de MAE-01 y 107 pruebas del backend aprobadas, con 3 advertencias deprecadas de Starlette/FastAPI y 0 fallos.
