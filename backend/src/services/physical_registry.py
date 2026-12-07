@@ -43,7 +43,7 @@ def get_physical_registry(session: Session) -> list[dict]:
         .options(
             selectinload(Book.volumes)
             .selectinload(Volume.folios)
-            .selectinload(Folio.slots)
+            .selectinload(Folio.slots).selectinload(FolioSlot.entry)
         )
         .order_by(Book.year)
     ).all()
