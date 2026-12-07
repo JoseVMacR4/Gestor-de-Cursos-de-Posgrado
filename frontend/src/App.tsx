@@ -350,6 +350,7 @@ export default function App() {
     if (activeSection !== "Registro físico" || selectedPositionId === null) { setPositionDetail(null); setPositionError(""); return; }
     let cancelled = false;
     setPositionLoading(true);
+    setPositionDetail(null);
     setPositionError("");
     fetch("/api/physical-registry/positions/" + selectedPositionId, { credentials: "include" })
       .then(async (response) => { if (!response.ok) throw new Error(await readApiError(response, "No se pudo consultar la posición.")); return (await response.json()) as PositionDetail; })
