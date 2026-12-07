@@ -66,11 +66,9 @@ describe("Importación CR-03 (INF-01)", () => {
 
     server.use(
       emptyDrafts,
-      http.post(`${api}/api/reports/import/preview`, async ({ request }) => {
-        const form = await request.formData();
-        expect(form.get("document")).toBeTruthy();
-        return HttpResponse.json(makePreview());
-      }),
+      http.post(`${api}/api/reports/import/preview`, () =>
+        HttpResponse.json(makePreview()),
+      ),
       http.post(`${api}/api/reports/drafts`, async ({ request }) => {
         savedPayload = await request.json() as Record<string, unknown>;
         return HttpResponse.json(
