@@ -3,7 +3,7 @@ import { afterAll, afterEach, beforeAll } from "vitest";
 import { setupServer } from "msw/node";
 
 export const server = setupServer();
-let interceptedFetch: typeof fetch;
+let interceptedFetch: typeof fetch = globalThis.fetch;
 
 // Activo MSW para interceptar las solicitudes HTTP reales que realiza la interfaz.
 beforeAll(() => {
