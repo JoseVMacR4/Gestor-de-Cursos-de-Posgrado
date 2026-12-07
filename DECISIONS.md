@@ -11,6 +11,22 @@
 
 ---
 
+### [2026-12-07] Especificación funcional de MAE-02 — Consulta de folios y posiciones
+
+- **Contexto:** MAE-01 inicializa y expone la estructura física anual para consulta. Se requiere concretar la navegación operativa de libros, tomos, folios y posiciones, incluyendo la identificación de la persona y el informe asociados a una posición ocupada.
+- **Decisión aprobada:** implementar una consulta autenticada y exclusivamente de lectura con jerarquía Libro → Tomo → Folio → Posición.
+- **Contenido de consulta:** libros por año; tomos por libro; 200 folios por tomo; 25 posiciones por folio; estado ocupado/libre. El detalle de una posición ocupada mostrará nombre completo, tipo de persona (profesor/cursista), correlativo dentro del informe, título de actividad/informe, curso académico y ubicación física completa.
+- **Privacidad:** no mostrar carné de identidad ni datos personales que no sean necesarios. Una posición libre no tendrá detalle de persona ni informe.
+- **Restricciones:** no se permiten operaciones de alta, edición, eliminación, anulación, reasignación ni reutilización de posiciones. Se conserva el funcionamiento 100 % offline y la autenticación local existente.
+- **Validación prevista:** pruebas backend de estructura, ocupación, detalle, posiciones libres, autenticación y ausencia de modificaciones; pruebas frontend de navegación, estados y detalle.
+- **Fuera del alcance:** CRUD del registro físico, edición/registro de informes y personas, exportación/impresión y módulos independientes de Cursos, Profesores o Cursistas.
+- **Documento:** `docs/MAE-02-CONSULTA-FOLIOS-POSICIONES.md`.
+- **Estado:** ESPECIFICACIÓN APROBADA; implementación y pruebas pendientes. La aprobación no autoriza integrar cambios en `main` sin revisión y aprobación expresa posterior.
+- **Aprobada por:** Usuario.
+- **Fecha de aprobación:** 2026-12-07.
+
+---
+
 ### [2026-12-04] Implementación y validación de SYS-03 — Seguridad y Login Local
 
 - **Contexto:** proteger el acceso a la aplicación local mediante una cuenta administradora única y sin servicios externos.
