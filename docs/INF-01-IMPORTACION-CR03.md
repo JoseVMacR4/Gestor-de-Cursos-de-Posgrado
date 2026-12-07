@@ -52,7 +52,8 @@ El nombre del Vice Director Docente se puede extraer del área de visto bueno cu
 4. El usuario revisa y corrige los valores.
 5. El usuario guarda el resultado como borrador.
 6. El borrador queda en estado `DRAFT`, sin libro asociado y sin asignaciones físicas.
-7. El registro definitivo se realizará en INF-02 mediante el servicio transaccional existente.
+7. El usuario puede recuperar un borrador guardado, corregirlo y actualizarlo mientras siga en estado `DRAFT`.
+8. El registro definitivo se realizará en INF-02 mediante el servicio transaccional existente.
 
 ## Validaciones y límites
 
@@ -74,7 +75,7 @@ El nombre del Vice Director Docente se puede extraer del área de visto bueno cu
 |---|---|---|
 | POST | `/api/reports/import/preview` | Analizar un DOCX y devolver datos preliminares sin persistir |
 | POST | `/api/reports/drafts` | Guardar los datos revisados como borrador |
-| GET | `/api/reports/drafts` | Consultar los borradores existentes |
+| GET | `/api/reports/drafts` | Consultar los borradores existentes |\n| GET | `/api/reports/drafts/{report_id}` | Recuperar el contenido completo de un borrador |\n| PUT | `/api/reports/drafts/{report_id}` | Actualizar un borrador sin asignaciones físicas |
 
 ## Pruebas de aceptación
 
