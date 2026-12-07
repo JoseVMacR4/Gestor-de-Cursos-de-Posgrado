@@ -76,7 +76,8 @@ El nombre del Vice Director Docente se puede extraer del área de visto bueno cu
 | POST | `/api/reports/import/preview` | Analizar un DOCX y devolver datos preliminares sin persistir |
 | POST | `/api/reports/drafts` | Guardar los datos revisados como borrador |
 | GET | `/api/reports/drafts` | Consultar los borradores existentes |
-| GET | `/api/reports/drafts/{report_id}` | Recuperar el contenido completo de un borrador |\n| PUT | `/api/reports/drafts/{report_id}` | Actualizar un borrador sin asignaciones físicas |
+| GET | `/api/reports/drafts/{report_id}` | Recuperar el contenido completo de un borrador |
+| PUT | `/api/reports/drafts/{report_id}` | Actualizar un borrador sin asignaciones físicas |
 
 ## Pruebas de aceptación
 
