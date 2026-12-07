@@ -522,3 +522,200 @@ h1 {
   outline-offset: 3px;
   border-radius: 0.25rem;
 }
+
+
+/* Consulta del registro físico MAE-02: navegación y estados de solo lectura. */
+.registry-selectors {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1rem;
+  margin-bottom: 1.25rem;
+  padding: 1.25rem;
+  background: #ffffff;
+  border: 1px solid #e0e7e9;
+  border-radius: 0.9rem;
+}
+.registry-selectors label {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  color: #34464b;
+  font-size: 0.85rem;
+  font-weight: 700;
+}
+.registry-selectors select {
+  width: 100%;
+  min-height: 44px;
+  padding: 0.6rem 0.75rem;
+  color: #202a2e;
+  background: #ffffff;
+  border: 1px solid #cbd5d9;
+  border-radius: 0.5rem;
+  font: inherit;
+}
+.registry-selectors select:focus-visible,
+.position-cell:focus-visible {
+  outline: 3px solid #d5a84d;
+  outline-offset: 3px;
+}
+.registry-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1.4fr) minmax(280px, 0.8fr);
+  align-items: start;
+  gap: 1.25rem;
+}
+.positions-panel,
+.position-detail-panel {
+  min-width: 0;
+  padding: clamp(1.1rem, 2.5vw, 1.6rem);
+  background: #ffffff;
+  border: 1px solid #e0e7e9;
+  border-radius: 0.9rem;
+}
+.panel-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+}
+.panel-heading h2,
+.position-detail-panel h2 {
+  margin: 0;
+  font-size: 1.15rem;
+}
+.position-count {
+  color: #65737a;
+  font-size: 0.8rem;
+}
+.position-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem;
+  margin: 1.25rem 0;
+  color: #59676f;
+  font-size: 0.8rem;
+}
+.position-legend span {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+}
+.legend-dot {
+  width: 0.65rem;
+  height: 0.65rem;
+  border-radius: 50%;
+}
+.occupied-dot { background: #13524c; }
+.free-dot { background: #dce5e7; border: 1px solid #aebdc1; }
+.position-grid {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 0.55rem;
+}
+.position-cell {
+  display: flex;
+  min-height: 66px;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.2rem;
+  padding: 0.4rem 0.2rem;
+  border: 1px solid transparent;
+  border-radius: 0.6rem;
+  font: inherit;
+  cursor: pointer;
+}
+.position-cell span {
+  font-size: 1rem;
+  font-weight: 800;
+}
+.position-cell small {
+  font-size: 0.67rem;
+}
+.position-occupied {
+  color: #ffffff;
+  background: #13524c;
+}
+.position-free {
+  color: #4d5d63;
+  background: #edf2f3;
+  border-color: #dce5e7;
+}
+.position-cell:hover { filter: brightness(0.96); }
+.position-selected {
+  outline: 3px solid #d5a84d;
+  outline-offset: 2px;
+}
+.position-detail-panel {
+  min-height: 230px;
+}
+.detail-placeholder {
+  margin: 1rem 0 0;
+  color: #65737a;
+  line-height: 1.6;
+}
+.detail-status {
+  display: inline-block;
+  margin: 0.25rem 0 0.9rem;
+  padding: 0.35rem 0.6rem;
+  color: #13524c;
+  background: #eaf3f1;
+  border-radius: 999px;
+  font-size: 0.75rem;
+  font-weight: 700;
+}
+.detail-list {
+  display: grid;
+  gap: 0.9rem;
+  margin: 1.25rem 0 0;
+}
+.detail-list div {
+  padding-bottom: 0.75rem;
+  border-bottom: 1px solid #edf0f1;
+}
+.detail-list dt {
+  margin-bottom: 0.25rem;
+  color: #65737a;
+  font-size: 0.75rem;
+  font-weight: 700;
+}
+.detail-list dd {
+  margin: 0;
+  color: #26343a;
+  font-size: 0.88rem;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+.free-detail {
+  margin: 1rem 0 0;
+  color: #52616a;
+  font-weight: 700;
+}
+.registry-message {
+  margin: 1rem 0;
+  padding: 1rem 1.1rem;
+  color: #52616a;
+  background: #ffffff;
+  border: 1px solid #e0e7e9;
+  border-radius: 0.7rem;
+  line-height: 1.55;
+}
+.registry-error {
+  color: #8a3029;
+  background: #fbefed;
+  border-radius: 0.5rem;
+  padding: 0.7rem 0.8rem;
+  line-height: 1.5;
+}
+.registry-back {
+  margin-top: 1.5rem;
+}
+@media (max-width: 850px) {
+  .registry-layout { grid-template-columns: 1fr; }
+}
+@media (max-width: 600px) {
+  .registry-selectors { grid-template-columns: 1fr; }
+  .position-grid { gap: 0.4rem; }
+  .position-cell { min-height: 58px; }
+  .position-cell small { font-size: 0.6rem; }
+}
