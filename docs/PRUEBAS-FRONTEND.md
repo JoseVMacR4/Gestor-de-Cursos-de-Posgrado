@@ -1,6 +1,6 @@
 # Estrategia de pruebas frontend
 
-**Estado:** infraestructura base y pruebas de componentes implementadas; integración MSW y E2E Playwright pendientes.  
+**Estado:** infraestructura base, pruebas de componentes e integración frontend/API con MSW implementadas; E2E Playwright pendiente.  
 **Fecha:** 7 de diciembre de 2026.  
 **Ámbito:** frontend React + TypeScript + Vite del Gestor de Cursos de Posgrado.
 
@@ -8,7 +8,7 @@
 
 El frontend utiliza React, TypeScript y Vite. Vitest, React Testing Library, user-event y jsdom están instalados como dependencias exclusivas de desarrollo. El workflow dedicado de GitHub Actions ejecuta instalación reproducible, pruebas y compilación.
 
-MSW y Playwright no están instalados. La suite actual simula las respuestas HTTP mediante dobles de prueba locales y no requiere backend.
+MSW y Playwright no están instalados. La suite de componentes e integración intercepta las solicitudes HTTP con MSW en entorno Node/jsdom; no requiere backend real.
 
 Situación de los comandos:
 
@@ -47,6 +47,20 @@ La suite `frontend/src/test/app.test.tsx` cubre los flujos siguientes mediante R
 La prueba `smoke.test.tsx` verifica además que la infraestructura renderiza un componente y simula una interacción. En total, la suite actual contiene 16 casos: 15 pruebas de los flujos de la aplicación y 1 prueba de humo.
 
 Los casos de esta suite son pruebas de interfaz con API simulada; no equivalen a pruebas E2E en navegador ni validan el backend real.
+
+### 3.1 Integración frontend/API implementada con MSW
+
+MSW 2.15.0 se utiliza exclusivamente en pruebas Node/jsdom. Los handlers interceptan las rutas HTTP reales utilizadas por la interfaz y devuelven respuestas controladas, sin sustituir directamente `fetch`.
+
+Escenarios cubiertos por los handlers:
+- Respuestas correctas de estado de sesión, login, configuración inicial, recuperación, cierre/cambio de contraseña y consulta del registro físico.
+- Error HTTP 401 al autenticar credenciales.
+- Error HTTP 500 al cargar el registro físico.
+- Estado vacío del registro físico.
+- Respuesta 503 inicial al comprobar la sesión y recuperación mediante reintento.
+- Rutas no simuladas tratadas como error por la configuración `onUnhandledRequest: "error"`.
+
+Los handlers son datos ficticios de prueba. MSW y sus dependencias permanecen en `devDependencies`; no se importan desde el código de producción ni se incluyen en el runtime offline.
 
 ### Cobertura funcional adicional prevista
 
@@ -135,11 +149,11 @@ No se fija un porcentaje global de cobertura como criterio inicial: primero se p
 
 ## 8. Dependencias y alcance de las siguientes fases
 
-Herramientas incorporadas en la infraestructura base: Vitest, React Testing Library, user-event y jsdom. Se mantienen como dependencias exclusivas de desarrollo.
+Herramientas incorporadas: Vitest, React Testing Library, user-event, jsdom y MSW 2.15.0. Todas se mantienen como dependencias exclusivas de desarrollo.
 
 Herramientas que requieren bloques aprobados por separado:
 
 - MSW: interceptación y simulación centralizada de solicitudes HTTP para ampliar escenarios de integración.
 - Playwright: automatización E2E en navegador real.
 
-No incorporar esas herramientas ni modificar el runtime de producción sin aprobación expresa. La aplicación distribuida seguirá funcionando 100 % offline.
+Playwright requiere un bloque aprobado por separado. No incorporar Playwright ni modificar el runtime de producción sin aprobación expresa. La aplicación distribuida seguirá funcionando 100 % offline.
