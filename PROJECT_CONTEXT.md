@@ -4,7 +4,7 @@
 >
 > Propósito: permitir que cualquier modelo o desarrollador retome el proyecto conociendo qué se decidió, qué se implementó, qué está pendiente y cuáles son las reglas que no deben alterarse.
 >
-> **Nota sobre el estado (2026-12-07):** SYS-01, SYS-03, MAE-01 y MAE-02 están implementados, validados e integrados en `main`. SYS-02 cuenta con infraestructura local; la aceptación integral de escritorio/producción/empaquetado offline sigue pendiente. INF-01 está implementado en `feature/inf-01-cr03-docx-import`: importación CR-03, revisión, guardado, recuperación y actualización de borradores. La suite backend de esta rama aprobó 125 pruebas y las pruebas frontend unitarias/componentes están pasando; la validación E2E y el build final siguen en CI. INF-01 todavía no tiene PR ni está integrado en `main`. INF-02, INF-03, INF-04, respaldos, certificados y distribución final siguen pendientes o parciales según la matriz.
+> **Nota sobre el estado (2026-12-07):** SYS-01, SYS-03, MAE-01 y MAE-02 están implementados, validados e integrados en `main`. SYS-02 cuenta con infraestructura local; la aceptación integral de escritorio/producción/empaquetado offline sigue pendiente. INF-01 está implementado en `feature/inf-01-cr03-docx-import`: importación CR-03, revisión, guardado, recuperación y actualización de borradores. La suite backend aprobó 125 pruebas; frontend aprobó 24 pruebas Vitest, 4 recorridos E2E y build TypeScript/Vite. Evidencias: CI backend `47891179623` y frontend `47891179537`. Los commits posteriores a la revisión de código contienen solo actualizaciones documentales. INF-01 todavía no tiene PR ni está integrado en `main`. INF-02, INF-03, INF-04, respaldos, certificados y distribución final siguen pendientes o parciales según la matriz.
 
 ---
 
