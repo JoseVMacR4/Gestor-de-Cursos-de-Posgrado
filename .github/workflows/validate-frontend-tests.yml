@@ -10,7 +10,7 @@ on:
       - main
 
 permissions:
-  contents: write
+  contents: read
 
 jobs:
   frontend-tests:
@@ -27,22 +27,6 @@ jobs:
         uses: actions/setup-node@v6
         with:
           node-version: "22"
-
-      # Sincronizo el lockfile al incorporar dependencias nuevas en ramas de trabajo.
-      # El commit automático deja npm ci reproducible también para el resto del equipo.
-      - name: Sincronizar lockfile de dependencias frontend
-        if: github.event_name == 'push'
-        working-directory: frontend
-        run: |
-          npm install --package-lock-only --ignore-scripts --no-audit --no-fund
-          cd ..
-          if ! git diff --quiet -- frontend/package-lock.json; then
-            git config user.name "github-actions[bot]"
-            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-            git add frontend/package-lock.json
-            git commit -m "chore(frontend): sincronizar lockfile de pruebas [skip ci]"
-            git push
-          fi
 
       # Instalo exactamente las versiones fijadas en el lockfile.
       - name: Instalar dependencias frontend
