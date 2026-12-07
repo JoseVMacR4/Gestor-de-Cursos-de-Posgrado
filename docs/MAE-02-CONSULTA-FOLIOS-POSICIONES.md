@@ -65,7 +65,7 @@ No se mostrarán el carné de identidad ni otros datos personales que no sean ne
 6. Al seleccionar una posición libre se informa su estado sin habilitar acciones de edición.
 7. El usuario puede regresar al nivel anterior y seleccionar otro elemento.
 
-La presentación visual concreta (tabla, cuadrícula, panel lateral o modal) se resolverá durante el diseño de interfaz, sin alterar el contenido ni las restricciones de esta especificación.
+La presentación implementada utiliza la interfaz de navegación del registro físico y un panel de detalle. La forma visual puede evolucionar sin alterar el contenido ni las restricciones de esta especificación.
 
 ## 6. Criterios de aceptación
 
@@ -132,7 +132,7 @@ Los nombres concretos de archivos frontend y de esquemas se confirmarán inspecc
 - Limitación pendiente de mejora: no se han incorporado todavía pruebas automatizadas de interacción del frontend; la compilación TypeScript/Vite no las sustituye.
 - Merge commit: 21ff61fa0a96725774521b612e7cd77d4accd06e.
 
-## 11. Plan de trabajo
+## 11. Plan de trabajo original (completado)
 
 1. Aprobar esta especificación y registrar la decisión.
 2. Inspeccionar las rutas, esquemas, componentes y pruebas existentes para concretar los archivos de implementación.
