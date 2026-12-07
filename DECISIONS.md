@@ -5,8 +5,22 @@
 - **Restricciones:** las herramientas no forman parte del runtime de producción ni de la distribución offline. No incorporar MSW ni Playwright en este bloque. No modificar `main` directamente.
 - **Validación:** el workflow de GitHub Actions ejecutó correctamente `npm ci`, `npm test` y `npm run build` en el run `47873527669`; el trabajo finalizó con conclusión SUCCESS.
 - **Archivo de bloqueo:** `frontend/package-lock.json` está incorporado a la rama y sincronizado con las dependencias declaradas en `frontend/package.json`. El workflow utiliza `npm ci` para comprobar la instalación reproducible.
-- **Alcance:** esta entrega incorpora únicamente la infraestructura base y una prueba de humo de interacción. MSW, Playwright y las pruebas funcionales específicas de pantallas/API quedan para bloques posteriores aprobados por separado.
-- **Estado:** IMPLEMENTADO Y VALIDADO EN LA RAMA `feature/frontend-test-infrastructure`; pendiente de revisión y PR.
+- **Alcance:** esta entrega incorporó únicamente la infraestructura base y una prueba de humo de interacción. MSW, Playwright y las pruebas funcionales específicas de pantallas/API quedaron para bloques posteriores aprobados por separado.
+- **Estado:** IMPLEMENTADO, VALIDADO E INTEGRADO EN `main` mediante PR #16; merge commit `073c81ea719ab4e54b853dcbbfe8f28a457bc2c4`.
+- **Aprobada por:** Usuario.
+- **Fecha de aprobación:** 2026-12-07.
+
+---
+
+### [2026-12-07] Pruebas de componentes e interacciones del frontend
+
+- **Contexto:** tras integrar la infraestructura de Vitest y React Testing Library, se requiere automatizar los flujos de interfaz existentes para SYS-03 y MAE-02 sin depender de un backend compartido.
+- **Decisión aprobada:** añadir pruebas de interacción con React Testing Library y user-event, simulando `fetch` dentro de cada caso de prueba.
+- **Cobertura:** configuración inicial de cuenta, validación de confirmación, inicio de sesión, errores de autenticación, recuperación y cierre de sesión; navegación principal; estados vacío/error del registro físico; selección de libro, tomo y folio; detalle de posiciones ocupadas/libres; validación y cambio de contraseña.
+- **Restricciones:** no añadir MSW ni Playwright en este bloque; no modificar las reglas de negocio ni añadir funcionalidades; conservar las dependencias de pruebas como dependencias exclusivas de desarrollo y el funcionamiento offline del producto.
+- **CI:** el workflow de frontend valida instalación reproducible, pruebas y build en GitHub Actions tanto al actualizar ramas `feature/frontend-*` como al abrir PR hacia `main`.
+- **Documentación:** actualizar `docs/PRUEBAS-FRONTEND.md` con el estado real y la cobertura automatizada.
+- **Estado:** IMPLEMENTADO EN LA RAMA `feature/frontend-component-tests`; pendiente de validación completa en GitHub Actions y revisión antes de PR.
 - **Aprobada por:** Usuario.
 - **Fecha de aprobación:** 2026-12-07.
 
