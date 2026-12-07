@@ -152,4 +152,43 @@ describe("Importación CR-03 (INF-01)", () => {
       "No se reconoce el formato CR-03.",
     );
   });
+
+  it("recupera un borrador guardado, permite corregirlo y actualiza sus datos", async () => {
+    const user = userEvent.setup();
+    let updatedPayload: Record<string, unknown> | null = null;
+    server.use(
+      http.get(`${api}/api/reports/drafts`, () => HttpResponse.json([{
+        id: 7,
+        title: "Borrador existente",
+        academic_year: "2026-2027",
+        status: "DRAFT",
+        professors_count: 1,
+        students_count: 1,
+        created_at: "2026-12-07T10:00:00",
+      }])),
+      http.get(`${api}/api/reports/drafts/7`, () => HttpResponse.json(makePreview())),
+      http.put(`${api}/api/reports/drafts/7`, async ({ request }) => {
+        updatedPayload = await request.json() as Record<string, unknown>;
+        return HttpResponse.json({
+          id: 7,
+          status: "DRAFT",
+          physical_assignments_created: 0,
+        });
+      }),
+    );
+
+    render(<ReportImport />);
+    await user.click(await screen.findByRole("button", { name: "Abrir y editar" }));
+    expect(await screen.findByRole("heading", { name: "Datos extraídos del CR-03" })).toBeTruthy();
+
+    await user.clear(screen.getByLabelText("Título"));
+    await user.type(screen.getByLabelText("Título"), "Borrador corregido");
+    await user.click(screen.getByRole("button", { name: "Actualizar borrador" }));
+
+    expect(await screen.findByRole("status")).toBeTruthy();
+    expect((await screen.findByRole("status")).textContent).toContain("borrador N.º 7 se actualizó");
+    await waitFor(() => expect(updatedPayload).not.toBeNull());
+    expect(updatedPayload?.title).toBe("Borrador corregido");
+  });
+
 });
