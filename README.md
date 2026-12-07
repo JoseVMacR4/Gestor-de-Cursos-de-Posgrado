@@ -39,7 +39,7 @@ Aplicación de escritorio Windows con interfaz web local, empaquetada para funci
 
 ## Estado del proyecto
 
-La Fase 1 se encuentra en implementación. SYS-01, SYS-02 y SYS-03 están implementados y validados en sus respectivas ramas; los módulos MAE-01 y MAE-02 siguen pendientes.
+SYS-01, SYS-03, MAE-01 y MAE-02 están implementados, validados e integrados. SYS-02 dispone de infraestructura integrada; la aceptación del empaquetado final offline corresponde a SYS-05. INF-01, INF-03, INF-04, SYS-04, CER-01..03 y SYS-05 siguen pendientes; INF-02 cuenta con preparación parcial de dominio, pero no con flujo funcional completo.
 
 ### Fases previstas
 
@@ -53,6 +53,9 @@ La Fase 1 se encuentra en implementación. SYS-01, SYS-02 y SYS-03 están implem
 - `DECISIONS.md` — registro de decisiones arquitectónicas y funcionales.
 - `docs/SYS-03-SEGURIDAD.md` — diseño técnico, flujos y validación de la seguridad local.
 - `DOC_GUIDE.md` — normas para la documentación del proyecto.
+- `docs/TRACEABILIDAD-REQUERIMIENTOS.md` — matriz presupuesto/implementación/pruebas.
+- `docs/PRUEBAS-FRONTEND.md` — estrategia de pruebas de interfaz.
+- `CHANGELOG.md` — historial de cambios.
 - `MODEL_ROL.md` — protocolo de trabajo, autorizaciones y control de cambios.
 
 ## Instalación y ejecución
@@ -96,4 +99,4 @@ Este modo permite probar la interfaz y la API desde el navegador. No es todavía
 
 ## Estado de desarrollo
 
-Este proyecto se encuentra en desarrollo. SYS-01, SYS-02 y SYS-03 están implementados, validados e integrados en `main`. El resto de funcionalidades continúa sujeto al cronograma y alcance aprobados.
+Este proyecto se encuentra en desarrollo. SYS-01, SYS-03, MAE-01 y MAE-02 están implementados, validados e integrados en `main`. SYS-02 tiene infraestructura implementada; el empaquetado final sigue pendiente en SYS-05. El resto de funcionalidades continúa sujeto al cronograma y alcance aprobados.
