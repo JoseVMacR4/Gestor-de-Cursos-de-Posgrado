@@ -3,12 +3,12 @@
 from sqlalchemy import func, select
 
 from backend.migrations.runner import apply_migrations
-from backend.src.models import Book, Folio, FolioSlot, Volume
+from backend.src.models import Base, Book, Folio, FolioSlot, Volume
 from backend.src.services.physical_registry import ensure_current_book, get_physical_registry
 
 
 def test_initialization_is_idempotent_and_builds_complete_first_volume(engine, session_factory):
-    apply_migrations(engine, __import__("backend.src.models", fromlist=["Base"]).Base.metadata)
+    apply_migrations(engine, Base.metadata)
 
     with session_factory() as session:
         first = ensure_current_book(session, 2026)
@@ -22,8 +22,6 @@ def test_initialization_is_idempotent_and_builds_complete_first_volume(engine, s
 
 
 def test_new_year_creates_a_separate_book_with_first_volume(engine, session_factory):
-    from backend.src.models import Base
-
     apply_migrations(engine, Base.metadata)
     with session_factory() as session:
         ensure_current_book(session, 2026)
