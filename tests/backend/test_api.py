@@ -4,12 +4,12 @@ from pathlib import Path
 
 from fastapi import Depends
 from fastapi.testclient import TestClient
-from sqlalchemy import inspect, text
+from sqlalchemy import inspect, select, text
 from sqlalchemy.orm import Session
 
 from backend.src.api.app import create_app
 from backend.src.api.dependencies import get_db_session
-from backend.src.models import Base, Book, Folio, FolioEntry, FolioSlot, Report, ReportPerson, Volume
+from backend.src.models import Base, Folio, FolioEntry, FolioSlot, Report, ReportPerson, Volume
 from backend.src.services.physical_registry import ensure_current_book
 
 
@@ -155,17 +155,17 @@ def test_physical_position_detail_returns_occupied_position_without_identity(
         with app.state.session_factory() as session:
             book = ensure_current_book(session, 2026)
             volume = session.scalar(
-                __import__("sqlalchemy").select(Volume).where(
+                select(Volume).where(
                     Volume.book_id == book.id
                 )
             )
             folio = session.scalar(
-                __import__("sqlalchemy").select(Folio).where(
+                select(Folio).where(
                     Folio.volume_id == volume.id
                 )
             )
             position = session.scalar(
-                __import__("sqlalchemy").select(FolioSlot).where(
+                select(FolioSlot).where(
                     FolioSlot.folio_id == folio.id
                 )
             )
