@@ -18,10 +18,10 @@
 - **Contenido de consulta:** libros por año; tomos por libro; 200 folios por tomo; 25 posiciones por folio; estado ocupado/libre. El detalle de una posición ocupada mostrará nombre completo, tipo de persona (profesor/cursista), correlativo dentro del informe, título de actividad/informe, curso académico y ubicación física completa.
 - **Privacidad:** no mostrar carné de identidad ni datos personales que no sean necesarios. Una posición libre no tendrá detalle de persona ni informe.
 - **Restricciones:** no se permiten operaciones de alta, edición, eliminación, anulación, reasignación ni reutilización de posiciones. Se conserva el funcionamiento 100 % offline y la autenticación local existente.
-- **Validación prevista:** pruebas backend de estructura, ocupación, detalle, posiciones libres, autenticación y ausencia de modificaciones; pruebas frontend de navegación, estados y detalle.
+- **Validación realizada:** pruebas backend de estructura, ocupación, detalle, posiciones libres, autenticación y ausencia de modificaciones; CI con suite backend y build frontend correctos. El usuario revisó localmente la interfaz. No existen todavía pruebas automatizadas de interacción frontend.
 - **Fuera del alcance:** CRUD del registro físico, edición/registro de informes y personas, exportación/impresión y módulos independientes de Cursos, Profesores o Cursistas.
 - **Documento:** `docs/MAE-02-CONSULTA-FOLIOS-POSICIONES.md`.
-- **Estado:** ESPECIFICACIÓN APROBADA; implementación y pruebas pendientes. La aprobación no autoriza integrar cambios en `main` sin revisión y aprobación expresa posterior.
+- **Estado actualizado:** IMPLEMENTADO, VALIDADO E INTEGRADO EN main mediante PR #14 (merge commit 21ff61fa0a96725774521b612e7cd77d4accd06e). La aprobación no autoriza integrar cambios en `main` sin revisión y aprobación expresa posterior.
 - **Aprobada por:** Usuario.
 - **Fecha de aprobación:** 2026-12-07.
 
@@ -119,7 +119,7 @@
 
 - **Rama:** `feature/sys-01-database-model`.
 - **Commit de implementación:** `a2dcd3243873e2bdd027107e7a81466437433038`.
-- **Estado:** IMPLEMENTADO Y VALIDADO EN CI. La rama no se ha fusionado con `main`.
+- **Estado:** IMPLEMENTADO Y VALIDADO EN CI. La implementación se integró posteriormente en `main`; véase la entrada de MAE-02 del 2026-12-07.
 
 ---
 
