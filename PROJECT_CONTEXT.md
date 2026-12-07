@@ -98,7 +98,7 @@ El servidor Uvicorn se ejecuta en loopback (`127.0.0.1`) con puerto local reserv
 - **Ramas de trabajo relevantes:** `feature/sys-02-architecture`, `feature/sys-03-security` y `feature/mae-01-auto-physical-registry` (todas integradas en `main`).
 - **Integración de SYS-03:** PR #5, merge commit `8cd4baa9f50a1092326a6517a47d6cddfa63d5ca`.
 - **Integración de MAE-01:** PR #9, merge commit `c14829bbb304f18cb8f77322c9b61d65707bbd1c`.
-- **Estado de `main`:** SYS-01, SYS-02, la interfaz base, SYS-03 y MAE-01 están integrados; también está integrado el flujo de GitHub Actions para validar MAE-01.
+- **Estado de `main`:** SYS-01, la infraestructura SYS-02, la interfaz base, SYS-03, MAE-01 y MAE-02 están integrados. También están integrados los workflows de validación de MAE-01 y MAE-02.
 - **Estado local:** no se ha verificado una copia local durante esta actualización documental.
 - **Estado de arquitectura:** infraestructura SYS-02 implementada parcialmente; no declarar aceptación integral hasta verificar arranque de escritorio, producción, cierre, empaquetado y operación offline en equipo limpio.
 
@@ -126,7 +126,7 @@ La última ejecución de GitHub Actions (`46488609620`) terminó correctamente: 
 
 ### 2.3 Qué está en curso
 
-SYS-03 y MAE-01 están terminados, validados e integrados en `main` mediante los PR #5 y #9, respectivamente. El flujo CI de MAE-01 también está integrado mediante el PR #11.
+No se registra una implementación funcional en curso dentro de `main` al momento de esta revisión. Los requerimientos INF-01 a INF-04, SYS-04 y los requerimientos CER/SYS-05 permanecen pendientes o parcialmente preparados según la matriz de trazabilidad. La siguiente tarea funcional prevista es INF-01, después de revisar la muestra CR-03 y los avances de dominio ya existentes.
 
 ### 2.4 Qué está pendiente
 
