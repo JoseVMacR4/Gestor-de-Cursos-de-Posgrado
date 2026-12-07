@@ -44,7 +44,7 @@ La suite `frontend/src/test/app.test.tsx` cubre los flujos siguientes mediante R
 - Ausencia de acciones de modificación en la consulta física.
 - Validación y cambio correcto de contraseña.
 
-La prueba `smoke.test.tsx` verifica además que la infraestructura renderiza un componente y simula una interacción. En total, la suite actual contiene 19 casos: 18 pruebas de los flujos de la aplicación y 1 prueba de humo.
+La prueba `smoke.test.tsx` verifica además que la infraestructura renderiza un componente y simula una interacción. En `feature/inf-01-cr03-docx-import`, la suite contiene 24 casos: 18 pruebas de los flujos anteriores, 1 prueba de humo y 5 pruebas de importación/revisión CR-03.
 
 Los casos de esta suite son pruebas de interfaz con API simulada; no equivalen a pruebas E2E en navegador ni validan el backend real.
 
@@ -61,6 +61,19 @@ Escenarios cubiertos por los handlers:
 - Rutas no simuladas tratadas como error por la configuración `onUnhandledRequest: "error"`.
 
 Los handlers son datos ficticios de prueba. MSW y sus dependencias permanecen en `devDependencies`; no se importan desde el código de producción ni se incluyen en el runtime offline.
+
+### 3.2 Importación CR-03 (INF-01)
+
+El archivo `frontend/src/test/report-import.test.tsx` cubre:
+- Selección del DOCX y presentación de los datos extraídos.
+- Corrección de los datos generales antes de guardar.
+- Guardado como borrador y verificación de que la solicitud no incluye asignación física.
+- Presentación de más de 30 profesores y más de 30 cursistas.
+- Bloqueo del guardado cuando faltan datos obligatorios de una persona.
+- Presentación de errores devueltos por la API para documentos no compatibles.
+- Recuperación de un borrador guardado, corrección de sus datos y actualización mediante PUT.
+
+Los endpoints de borradores y vista previa se simulan con MSW. Los datos utilizados son sintéticos y no incluyen información personal real.
 
 ### Cobertura funcional adicional prevista
 
@@ -120,7 +133,7 @@ Recorridos automatizados actualmente:
 3. Abrir Registro físico y comprobar la visualización de folio y sus 25 posiciones.
 4. Consultar una posición ocupada, verificar los datos permitidos y comprobar que no se muestra el carné de identidad.
 5. Consultar una posición libre y verificar que no aparecen datos de persona o informe ni acciones de modificación.
-6. Cambiar la contraseña desde Configuración.
+6. Cambiar la contraseña desde Configuración.\n7. Importar un CR-03, revisar y corregir los campos, guardar un borrador, recuperarlo y actualizarlo.
 
 Validación CI: ejecución [47880014398](https://github.com/JoseVMacR4/Gestor-de-Cursos-de-Posgrado/actions/runs/47880014398) — SUCCESS. Se aprobaron los 3 recorridos E2E, las 19 pruebas de Vitest y la compilación TypeScript/Vite. El informe Playwright se conserva como artefacto de GitHub Actions.
 
@@ -130,7 +143,7 @@ Los E2E actuales no utilizan base de datos: simulan la API en el navegador con `
 
 ## 6. Integración con GitHub Actions
 
-El workflow frontend ejecuta actualmente:
+El workflow frontend ejecuta actualmente en las ramas `feature/frontend-*` y `feature/inf-01-cr03-docx-import`, además de los PR hacia `main`:
 
 1. Instalación reproducible desde package-lock.json.
 2. Pruebas unitarias y de componentes.
