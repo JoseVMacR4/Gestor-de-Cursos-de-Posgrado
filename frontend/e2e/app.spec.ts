@@ -58,7 +58,7 @@ const occupiedPosition = {
 // Simulo la API local para que las pruebas no dependan de FastAPI ni de datos reales.
 async function mockApi(page: Page, status = authenticatedStatus) {
   await page.route("**/api/**", async (route) => {
-    const { pathname, searchParams } = new URL(route.request().url());
+    const { pathname } = new URL(route.request().url());
 
     if (pathname === "/api/auth/status") {
       return route.fulfill({ json: status });
