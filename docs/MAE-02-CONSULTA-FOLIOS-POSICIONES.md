@@ -99,9 +99,9 @@ La presentación visual concreta (tabla, cuadrícula, panel lateral o modal) se 
 - No existen todavía pruebas automatizadas de interacción/componentes frontend; la compilación de Vite/TypeScript no sustituye esas pruebas.
 - Se propone cubrir navegación Libro → Tomo → Folio → Posición, estados ocupado/libre, detalle, carga, vacío y errores con la estrategia de `docs/PRUEBAS-FRONTEND.md`.
 
-## 8. Archivos y áreas previstos
+## 8. Archivos implementados
 
-La implementación deberá revisar y, si corresponde, modificar:
+La implementación integrada utiliza los siguientes archivos y áreas:
 
 - `backend/src/api/routes/physical_registry.py`
 - `backend/src/services/physical_registry.py`
@@ -110,7 +110,7 @@ La implementación deberá revisar y, si corresponde, modificar:
 - Pruebas frontend.
 - Documentación de MAE-02 y el contexto del proyecto.
 
-Los nombres concretos de archivos frontend y de esquemas se confirmarán inspeccionando el árbol real antes de implementar. Esta especificación no presupone rutas que aún no hayan sido verificadas.
+Los archivos indicados fueron contrastados con el árbol de `main` durante la actualización documental.
 
 ## 9. Fuera del alcance
 
