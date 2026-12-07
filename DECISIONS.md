@@ -20,7 +20,8 @@
 - **Restricciones:** no añadir MSW ni Playwright en este bloque; no modificar las reglas de negocio ni añadir funcionalidades; conservar las dependencias de pruebas como dependencias exclusivas de desarrollo y el funcionamiento offline del producto.
 - **CI:** el workflow de frontend valida instalación reproducible, pruebas y build en GitHub Actions tanto al actualizar ramas `feature/frontend-*` como al abrir PR hacia `main`.
 - **Documentación:** actualizar `docs/PRUEBAS-FRONTEND.md` con el estado real y la cobertura automatizada.
-- **Estado:** IMPLEMENTADO EN LA RAMA `feature/frontend-component-tests`; pendiente de validación completa en GitHub Actions y revisión antes de PR.
+- **Validación:** GitHub Actions [47875682724](https://github.com/JoseVMacR4/Gestor-de-Cursos-de-Posgrado/actions/runs/47875682724) — SUCCESS. Instalación `npm ci`, 15 pruebas de interfaz + 1 prueba de humo y `npm run build` completados correctamente.
+- **Estado:** IMPLEMENTADO Y VALIDADO EN LA RAMA `feature/frontend-component-tests`; pendiente de revisión y PR.
 - **Aprobada por:** Usuario.
 - **Fecha de aprobación:** 2026-12-07.
 
