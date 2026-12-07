@@ -900,3 +900,17 @@ h1 {
     flex-direction: column;
   }
 }
+
+
+.draft-actions {
+  display: flex;
+  align-items: center;
+  gap: 0.9rem;
+  flex: 0 0 auto;
+}
+@media (max-width: 650px) {
+  .draft-actions {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+}
