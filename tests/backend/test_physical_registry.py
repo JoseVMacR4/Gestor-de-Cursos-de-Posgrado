@@ -1,6 +1,5 @@
 """Compruebo la inicialización anual y la consulta del registro físico."""
 
-from datetime import date
 from decimal import Decimal
 
 from sqlalchemy import func, select
