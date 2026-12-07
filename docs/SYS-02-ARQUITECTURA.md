@@ -172,7 +172,7 @@ La ejecución de producción no dependerá de instalaciones externas de Node.js 
 - No se cargarán bibliotecas desde CDN.
 - Los datos permanecerán en el equipo local.
 
-La autenticación, los roles y los permisos se definirán e implementarán dentro de SYS-03. SYS-02 dejará preparada la arquitectura para incorporarlos sin anticipar su implementación.
+La autenticación local y sus controles se implementaron en SYS-03 y están integrados en main. No se incorporaron roles ni permisos multiusuario porque el alcance aprobado utiliza una única cuenta administradora local.
 
 ## 12. Estructura de directorios propuesta
 
