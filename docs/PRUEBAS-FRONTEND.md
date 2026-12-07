@@ -1,21 +1,21 @@
 # Estrategia de pruebas frontend
 
-**Estado:** propuesta técnica documentada; herramientas de pruebas frontend aún no instaladas.  
+**Estado:** infraestructura base y pruebas de componentes implementadas; integración MSW y E2E Playwright pendientes.  
 **Fecha:** 7 de diciembre de 2026.  
 **Ámbito:** frontend React + TypeScript + Vite del Gestor de Cursos de Posgrado.
 
 ## 1. Situación actual verificada
 
-El archivo frontend/package.json contiene actualmente los scripts dev, build y preview. El script build ejecuta TypeScript y Vite. Las dependencias declaradas incluyen React, React DOM, TypeScript, Vite y el plugin de React.
+El frontend utiliza React, TypeScript y Vite. Vitest, React Testing Library, user-event y jsdom están instalados como dependencias exclusivas de desarrollo. El workflow dedicado de GitHub Actions ejecuta instalación reproducible, pruebas y compilación.
 
-No aparecen configurados Vitest, React Testing Library, user-event, MSW ni Playwright. Tampoco existe una suite automatizada de pruebas frontend en el árbol revisado.
+MSW y Playwright no están instalados. La suite actual simula las respuestas HTTP mediante dobles de prueba locales y no requiere backend.
 
-Por tanto:
+Situación de los comandos:
 
-- npm run build comprueba compilación y tipado TypeScript; no prueba interacciones de usuario.
-- Las pruebas backend no prueban la presentación ni los estados de React.
-- La revisión manual local aporta evidencia de uso, pero no reemplaza pruebas repetibles automatizadas.
-- No se deben anunciar comandos npm test hasta que se incorporen y configuren.
+- `npm test` ejecuta las pruebas unitarias y de interacción frontend.
+- `npm run build` comprueba compilación y tipado TypeScript.
+- Las pruebas backend no sustituyen las pruebas de presentación ni los estados de React.
+- La suite frontend no requiere servicios externos y no se incorpora al runtime de producción.
 
 ## 2. Niveles de prueba propuestos
 
@@ -27,9 +27,30 @@ Por tanto:
 | Integración frontend/API | Vitest + MSW | Simular respuestas HTTP, errores, latencia, sesión no válida y datos vacíos sin depender de un backend compartido. |
 | Extremo a extremo (E2E) | Playwright | Ejecutar los recorridos principales en un navegador real contra la aplicación local. |
 
-## 3. Cobertura funcional inicial
+## 3. Cobertura funcional
 
-### 3.1 Acceso y sesión (SYS-03)
+### 3.0 Cobertura automatizada actualmente implementada
+
+La suite `frontend/src/test/app.test.tsx` cubre los flujos siguientes mediante React Testing Library y respuestas HTTP simuladas:
+
+- Configuración inicial y creación de cuenta, incluida la confirmación de contraseña.
+- Inicio de sesión correcto y respuesta de credenciales incorrectas.
+- Apertura del formulario de recuperación y validación de contraseñas coincidentes.
+- Cierre de sesión y reintento cuando falla la comprobación inicial de sesión.
+- Navegación entre Inicio, Registro físico y Configuración.
+- Estados vacío y error al cargar libros del registro físico.
+- Selección de libro, tomo y folio.
+- Consulta de detalle de una posición ocupada y estado de una posición libre, sin mostrar datos personales innecesarios.
+- Ausencia de acciones de modificación en la consulta física.
+- Validación y cambio correcto de contraseña.
+
+La prueba `smoke.test.tsx` verifica además que la infraestructura renderiza un componente y simula una interacción. En total, la suite actual contiene 16 casos: 15 pruebas de los flujos de la aplicación y 1 prueba de humo.
+
+Los casos de esta suite son pruebas de interfaz con API simulada; no equivalen a pruebas E2E en navegador ni validan el backend real.
+
+### Cobertura funcional adicional prevista
+
+#### Acceso y sesión (SYS-03)
 
 - Mostrar la configuración inicial cuando no existe una cuenta.
 - Validar campos obligatorios y contraseña mínima de 8 caracteres.
@@ -38,7 +59,7 @@ Por tanto:
 - Mostrar errores de credenciales, bloqueo temporal y sesión no válida sin exponer información sensible.
 - Verificar que el frontend no persiste contraseñas ni tokens en localStorage o sessionStorage.
 
-### 3.2 Consulta del registro físico (MAE-02)
+#### Consulta del registro físico (MAE-02)
 
 - Cargar libros y mostrar estados de carga, vacío y error.
 - Seleccionar libro y mostrar sus tomos.
@@ -52,7 +73,7 @@ Por tanto:
 - Ante HTTP 401, gestionar el estado de sesión de forma clara.
 - Comprobar que la interfaz no ofrece acciones de alta, edición, eliminación o reasignación del registro físico.
 
-### 3.3 Accesibilidad y robustez
+#### Accesibilidad y robustez
 
 - Controles interactivos accesibles por teclado.
 - Etiquetas asociadas a campos.
@@ -112,15 +133,13 @@ La instalación de navegadores para CI no debe convertirse en una dependencia de
 
 No se fija un porcentaje global de cobertura como criterio inicial: primero se prioriza cubrir los flujos de negocio y seguridad críticos. Un umbral de cobertura podrá proponerse después de observar la estructura real de componentes.
 
-## 8. Dependencias y autorización
+## 8. Dependencias y alcance de las siguientes fases
 
-Las siguientes herramientas son propuestas y requieren aprobación antes de instalarlas o modificar package.json/package-lock.json:
+Herramientas incorporadas en la infraestructura base: Vitest, React Testing Library, user-event y jsdom. Se mantienen como dependencias exclusivas de desarrollo.
 
-- Vitest: runner de pruebas integrado con Vite.
-- @testing-library/react: renderizado y consultas de componentes desde la perspectiva del usuario.
-- @testing-library/user-event: simulación de interacciones.
-- jsdom o happy-dom: entorno DOM para pruebas de componentes; elegir uno tras comprobar compatibilidad.
-- MSW: simulación de la API.
-- Playwright: automatización E2E en navegador.
+Herramientas que requieren bloques aprobados por separado:
 
-Esta documentación no instala paquetes, no modifica workflows ni configura scripts. La implementación debe presentarse como un bloque técnico separado con dependencias, versiones compatibles, comandos, archivos y cambios de CI para aprobación expresa.
+- MSW: interceptación y simulación centralizada de solicitudes HTTP para ampliar escenarios de integración.
+- Playwright: automatización E2E en navegador real.
+
+No incorporar esas herramientas ni modificar el runtime de producción sin aprobación expresa. La aplicación distribuida seguirá funcionando 100 % offline.
