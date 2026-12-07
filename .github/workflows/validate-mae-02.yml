@@ -1,0 +1,74 @@
+# Valido la implementación de consulta del registro físico MAE-02.
+name: Validación MAE-02
+
+# Ejecuto las comprobaciones al actualizar la rama y al abrir o actualizar su PR hacia main.
+on:
+  push:
+    branches:
+      - feature/mae-02-physical-registry-view
+  pull_request:
+    branches:
+      - main
+
+# La validación solo necesita leer el contenido del repositorio.
+permissions:
+  contents: read
+
+jobs:
+  backend:
+    name: Comprobar MAE-02 y suite backend
+    runs-on: ubuntu-latest
+
+    steps:
+      # Descargo el código de la rama que se está validando.
+      - name: Obtener código del repositorio
+        uses: actions/checkout@v7.0.1
+
+      # Configuro la versión de Python utilizada por el proyecto.
+      - name: Configurar Python
+        uses: actions/setup-python@v7.1.0
+        with:
+          python-version: "3.12"
+
+      # Instalo las dependencias declaradas para desarrollar y probar el backend.
+      - name: Instalar dependencias backend
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -r backend/requirements-dev.txt
+
+      # Compruebo que el código Python del backend y sus pruebas compilen.
+      - name: Comprobar sintaxis Python
+        run: |
+          python -m compileall -q backend tests
+
+      # Ejecuto primero las pruebas específicas de consulta del registro físico.
+      - name: Ejecutar pruebas MAE-02
+        run: |
+          python -m pytest tests/backend/test_physical_registry.py tests/backend/test_api.py -v
+
+      # Verifico que MAE-02 no haya afectado el resto del backend.
+      - name: Ejecutar suite completa del backend
+        run: |
+          python -m pytest tests/backend -v
+
+  frontend:
+    name: Comprobar frontend React y TypeScript
+    runs-on: ubuntu-latest
+
+    steps:
+      # Descargo el código de la rama para validar el frontend.
+      - name: Obtener código del repositorio
+        uses: actions/checkout@v7.0.1
+
+      # Preparo Node.js 22 para compilar la aplicación React.
+      - name: Configurar Node.js
+        uses: actions/setup-node@v6
+        with:
+          node-version: "22"
+
+      # Instalo las dependencias y compruebo la compilación de producción.
+      - name: Instalar dependencias y compilar frontend
+        working-directory: frontend
+        run: |
+          npm install --no-audit --no-fund
+          npm run build
