@@ -92,7 +92,8 @@ const occupiedPosition = {
   },
 };
 
-let fetchMock: ReturnType<typeof vi.spyOn>;
+type FetchMock = ReturnType<typeof vi.spyOn<typeof globalThis, "fetch">>;
+let fetchMock: FetchMock;
 
 const api = "http://localhost";
 
