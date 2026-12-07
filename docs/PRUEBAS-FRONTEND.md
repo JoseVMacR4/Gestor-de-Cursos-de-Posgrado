@@ -133,7 +133,8 @@ Recorridos automatizados actualmente:
 3. Abrir Registro físico y comprobar la visualización de folio y sus 25 posiciones.
 4. Consultar una posición ocupada, verificar los datos permitidos y comprobar que no se muestra el carné de identidad.
 5. Consultar una posición libre y verificar que no aparecen datos de persona o informe ni acciones de modificación.
-6. Cambiar la contraseña desde Configuración.\n7. Importar un CR-03, revisar y corregir los campos, guardar un borrador, recuperarlo y actualizarlo.
+6. Cambiar la contraseña desde Configuración.
+7. Importar un CR-03, revisar y corregir los campos, guardar un borrador, recuperarlo y actualizarlo.
 
 Validación CI INF-01: ejecución [47892584396](https://github.com/JoseVMacR4/Gestor-de-Cursos-de-Posgrado/actions/runs/47892584396) — SUCCESS. Se aprobaron 4 recorridos E2E, 24 pruebas Vitest, instalación reproducible y compilación TypeScript/Vite. El informe Playwright se conserva como artefacto de GitHub Actions.
 
