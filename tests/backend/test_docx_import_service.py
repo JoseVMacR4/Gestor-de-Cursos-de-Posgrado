@@ -44,7 +44,7 @@ def build_cr03(professor_count: int = 1, student_count: int = 1) -> bytes:
 
     footer = general.add_row()
     footer.cells[0].merge(footer.cells[-1]).text = (
-        "Vto. Bno. D. Dra. Directora Firma: "
+        "Vto. Bno. D. Dra. Directora Firma: \n"
         "Vice Director Docente Institución Sede"
     )
 
