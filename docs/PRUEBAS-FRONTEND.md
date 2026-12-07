@@ -1,6 +1,6 @@
 # Estrategia de pruebas frontend
 
-**Estado:** infraestructura base, pruebas de componentes e integración frontend/API con MSW implementadas; E2E Playwright pendiente.  
+**Estado:** infraestructura base, pruebas de componentes e integración frontend/API con MSW implementadas y validadas en CI; E2E Playwright pendiente.  
 **Fecha:** 7 de diciembre de 2026.  
 **Ámbito:** frontend React + TypeScript + Vite del Gestor de Cursos de Posgrado.
 
@@ -125,7 +125,7 @@ Los E2E deben utilizar una base de datos temporal y datos sintéticos. No deben 
 
 ## 6. Integración con GitHub Actions
 
-Cuando se apruebe la incorporación de herramientas y configuración, el workflow frontend deberá ejecutar:
+El workflow frontend ejecuta actualmente:
 
 1. Instalación reproducible desde package-lock.json.
 2. Pruebas unitarias y de componentes.
