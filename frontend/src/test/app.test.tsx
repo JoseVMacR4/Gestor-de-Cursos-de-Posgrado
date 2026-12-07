@@ -92,8 +92,8 @@ const occupiedPosition = {
   },
 };
 
-type FetchMock = ReturnType<typeof vi.spyOn<typeof globalThis, "fetch">>;
-let fetchMock: FetchMock;
+type FetchSpy = { mock: { calls: Array<[RequestInfo | URL, RequestInit?]> } };
+let fetchMock: FetchSpy;
 
 const api = "http://localhost";
 
@@ -124,7 +124,7 @@ async function openAuthenticatedApp() {
 
 beforeEach(() => {
   installApiHandlers();
-  fetchMock = vi.spyOn(globalThis, "fetch");
+  fetchMock = vi.spyOn(globalThis, "fetch") as unknown as FetchSpy;
 });
 
 afterEach(() => {
