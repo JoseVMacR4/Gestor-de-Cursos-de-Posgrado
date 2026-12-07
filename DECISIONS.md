@@ -1,3 +1,15 @@
+### [2026-12-07] Infraestructura inicial de pruebas frontend
+
+- **Contexto:** el frontend React + TypeScript + Vite no disponía de un ejecutor de pruebas ni de pruebas automatizadas de componentes e interacciones.
+- **Decisión aprobada:** incorporar Vitest `^3.2.4`, React Testing Library `^16.3.0`, user-event `^14.6.1` y jsdom `^26.1.0` como dependencias exclusivas de desarrollo; añadir scripts de ejecución, configuración de Vitest, una prueba de humo y un workflow dedicado de GitHub Actions.
+- **Restricciones:** las herramientas no forman parte del runtime de producción ni de la distribución offline. No incorporar MSW ni Playwright en este bloque. No modificar `main` directamente.
+- **Validación:** pendiente de ejecución en GitHub Actions.
+- **Estado:** EN IMPLEMENTACIÓN en `feature/frontend-test-infrastructure`; pendiente de validación y revisión.
+- **Aprobada por:** Usuario.
+- **Fecha de aprobación:** 2026-12-07.
+
+---
+
 # DECISIONS — Registro de decisiones del proyecto
 
 ### [2026-12-07] Sincronización de documentación y estrategia de pruebas frontend
