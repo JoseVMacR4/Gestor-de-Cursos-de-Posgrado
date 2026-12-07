@@ -83,6 +83,12 @@ def test_parser_extracts_general_data_and_both_people_tables():
     assert result["format"] == "CR-03"
     assert result["data"]["report"]["academic_year"] == "2026-2027"
     assert result["data"]["report"]["title"] == "Actualización médica"
+    assert result["data"]["report"]["activity_type"] == "Curso"
+    assert result["data"]["report"]["teaching_hours"] == "40"
+    assert result["data"]["report"]["student_credits"] == "2"
+    assert result["data"]["report"]["ruling"] == "APROBADO"
+    assert "book_number" not in result["data"]["report"]
+    assert "folio_number" not in result["data"]["report"]
     assert result["data"]["report"]["start_date"] == "2026-02-01"
     assert result["data"]["report"]["end_date"] == "2026-02-10"
     assert result["data"]["report"]["participants_count"] == 1
