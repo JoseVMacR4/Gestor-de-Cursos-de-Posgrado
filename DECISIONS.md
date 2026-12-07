@@ -1,5 +1,18 @@
 # DECISIONS — Registro de decisiones del proyecto
 
+### [2026-12-07] Sincronización de documentación y estrategia de pruebas frontend
+
+- **Contexto:** la implementación de MAE-02 se integró en `main`, pero documentos principales aún describían su implementación como pendiente. La documentación también necesitaba distinguir la infraestructura de SYS-02 de su aceptación integral y reflejar con precisión las capacidades reales de pruebas frontend.
+- **Decisión aprobada:** sincronizar los documentos técnicos y de usuario con el estado verificable del repositorio; añadir matriz de trazabilidad, estrategia de pruebas frontend y changelog inicial. Mantener sin cambios el código funcional, dependencias y workflows.
+- **Alcance:** README, PROJECT_CONTEXT, DECISIONS, SYS-02, MAE-02, manual de usuario, API, matriz de trazabilidad, estrategia de pruebas frontend y CHANGELOG.
+- **Restricciones:** no ampliar MAE-01/MAE-02 a CRUD; no instalar herramientas de pruebas ni modificar CI en esta actualización; no abrir PR ni fusionar sin aprobación posterior.
+- **Estado:** DOCUMENTACIÓN EN ACTUALIZACIÓN EN RAMA `docs/synchronize-project-documentation`.
+- **Aprobada por:** Usuario.
+- **Fecha de aprobación:** 2026-12-07.
+
+---
+
+
 > Registro histórico de las decisiones aprobadas para el proyecto
 > Gestor-de-Cursos-de-Posgrado.
 >
@@ -21,7 +34,7 @@
 - **Validación prevista:** pruebas backend de estructura, ocupación, detalle, posiciones libres, autenticación y ausencia de modificaciones; pruebas frontend de navegación, estados y detalle.
 - **Fuera del alcance:** CRUD del registro físico, edición/registro de informes y personas, exportación/impresión y módulos independientes de Cursos, Profesores o Cursistas.
 - **Documento:** `docs/MAE-02-CONSULTA-FOLIOS-POSICIONES.md`.
-- **Estado:** ESPECIFICACIÓN APROBADA; implementación y pruebas pendientes. La aprobación no autoriza integrar cambios en `main` sin revisión y aprobación expresa posterior.
+- **Estado:** IMPLEMENTADO, VALIDADO E INTEGRADO EN `main` mediante PR #14; merge commit `21ff61fa0a96725774521b612e7cd77d4accd06e`. La implementación conserva el alcance de solo lectura y no incorpora CRUD.
 - **Aprobada por:** Usuario.
 - **Fecha de aprobación:** 2026-12-07.
 
