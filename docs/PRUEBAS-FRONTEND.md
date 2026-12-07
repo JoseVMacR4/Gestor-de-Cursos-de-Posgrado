@@ -169,9 +169,4 @@ No se fija un porcentaje global de cobertura como criterio inicial: primero se p
 
 Herramientas incorporadas: Vitest, React Testing Library, user-event, jsdom, MSW 2.15.0 y Playwright Test 1.56.1. Todas se mantienen como dependencias exclusivas de desarrollo.
 
-Herramientas que requieren bloques aprobados por separado:
-
-- MSW: interceptación y simulación centralizada de solicitudes HTTP para ampliar escenarios de integración.
-- Playwright: automatización E2E en navegador real.
-
-Playwright se ejecuta únicamente en CI/desarrollo. Sus navegadores y dependencias no forman parte del runtime ni del paquete distribuido. La aplicación distribuida seguirá funcionando 100 % offline.
+MSW y Playwright se ejecutan únicamente en CI/desarrollo. Sus dependencias y navegadores no forman parte del runtime ni del paquete distribuido. La aplicación distribuida seguirá funcionando 100 % offline.
