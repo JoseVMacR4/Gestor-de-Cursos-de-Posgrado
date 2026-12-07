@@ -19,4 +19,4 @@ El registro físico es de consulta, no de mantenimiento manual. La aplicación c
 
 ## Estado
 
-Implementado en `feature/mae-01-auto-physical-registry`. Aún requiere ejecución de pruebas/CI y revisión antes de integrar. No se ha hecho merge.
+Implementado y fusionado en `main` mediante el PR #9. La validación local del usuario pasó 3 pruebas específicas y 107 pruebas del backend. No se registró ejecución de GitHub Actions para este PR.
