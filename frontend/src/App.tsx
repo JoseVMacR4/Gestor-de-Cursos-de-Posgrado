@@ -16,6 +16,12 @@ type AuthStatus = {
 };
 type ApiError = { detail?: string };
 type AuthenticatedState = { username: string; recoveryCode?: string };
+type PhysicalPosition = { id: number; number: number; occupied: boolean };
+type PhysicalFolio = { number: number; positions: PhysicalPosition[] };
+type PhysicalVolume = { id: number; number: number; folios: PhysicalFolio[] };
+type PhysicalBook = { id: number; year: number; volumes: PhysicalVolume[] };
+type PositionDetail = { id: number; occupied: boolean; person?: { full_name: string; type: string; sequence_number: number }; report?: { title: string; academic_year: string }; location?: { book_year: number; volume_number: number; folio_number: number; position_number: number } };
+
 
 async function readApiError(response: Response, fallback: string) {
   const result = (await response.json().catch(() => ({}))) as ApiError;
@@ -51,6 +57,17 @@ export default function App() {
   const [feedback, setFeedback] = useState("");
   const [feedbackType, setFeedbackType] = useState<"success" | "error" | "">("");
   const [isSaving, setIsSaving] = useState(false);
+  const [physicalBooks, setPhysicalBooks] = useState<PhysicalBook[]>([]);
+  const [physicalLoading, setPhysicalLoading] = useState(false);
+  const [physicalError, setPhysicalError] = useState("");
+  const [selectedBookId, setSelectedBookId] = useState<number | null>(null);
+  const [selectedVolumeId, setSelectedVolumeId] = useState<number | null>(null);
+  const [selectedFolioNumber, setSelectedFolioNumber] = useState<number | null>(null);
+  const [selectedPositionId, setSelectedPositionId] = useState<number | null>(null);
+  const [positionDetail, setPositionDetail] = useState<PositionDetail | null>(null);
+  const [positionLoading, setPositionLoading] = useState(false);
+  const [positionError, setPositionError] = useState("");
+
 
   async function refreshAuthStatus() {
     setAuthLoading(true);
@@ -308,6 +325,40 @@ export default function App() {
     }
   }
 
+  // Cargo el registro al entrar en la consulta y mantengo la pantalla en solo lectura.
+  useEffect(() => {
+    if (activeSection !== "Registro físico") return;
+    let cancelled = false;
+    setPhysicalLoading(true);
+    setPhysicalError("");
+    fetch("/api/physical-registry/books", { credentials: "include" })
+      .then(async (response) => {
+        if (!response.ok) throw new Error(await readApiError(response, "No se pudo cargar el registro físico."));
+        return (await response.json()) as PhysicalBook[];
+      })
+      .then((books) => { if (!cancelled) { setPhysicalBooks(books); setSelectedBookId((current) => books.some((book) => book.id === current) ? current : books[0]?.id ?? null); } })
+      .catch((error: unknown) => { if (!cancelled) setPhysicalError(error instanceof Error ? error.message : "No se pudo cargar el registro físico."); })
+      .finally(() => { if (!cancelled) setPhysicalLoading(false); });
+    return () => { cancelled = true; };
+  }, [activeSection]);
+
+  const selectedBook = physicalBooks.find((book) => book.id === selectedBookId) ?? physicalBooks[0] ?? null;
+  const selectedVolume = selectedBook?.volumes.find((volume) => volume.id === selectedVolumeId) ?? selectedBook?.volumes[0] ?? null;
+  const selectedFolio = selectedVolume?.folios.find((folio) => folio.number === selectedFolioNumber) ?? selectedVolume?.folios[0] ?? null;
+
+  useEffect(() => {
+    if (activeSection !== "Registro físico" || selectedPositionId === null) { setPositionDetail(null); setPositionError(""); return; }
+    let cancelled = false;
+    setPositionLoading(true);
+    setPositionDetail(null);
+    setPositionError("");
+    fetch("/api/physical-registry/positions/" + selectedPositionId, { credentials: "include" })
+      .then(async (response) => { if (!response.ok) throw new Error(await readApiError(response, "No se pudo consultar la posición.")); return (await response.json()) as PositionDetail; })
+      .then((detail) => { if (!cancelled) setPositionDetail(detail); })
+      .catch((error: unknown) => { if (!cancelled) setPositionError(error instanceof Error ? error.message : "No se pudo consultar la posición."); })
+      .finally(() => { if (!cancelled) setPositionLoading(false); });
+    return () => { cancelled = true; };
+  }, [activeSection, selectedPositionId]);
   if (authLoading) {
     return (
       <main className="auth-shell">
@@ -515,7 +566,7 @@ export default function App() {
 
       <nav className="main-nav" aria-label="Navegación principal">
         {navigationItems.map((item) => {
-          const isAvailable = item === "Inicio" || item === "Configuración";
+          const isAvailable = item === "Inicio" || item === "Registro físico" || item === "Configuración";
           return isAvailable ? (
             <button
               className={`nav-item nav-button${activeSection === item ? " nav-item-active" : ""}`}
@@ -536,7 +587,60 @@ export default function App() {
         })}
       </nav>
 
-      {activeSection === "Configuración" ? (
+      {activeSection === "Registro físico" ? (
+        <section className="page-content physical-page" aria-labelledby="page-title">
+          <div className="page-heading">
+            <p className="eyebrow">Consulta de solo lectura</p>
+            <h1 id="page-title">Registro físico</h1>
+            <p className="page-description">Recorre la ubicación física de los registros y consulta el detalle de cada posición ocupada.</p>
+          </div>
+          {physicalLoading && <p className="registry-message" role="status">Cargando libros y posiciones...</p>}
+          {physicalError && <div className="registry-message registry-error" role="alert">{physicalError}</div>}
+          {!physicalLoading && !physicalError && physicalBooks.length === 0 && <div className="registry-message">Todavía no hay libros disponibles en el registro físico.</div>}
+          {physicalBooks.length > 0 && (
+            <>
+              <section className="registry-selectors" aria-label="Ubicación del registro">
+                <label>Libro<select value={selectedBook?.id ?? ""} onChange={(event) => { const id = Number(event.target.value); const next = physicalBooks.find((book) => book.id === id); setSelectedBookId(id); setSelectedVolumeId(next?.volumes[0]?.id ?? null); setSelectedFolioNumber(next?.volumes[0]?.folios[0]?.number ?? null); setSelectedPositionId(null); }}>
+                  {physicalBooks.map((book) => <option key={book.id} value={book.id}>{book.year}</option>)}
+                </select></label>
+                <label>Tomo<select value={selectedVolume?.id ?? ""} onChange={(event) => { const id = Number(event.target.value); const next = selectedBook?.volumes.find((volume) => volume.id === id); setSelectedVolumeId(id); setSelectedFolioNumber(next?.folios[0]?.number ?? null); setSelectedPositionId(null); }}>
+                  {(selectedBook?.volumes ?? []).map((volume) => <option key={volume.id} value={volume.id}>Tomo {volume.number}</option>)}
+                </select></label>
+                <label>Folio<select value={selectedFolio?.number ?? ""} onChange={(event) => { setSelectedFolioNumber(Number(event.target.value)); setSelectedPositionId(null); }}>
+                  {(selectedVolume?.folios ?? []).map((folio) => <option key={folio.number} value={folio.number}>Folio {folio.number}</option>)}
+                </select></label>
+              </section>
+              {selectedFolio ? (
+                <div className="registry-layout">
+                  <section className="positions-panel" aria-labelledby="positions-title">
+                    <div className="panel-heading"><div><p className="card-kicker">Tomo {selectedVolume?.number}</p><h2 id="positions-title">Folio {selectedFolio.number}</h2></div><span className="position-count">{selectedFolio.positions.length} posiciones</span></div>
+                    <div className="position-legend"><span><i className="legend-dot occupied-dot" /> Ocupada</span><span><i className="legend-dot free-dot" /> Libre</span></div>
+                    <div className="position-grid">
+                      {selectedFolio.positions.map((position) => <button type="button" key={position.id} className={"position-cell " + (position.occupied ? "position-occupied" : "position-free") + (selectedPositionId === position.id ? " position-selected" : "")} aria-pressed={selectedPositionId === position.id} onClick={() => setSelectedPositionId(position.id)}><span>{position.number}</span><small>{position.occupied ? "Ocupada" : "Libre"}</small></button>)}
+                    </div>
+                  </section>
+                  <aside className="position-detail-panel" aria-live="polite">
+                    <p className="card-kicker">Detalle de posición</p>
+                    {!selectedPositionId && <p className="detail-placeholder">Selecciona una posición para consultar su estado.</p>}
+                    {positionLoading && <p className="detail-placeholder">Consultando posición...</p>}
+                    {positionError && <p className="registry-error" role="alert">{positionError}</p>}
+                    {!positionLoading && positionDetail?.occupied === false && <p className="free-detail">Posición libre</p>}
+                    {!positionLoading && positionDetail?.occupied && positionDetail.person && positionDetail.report && positionDetail.location && (
+                      <><span className="detail-status">Posición ocupada</span><h2>{positionDetail.person.full_name}</h2><dl className="detail-list">
+                        <div><dt>Tipo</dt><dd>{/TEACH|PROF/i.test(positionDetail.person.type) ? "Profesor" : "Cursista"}</dd></div>
+                        <div><dt>Correlativo en el informe</dt><dd>{positionDetail.person.sequence_number}</dd></div>
+                        <div><dt>Actividad / informe</dt><dd>{positionDetail.report.title}</dd></div>
+                        <div><dt>Curso académico</dt><dd>{positionDetail.report.academic_year}</dd></div>
+                        <div><dt>Ubicación física</dt><dd>Libro {positionDetail.location.book_year} · Tomo {positionDetail.location.volume_number} · Folio {positionDetail.location.folio_number} · Posición {positionDetail.location.position_number}</dd></div>
+                      </dl></>)}
+                  </aside>
+                </div>
+              ) : <div className="registry-message">El tomo seleccionado todavía no contiene folios.</div>}
+            </>
+          )}
+          <button className="text-button registry-back" type="button" onClick={() => { setActiveSection("Inicio"); setSelectedPositionId(null); }}>Volver a Inicio</button>
+        </section>
+      ) : activeSection === "Configuración" ? (
         <section className="page-content" aria-labelledby="page-title">
           <div className="page-heading">
             <p className="eyebrow">Preferencias y seguridad</p>

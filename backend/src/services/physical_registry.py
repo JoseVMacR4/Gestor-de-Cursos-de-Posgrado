@@ -5,7 +5,15 @@ from datetime import date
 from sqlalchemy import select
 from sqlalchemy.orm import Session, selectinload
 
-from backend.src.models import Book, Folio, FolioSlot, Volume
+from backend.src.models import (
+    Book,
+    Folio,
+    FolioEntry,
+    FolioSlot,
+    Report,
+    ReportPerson,
+    Volume,
+)
 from backend.src.services.volume_service import create_volume_in_transaction
 
 
@@ -62,6 +70,7 @@ def get_physical_registry(session: Session) -> list[dict]:
                             "number": folio.folio_number,
                             "positions": [
                                 {
+                                    "id": slot.id,
                                     "number": slot.slot_number,
                                     "occupied": slot.entry is not None,
                                 }
@@ -85,3 +94,62 @@ def get_physical_registry(session: Session) -> list[dict]:
         }
         for book in books
     ]
+
+
+def get_physical_position_detail(
+    session: Session,
+    position_id: int,
+) -> dict | None:
+    """Devuelvo el detalle permitido de una posición física, sin datos sensibles."""
+    position = session.scalar(
+        select(FolioSlot)
+        .options(
+            selectinload(FolioSlot.folio)
+            .selectinload(Folio.volume)
+            .selectinload(Volume.book),
+            selectinload(FolioSlot.entry).selectinload(FolioEntry.person),
+            selectinload(FolioSlot.entry).selectinload(FolioEntry.report),
+        )
+        .where(FolioSlot.id == position_id)
+    )
+
+    if position is None:
+        return None
+
+    detail = {
+        "id": position.id,
+        "occupied": position.entry is not None,
+    }
+
+    # Una posición libre no tiene información personal ni datos de informe.
+    if position.entry is None:
+        return detail
+
+    entry = position.entry
+    person: ReportPerson = entry.person
+    report: Report = entry.report
+    folio = position.folio
+    volume = folio.volume
+    book = volume.book
+
+    # Construyo una lista permitida de campos; nunca serializo los modelos.
+    detail.update(
+        {
+            "person": {
+                "full_name": person.full_name,
+                "type": person.person_type,
+                "sequence_number": person.sequence_number,
+            },
+            "report": {
+                "title": report.title,
+                "academic_year": report.academic_year,
+            },
+            "location": {
+                "book_year": book.year,
+                "volume_number": volume.volume_number,
+                "folio_number": folio.folio_number,
+                "position_number": position.slot_number,
+            },
+        }
+    )
+    return detail
