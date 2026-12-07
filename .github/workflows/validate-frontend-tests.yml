@@ -67,3 +67,15 @@ jobs:
       - name: Compilar frontend
         working-directory: frontend
         run: npm run build
+
+      # Conservo el informe y las evidencias de Playwright para revisar fallos en CI.
+      - name: Publicar informe E2E
+        if: always()
+        uses: actions/upload-artifact@v6
+        with:
+          name: frontend-playwright-report
+          path: |
+            frontend/playwright-report/
+            frontend/test-results/
+          if-no-files-found: ignore
+          retention-days: 7
