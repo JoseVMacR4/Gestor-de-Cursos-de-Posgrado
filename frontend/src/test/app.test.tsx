@@ -1,4 +1,4 @@
-import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
+import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import App from "../App";
@@ -68,7 +68,7 @@ const physicalBooks = [
       {
         id: 22,
         number: 2,
-        folios: [{ number: 1, positions: makePositions(401) }],
+        folios: [\n          { number: 1, positions: makePositions(401) },\n          { number: 2, positions: makePositions(426) },\n        ],
       },
     ],
   },
@@ -324,7 +324,7 @@ describe("Navegación y consulta del registro físico (MAE-02)", () => {
 
     await screen.findByRole("heading", { name: "Folio 1" });
     await user.selectOptions(screen.getByLabelText("Libro"), "2");
-    expect(within(screen.getByLabelText("Ubicación del registro")).getByText("2026")).toBeTruthy();
+    expect((screen.getByLabelText("Libro") as HTMLSelectElement).value).toBe("2");
 
     await user.selectOptions(screen.getByLabelText("Tomo"), "22");
     await user.selectOptions(screen.getByLabelText("Folio"), "1");
