@@ -1,7 +1,7 @@
 # Matriz de trazabilidad del proyecto
 
 **Fecha de revisión:** 7 de diciembre de 2026  
-**Base revisada:** `main` en `3d9cf88df6a8067b477becb943e1b4fd4870108d`, más `feature/inf-01-cr03-docx-import` en `e51b37977725bb626853b55fbf77ec7bde3c684e` (validación CI satisfactoria).  
+**Base revisada:** `main` en `3d9cf88df6a8067b477becb943e1b4fd4870108d`, más `feature/inf-01-cr03-docx-import` en `2ebbaa6e571d985d28895a6570f2255203c7ac38` (validación CI satisfactoria).  
 **Propósito:** relacionar las partidas del presupuesto con requisitos, implementación, pruebas y documentación. Esta matriz refleja evidencias localizadas en el repositorio; no sustituye una prueba funcional de aceptación.
 
 ## Estados utilizados
