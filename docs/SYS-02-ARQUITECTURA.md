@@ -1,6 +1,6 @@
 # SYS-02 — Arquitectura de la aplicación
 
-**Estado:** Propuesta para aprobación  
+**Estado:** Arquitectura aprobada; infraestructura parcialmente implementada. Aceptación integral de producción/escritorio/empaquetado pendiente de verificación.  
 **Fase:** 1  
 **Prioridad:** Alta  
 **Dependencia:** SYS-01 — Modelo de datos  
@@ -72,7 +72,7 @@ Responsabilidades:
 - Comunicarse con el backend mediante solicitudes HTTP.
 - Mostrar los resultados y errores devueltos por la API.
 
-La navegación utilizará React Router.
+La navegación entre vistas deberá mantener una selección coherente y permitir recargar rutas internas en producción. La librería concreta de enrutamiento deberá confirmarse en el frontend real; no se da por instalada una dependencia que no figure en el manifiesto.
 
 En producción, las rutas internas deberán funcionar correctamente incluso cuando se recargue una página.
 
@@ -202,21 +202,36 @@ docs/
 
 La estructura definitiva respetará los archivos y directorios ya existentes en el repositorio. No se eliminarán ni moverán componentes de SYS-01 sin una justificación y aprobación específicas.
 
+### Estado actual de la implementación
+
+La tabla distingue los elementos ya respaldados por el repositorio de los que requieren una prueba de aceptación específica. No marcar SYS-02 como completamente aceptado hasta verificar el ciclo completo en un entorno Windows limpio.
+
+| Criterio | Estado documental |
+|---|---|
+| FastAPI y ciclo de vida de recursos | Implementado en `backend/src/api/app.py`; inicializa SQLite/migraciones y limpia sesiones y motor al cerrar lifespan. |
+| API loopback y puerto dinámico | Infraestructura existente; la verificación integral del arranque empaquetado queda pendiente. |
+| Comunicación frontend/API | Parcialmente implementada; MAE-02 consume la API local. |
+| Frontend compilado | Compilación TypeScript/Vite verificada en CI. |
+| pywebview y ciclo completo de escritorio | Infraestructura presente; falta prueba de aceptación de inicio/cierre empaquetado. |
+| Empaquetado PyInstaller y distribución portable | Pendiente de validar como producto distribuible. |
+| Funcionamiento offline en equipo limpio | Requisito aprobado; falta evidencia de aceptación del paquete final. |
+| Pruebas automatizadas frontend | Pendiente; ver `docs/PRUEBAS-FRONTEND.md`. |
+
 ## 13. Criterios de aceptación
 
-SYS-02 se considerará implementado cuando:
+SYS-02 se considerará aceptado integralmente cuando:
 
-- [ ] El backend FastAPI pueda iniciarse correctamente.
+- [x] El backend FastAPI pueda iniciarse correctamente en el entorno de desarrollo verificado.
 - [ ] El servidor escuche exclusivamente en `127.0.0.1`.
 - [ ] Se gestione un puerto disponible sin condiciones de carrera.
-- [ ] El frontend React pueda comunicarse con la API.
+- [x] El frontend React pueda comunicarse con la API en el flujo local de MAE-02.
 - [ ] FastAPI sirva el frontend compilado en producción.
 - [ ] La navegación interna funcione después de recargar una ruta.
 - [ ] pywebview abra correctamente la aplicación.
 - [ ] El cierre de la ventana detenga el backend ordenadamente.
 - [ ] Las conexiones de base de datos se liberen correctamente.
 - [ ] Los recursos necesarios estén disponibles sin conexión a Internet.
-- [ ] Existan pruebas automatizadas para los componentes y su integración.
+- [ ] Existan pruebas automatizadas para los componentes y su integración (pendiente de instrumentar y ejecutar).
 - [ ] La documentación describa cómo desarrollar, ejecutar y empaquetar la aplicación.
 
 ## 14. Fuera del alcance de SYS-02
@@ -234,4 +249,4 @@ Estos elementos se abordarán en sus respectivos requisitos.
 
 ---
 
-**Resultado esperado:** una arquitectura funcional que permita ejecutar el sistema como aplicación de escritorio, con frontend y backend integrados, persistencia local y funcionamiento completamente offline.
+**Resultado esperado:** una arquitectura que permita ejecutar el sistema como aplicación de escritorio, con frontend y backend integrados, persistencia local y funcionamiento completamente offline. La aprobación de la arquitectura y la existencia de infraestructura no sustituyen la aceptación del ejecutable final; esa evidencia queda pendiente de SYS-05 y pruebas de escritorio.

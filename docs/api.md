@@ -79,3 +79,32 @@ Valores de `person.type`:
 | `404` | El identificador de posición no existe. |
 
 Estas rutas no permiten crear, editar, eliminar, anular, reasignar ni reutilizar posiciones. Una posición libre no revela información de personas o informes.
+
+
+## Estado del servidor
+
+### Comprobar disponibilidad local
+
+- **Método:** GET
+- **Ruta:** /api/health
+- **Autenticación:** no requerida.
+- **Respuesta correcta:**
+
+~~~json
+{
+  "status": "ok"
+}
+~~~
+
+Este endpoint confirma que FastAPI está respondiendo. No garantiza por sí solo que todos los módulos funcionales estén disponibles.
+
+## Autenticación local
+
+Las rutas de autenticación documentadas e implementadas se describen en [docs/SYS-03-SEGURIDAD.md](SYS-03-SEGURIDAD.md). Incluyen estado, configuración inicial, inicio y cierre de sesión, recuperación y cambio de contraseña. Las rutas protegidas requieren una sesión local válida.
+
+## Alcance y limitaciones
+
+- Las rutas de MAE-02 son exclusivamente de consulta.
+- No existe API CRUD para mantener manualmente libros, tomos, folios o posiciones.
+- Las rutas de importación, registro, consulta y edición de informes todavía no están expuestas como flujo funcional completo.
+- La API no debe exponerse fuera de 127.0.0.1 ni depender de servicios remotos.

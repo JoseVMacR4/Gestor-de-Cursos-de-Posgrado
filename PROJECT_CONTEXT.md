@@ -4,7 +4,7 @@
 >
 > Propósito: permitir que cualquier modelo o desarrollador retome el proyecto conociendo qué se decidió, qué se implementó, qué está pendiente y cuáles son las reglas que no deben alterarse.
 >
-> **Nota sobre el estado (2026-12-07):** SYS-01, SYS-02, SYS-03 y MAE-01 están implementados, probados e integrados en `main`. La especificación funcional de MAE-02 fue aprobada y documentada en la rama `docs/mae-02-specification`; su implementación sigue pendiente y no se ha integrado en `main`.
+> **Nota sobre el estado (2026-12-07):** SYS-01, SYS-03, MAE-01 y MAE-02 están implementados, validados en el alcance documentado e integrados en `main`. SYS-02 cuenta con infraestructura de arquitectura local implementada; la aceptación integral de escritorio/producción/empaquetado offline sigue pendiente de evidencias específicas. La aplicación dispone de autenticación local y consulta del registro físico; las funcionalidades de informes, respaldos, certificados y distribución final continúan pendientes o parciales según la matriz de trazabilidad.
 
 ---
 
@@ -98,9 +98,9 @@ El servidor Uvicorn se ejecuta en loopback (`127.0.0.1`) con puerto local reserv
 - **Ramas de trabajo relevantes:** `feature/sys-02-architecture`, `feature/sys-03-security` y `feature/mae-01-auto-physical-registry` (todas integradas en `main`).
 - **Integración de SYS-03:** PR #5, merge commit `8cd4baa9f50a1092326a6517a47d6cddfa63d5ca`.
 - **Integración de MAE-01:** PR #9, merge commit `c14829bbb304f18cb8f77322c9b61d65707bbd1c`.
-- **Estado de `main`:** SYS-01, SYS-02, la interfaz base, SYS-03 y MAE-01 están integrados; también está integrado el flujo de GitHub Actions para validar MAE-01.
+- **Estado de `main`:** SYS-01, la infraestructura SYS-02, la interfaz base, SYS-03, MAE-01 y MAE-02 están integrados. También están integrados los workflows de validación de MAE-01 y MAE-02.
 - **Estado local:** no se ha verificado una copia local durante esta actualización documental.
-- **Estado de arquitectura:** SYS-02 implementado y validado.
+- **Estado de arquitectura:** infraestructura SYS-02 implementada parcialmente; no declarar aceptación integral hasta verificar arranque de escritorio, producción, cierre, empaquetado y operación offline en equipo limpio.
 
 ### 2.1 Qué está aprobado
 
@@ -116,19 +116,21 @@ El servidor Uvicorn se ejecuta en loopback (`127.0.0.1`) con puerto local reserv
 
 La última ejecución de GitHub Actions (`46488609620`) terminó correctamente: 43 pruebas aprobadas, 0 fallidas; instalación de dependencias y verificación de sintaxis Python también correctas. [Consultar CI](https://github.com/JoseVMacR4/Gestor-de-Cursos-de-Posgrado/actions/runs/46488609620).
 
-**SYS-02 — Arquitectura backend y escritorio:** implementada e integrada en `main`. Incluye ciclo de vida FastAPI, persistencia SQLite, servidor local Uvicorn, coordinación del escritorio con pywebview y scaffold React/Vite. La validación CI de SYS-02 terminó correctamente en sus jobs backend y frontend.
+**SYS-02 — Arquitectura backend y escritorio:** infraestructura implementada e integrada en `main`: FastAPI, SQLite, servidor local Uvicorn y frontend React/Vite; existe infraestructura de escritorio pywebview. La aceptación integral permanece pendiente de evidencias sobre ejecución de producción, ciclo completo de escritorio, cierre ordenado, empaquetado PyInstaller y funcionamiento offline en un entorno limpio. La compilación frontend no equivale a pruebas de interacción.
 
 **SYS-03 — Seguridad y login local:** implementado, validado e integrado en `main` mediante el PR #5. Incluye cuenta administradora única, Argon2id, setup/login/logout, cambio y recuperación de contraseña, sesiones en memoria, limitación de intentos, auditoría y protección de peticiones loopback. El backend pasó 104 pruebas y el frontend compiló correctamente en CI; el detalle se encuentra en `docs/SYS-03-SEGURIDAD.md`.
 
-**MAE-01 — Registro físico anual:** implementado e integrado en `main` mediante el PR #9; validado en GitHub Actions mediante el flujo incorporado por el PR #11. La ejecución #47847139149 terminó correctamente: 3 pruebas específicas MAE-01 y 107 pruebas del backend aprobadas, con 3 advertencias deprecadas. **Pendiente:** implementación de MAE-02 conforme a la especificación aprobada y los requerimientos de fases posteriores.
+**MAE-01 — Registro físico anual:** implementado e integrado en `main` mediante PR #9; validado en GitHub Actions mediante PR #11. La ejecución #47847139149 aprobó 3 pruebas específicas y 107 pruebas backend, con 3 advertencias deprecadas. La inicialización automática crea el libro del año y su primer tomo; no ofrece CRUD manual.
+
+**MAE-02 — Consulta de folios y posiciones:** implementado e integrado en `main` mediante PR #14 (merge commit `21ff61fa0a96725774521b612e7cd77d4accd06e`). Incluye navegación Libro → Tomo → Folio → Posición, consulta autenticada y de solo lectura, detalle de posiciones ocupadas y protección de datos personales. La validación de CI reportada para MAE-02 pasó; las pruebas de interacción automatizadas del frontend siguen pendientes.
 
 ### 2.3 Qué está en curso
 
-SYS-03 y MAE-01 están terminados, validados e integrados en `main` mediante los PR #5 y #9, respectivamente. El flujo CI de MAE-01 también está integrado mediante el PR #11.
+No se registra una implementación funcional en curso dentro de `main` al momento de esta revisión. Los requerimientos INF-01 a INF-04, SYS-04 y los requerimientos CER/SYS-05 permanecen pendientes o parcialmente preparados según la matriz de trazabilidad. La siguiente tarea funcional prevista es INF-01, después de revisar la muestra CR-03 y los avances de dominio ya existentes.
 
 ### 2.4 Qué está pendiente
 
-- **Fase 1 — entrega 10/12/2026:** `SYS-01` Modelo de datos, `SYS-02` Arquitectura del Proyecto y `SYS-03` Seguridad y Login Local están implementados y validados. `MAE-01` está implementado e integrado en `main` mediante el PR #9. GitHub Actions, en la ejecución [#47847139149](https://github.com/JoseVMacR4/Gestor-de-Cursos-de-Posgrado/actions/runs/47847139149), aprobó las 3 pruebas específicas y las 107 pruebas del backend (3 advertencias deprecadas, 0 fallos). El flujo se incorporó mediante el PR #11. `MAE-02` tiene especificación funcional aprobada y documentada en `docs/MAE-02-CONSULTA-FOLIOS-POSICIONES.md`; su implementación y pruebas siguen pendientes.
+- **Fase 1 — entrega 10/12/2026:** `SYS-01`, `SYS-03`, `MAE-01` y `MAE-02` están implementados e integrados en `main` en el alcance descrito en sus documentos. `SYS-02` tiene infraestructura implementada, pero su aceptación integral de escritorio y distribución aún requiere pruebas específicas. MAE-02 se integró mediante PR #14, merge commit `21ff61fa0a96725774521b612e7cd77d4accd06e`; CI específica y suite backend reportadas como satisfactorias. Las pruebas de interacción del frontend todavía no están configuradas.
 - **Fase 2 — entrega 11/01/2027:** `INF-01` Importar Informe Final (`.docx`); `INF-02` Registrar Informe Final; `INF-03` Mostrar Informe Final; `INF-04` Editar Informe Final; `SYS-04` Motor de Respaldo Local.
 - **Fase 3 — entrega 29/01/2027:** `CER-01` Motor de Generación PDF de Certificados; `CER-02` Gestión de Datos y Firmas; `CER-03` Exportación Masiva; `SYS-05` Empaquetado y Distribución.
 
@@ -358,8 +360,17 @@ Cualquier cambio en estos elementos requiere seguir el protocolo de aprobación 
 
 ### Próxima acción conocida
 
-Continuar con la implementación de `MAE-02` conforme a `docs/MAE-02-CONSULTA-FOLIOS-POSICIONES.md`. La especificación fue aprobada el 2026-12-07. Antes de modificar código, inspeccionar las rutas, esquemas, componentes y pruebas reales del repositorio; implementar solo consultas autenticadas y de solo lectura. MAE-01 ya está integrado en `main` mediante el PR #9.
+Siguiente requerimiento funcional pendiente: `INF-01 — Importar Informe Final`, previa revisión de la muestra CR-03 y de los criterios del presupuesto. Antes de implementarlo, verificar los avances parciales existentes en `report_service.py` y modelos de informes; no asumir que el flujo de importación está implementado.
 
 ---
 
 **Fin de PROJECT_CONTEXT.**
+
+
+## 7. Matriz de estado y criterio de finalización
+
+La matriz detallada se mantiene en [`docs/MATRIZ-TRAZABILIDAD.md`](docs/MATRIZ-TRAZABILIDAD.md). Un requerimiento solo se considera terminado cuando su implementación está integrada, los criterios aplicables están verificados y existe evidencia de pruebas. La compilación del frontend acredita construcción estática, no interacción ni recorridos de usuario.
+
+## 8. Estrategia de pruebas frontend
+
+La estrategia aprobada para planificar pruebas se describe en [`docs/PRUEBAS-FRONTEND.md`](docs/PRUEBAS-FRONTEND.md). En el estado actual, `frontend/package.json` solo declara scripts `dev`, `build` y `preview`; no contiene Vitest, React Testing Library, MSW ni Playwright. Por tanto, no se deben afirmar pruebas automatizadas de componentes, integración o E2E hasta incorporarlas y ejecutarlas.

@@ -3,7 +3,8 @@
 **Proyecto:** Gestor de Cursos de Posgrado  
 **Versión de especificación:** 1.0  
 **Fecha:** 2026-12-07  
-**Estado:** ESPECIFICACIÓN APROBADA; implementación pendiente.
+**Estado:** IMPLEMENTADO, VALIDADO E INTEGRADO EN `main` (PR #14; merge commit `21ff61fa0a96725774521b612e7cd77d4accd06e`).
+**Última actualización:** 2026-12-07.
 
 ## 1. Objetivo
 
@@ -69,18 +70,18 @@ La presentación visual concreta (tabla, cuadrícula, panel lateral o modal) se 
 
 ## 6. Criterios de aceptación
 
-- [ ] Se listan los libros disponibles y se puede seleccionar cada uno.
-- [ ] Se muestran los tomos correspondientes al libro seleccionado.
-- [ ] Cada tomo presenta exactamente 200 folios.
-- [ ] Cada folio presenta exactamente 25 posiciones.
-- [ ] El estado ocupado/libre coincide con las asignaciones reales de SQLite.
-- [ ] El detalle de una posición ocupada identifica persona, tipo, correlativo, informe, curso académico y ubicación completa.
-- [ ] El detalle no expone el carné de identidad ni datos personales innecesarios.
-- [ ] Una posición libre no muestra datos de persona o informe.
-- [ ] La navegación entre niveles funciona correctamente.
-- [ ] Las consultas requieren una sesión autenticada.
-- [ ] Ninguna operación de MAE-02 altera los datos persistidos.
-- [ ] La funcionalidad funciona sin conexión a Internet.
+- [x] Se listan los libros disponibles y se puede seleccionar cada uno.
+- [x] Se muestran los tomos correspondientes al libro seleccionado.
+- [x] Cada tomo presenta exactamente 200 folios.
+- [x] Cada folio presenta exactamente 25 posiciones.
+- [x] El estado ocupado/libre coincide con las asignaciones reales de SQLite.
+- [x] El detalle de una posición ocupada identifica persona, tipo, correlativo, informe, curso académico y ubicación completa.
+- [x] El detalle no expone el carné de identidad ni datos personales innecesarios.
+- [x] Una posición libre no muestra datos de persona o informe.
+- [x] La navegación entre niveles funciona correctamente.
+- [x] Las consultas requieren una sesión autenticada.
+- [x] Ninguna operación de MAE-02 altera los datos persistidos.
+- [x] La funcionalidad funciona sin conexión a Internet.
 
 ## 7. Pruebas previstas
 
@@ -93,15 +94,14 @@ La presentación visual concreta (tabla, cuadrícula, panel lateral o modal) se 
 - Comprobar que las consultas no modifican el estado de la base de datos.
 
 ### Frontend
-- Navegación Libro → Tomo → Folio → Posición.
-- Visualización de los estados ocupado y libre.
-- Presentación correcta del detalle de una posición ocupada.
-- Estado de posición libre sin información adicional.
-- Manejo de errores y estados de carga/vacío de la consulta.
+- La interfaz de navegación y consulta está implementada en `frontend/src/App.tsx` y `frontend/src/styles.css`.
+- La revisión local del usuario confirmó el funcionamiento visible del bloque.
+- No existen todavía pruebas automatizadas de interacción/componentes frontend; la compilación de Vite/TypeScript no sustituye esas pruebas.
+- Se propone cubrir navegación Libro → Tomo → Folio → Posición, estados ocupado/libre, detalle, carga, vacío y errores con la estrategia de `docs/PRUEBAS-FRONTEND.md`.
 
-## 8. Archivos y áreas previstos
+## 8. Archivos implementados
 
-La implementación deberá revisar y, si corresponde, modificar:
+La implementación integrada utiliza los siguientes archivos y áreas:
 
 - `backend/src/api/routes/physical_registry.py`
 - `backend/src/services/physical_registry.py`
@@ -110,7 +110,7 @@ La implementación deberá revisar y, si corresponde, modificar:
 - Pruebas frontend.
 - Documentación de MAE-02 y el contexto del proyecto.
 
-Los nombres concretos de archivos frontend y de esquemas se confirmarán inspeccionando el árbol real antes de implementar. Esta especificación no presupone rutas que aún no hayan sido verificadas.
+Los archivos indicados fueron contrastados con el árbol de `main` durante la actualización documental.
 
 ## 9. Fuera del alcance
 
@@ -123,13 +123,15 @@ Los nombres concretos de archivos frontend y de esquemas se confirmarán inspecc
 - Incorporar el módulo de Cursos como área independiente.
 - Crear módulos independientes de Profesores o Cursistas.
 
-## 10. Plan de trabajo
+## 10. Implementación, pruebas e integración
 
-1. Aprobar esta especificación y registrar la decisión.
-2. Inspeccionar las rutas, esquemas, componentes y pruebas existentes para concretar los archivos de implementación.
-3. Implementar consultas backend y pruebas.
-4. Implementar la interfaz de consulta y pruebas frontend.
-5. Actualizar la documentación técnica y ejecutar las validaciones correspondientes.
-6. Abrir PR para revisión del usuario.
+- Backend: `backend/src/services/physical_registry.py` y `backend/src/api/routes/physical_registry.py`.
+- API: `GET /api/physical-registry/books` y `GET /api/physical-registry/positions/{position_id}`; ambas requieren autenticación.
+- Frontend: `frontend/src/App.tsx` y `frontend/src/styles.css`.
+- Pruebas backend: `tests/backend/test_physical_registry.py` y pruebas de API en `tests/backend/test_api.py`.
+- CI: workflow específico MAE-02, con ejecución reportada satisfactoria; también se verificaron suite backend, compilación TypeScript/Vite y validaciones de MAE-01/SYS-01.
+- Validación manual: el usuario ejecutó la aplicación local y revisó el bloque de interfaz.
+- Limitación pendiente: no hay pruebas automatizadas de interacción frontend. La estrategia está documentada en `docs/PRUEBAS-FRONTEND.md`.
+- Integración: PR #14, merge commit `21ff61fa0a96725774521b612e7cd77d4accd06e`.
 
-La aprobación de esta especificación autoriza preparar y ejecutar el trabajo de MAE-02 conforme a este alcance, pero no equivale a que la funcionalidad esté implementada o validada. La integración en `main` requiere revisión y aprobación expresa del usuario.
+La funcionalidad MAE-02 está implementada en el alcance aprobado y es de solo lectura. Las mejoras de pruebas frontend son una tarea de calidad posterior; no alteran el estado de integración actual.
