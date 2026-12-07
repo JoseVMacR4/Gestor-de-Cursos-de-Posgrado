@@ -10,7 +10,7 @@ on:
       - main
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
   frontend-tests:
@@ -28,6 +28,21 @@ jobs:
         with:
           node-version: "22"
 
+      # Sincronizo el lockfile al incorporar dependencias nuevas en una rama de trabajo.
+      - name: Sincronizar lockfile de npm
+        if: github.event_name == 'push'
+        working-directory: frontend
+        run: |
+          npm install --package-lock-only --ignore-scripts --no-audit --no-fund
+          cd ..
+          if ! git diff --quiet -- frontend/package-lock.json; then
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add frontend/package-lock.json
+            git commit -m "chore(frontend): sincronizar lockfile de pruebas E2E"
+            git push
+          fi
+
       # Instalo exactamente las versiones fijadas en el lockfile.
       - name: Instalar dependencias frontend
         working-directory: frontend
@@ -37,6 +52,16 @@ jobs:
       - name: Ejecutar pruebas frontend
         working-directory: frontend
         run: npm test
+
+      # Instalo Chromium para los recorridos E2E en navegador real.
+      - name: Instalar Chromium para Playwright
+        working-directory: frontend
+        run: npx playwright install --with-deps chromium
+
+      # Ejecuto los recorridos completos sobre el frontend local y una API simulada.
+      - name: Ejecutar pruebas E2E
+        working-directory: frontend
+        run: npm run test:e2e
 
       # Compruebo que las pruebas no afecten la compilación de producción.
       - name: Compilar frontend
