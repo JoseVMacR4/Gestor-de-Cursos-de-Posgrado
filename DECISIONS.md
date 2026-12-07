@@ -5,6 +5,7 @@
 - **Cobertura:** configuración inicial de cuenta, autenticación, navegación del registro físico Libro → Tomo → Folio, detalle de posiciones ocupadas/libres y cambio de contraseña. Las respuestas de API se simulan en el navegador; no se inicia FastAPI ni se accede a bases de datos personales.
 - **CI:** instalar Chromium, ejecutar `npm run test:e2e`, mantener `npm test` y `npm run build`. El lockfile se sincroniza en la rama de trabajo y se conserva mediante commit automatizado del workflow.
 - **Restricciones:** no modificar código de producción, reglas de negocio ni runtime; Playwright y Chromium no se distribuyen con la aplicación. No se requieren servicios remotos para ejecutar la aplicación ni las pruebas, salvo la descarga inicial de dependencias/navegador durante CI.
+- **Entorno CI:** fijado en Ubuntu 24.04 porque Playwright 1.56.1 no admite el Ubuntu 26.04 ofrecido por `ubuntu-latest` en esta fecha. El lockfile queda versionado y el workflow conserva permisos `contents: read`.
 - **Estado:** IMPLEMENTADO EN `feature/frontend-playwright-e2e`; pendiente de validación CI y revisión del usuario.
 - **Aprobada por:** Usuario.
 - **Fecha de aprobación:** 2026-12-07.
