@@ -48,9 +48,9 @@ La prueba `smoke.test.tsx` verifica además que la infraestructura renderiza un 
 
 Los casos de esta suite son pruebas de interfaz con API simulada; no equivalen a pruebas E2E en navegador ni validan el backend real.
 
-## 3.1 Cobertura funcional adicional prevista
+### Cobertura funcional adicional prevista
 
-#### 3.1 Acceso y sesión (SYS-03)
+#### Acceso y sesión (SYS-03)
 
 - Mostrar la configuración inicial cuando no existe una cuenta.
 - Validar campos obligatorios y contraseña mínima de 8 caracteres.
@@ -59,7 +59,7 @@ Los casos de esta suite son pruebas de interfaz con API simulada; no equivalen a
 - Mostrar errores de credenciales, bloqueo temporal y sesión no válida sin exponer información sensible.
 - Verificar que el frontend no persiste contraseñas ni tokens en localStorage o sessionStorage.
 
-### 3.2 Consulta del registro físico (MAE-02)
+#### Consulta del registro físico (MAE-02)
 
 - Cargar libros y mostrar estados de carga, vacío y error.
 - Seleccionar libro y mostrar sus tomos.
@@ -73,7 +73,7 @@ Los casos de esta suite son pruebas de interfaz con API simulada; no equivalen a
 - Ante HTTP 401, gestionar el estado de sesión de forma clara.
 - Comprobar que la interfaz no ofrece acciones de alta, edición, eliminación o reasignación del registro físico.
 
-### 3.3 Accesibilidad y robustez
+#### Accesibilidad y robustez
 
 - Controles interactivos accesibles por teclado.
 - Etiquetas asociadas a campos.
