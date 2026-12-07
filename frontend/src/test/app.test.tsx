@@ -10,10 +10,12 @@ type AuthStatus = {
 };
 
 function jsonResponse(body: unknown, status = 200) {
-  return new Response(JSON.stringify(body), {
+  return {
+    ok: status >= 200 && status < 300,
     status,
-    headers: { "Content-Type": "application/json" },
-  });
+    json: async () => body,
+    headers: { get: () => null },
+  } as Response;
 }
 
 const authenticatedStatus: AuthStatus = {
