@@ -1,10 +1,13 @@
 # Manual de usuario — Gestor de Cursos de Posgrado
 
-**Versión del documento:** 0.1  
+**Versión del documento:** 0.2  
 **Fecha:** 7 de diciembre de 2026  
 **Funcionalidad documentada:** Consulta del registro físico (MAE-02)
 
 ## Índice
+
+8. [Preguntas frecuentes](#8-preguntas-frecuentes)
+9. [Versión y alcance del manual](#9-versión-y-alcance-del-manual)
 
 1. [Introducción](#1-introducción)
 2. [Acceso a la aplicación](#2-acceso-a-la-aplicación)
@@ -88,3 +91,30 @@ Para consultar otra ubicación, cambia el libro, tomo o folio y selecciona otra 
 ---
 
 Este manual describe la consulta MAE-02. Las pantallas y los procedimientos de otras funcionalidades se documentarán cuando estén implementados y validados.
+
+
+## 8. Preguntas frecuentes
+
+**¿Puedo crear o borrar un libro, tomo, folio o posición desde esta pantalla?**
+
+No. El registro físico se inicializa automáticamente y la consulta MAE-02 es de solo lectura. No hay controles para crear, editar, borrar, anular ni reasignar posiciones.
+
+**¿Por qué una posición libre no muestra información?**
+
+Porque no tiene una asignación física asociada. La aplicación no debe mostrar datos de personas o informes para una posición libre.
+
+**¿La aplicación necesita Internet para consultar el registro?**
+
+El funcionamiento normal aprobado es local y offline. La interfaz no debe depender de servicios remotos ni de recursos CDN.
+
+**¿Puedo acceder si olvido la contraseña y el código de recuperación?**
+
+El procedimiento de mantenimiento para la pérdida simultánea de ambos elementos no está definido como una opción de usuario. No intentes modificar directamente la base de datos; solicita asistencia de mantenimiento del proyecto.
+
+## 9. Versión y alcance del manual
+
+- Versión del documento: 0.2.
+- Fecha: 7 de diciembre de 2026.
+- Funcionalidad documentada: autenticación local y consulta del registro físico MAE-02.
+- Las secciones de informes, respaldos y certificados se incorporarán cuando esas funciones estén implementadas y validadas.
+- Las capturas de pantalla se añadirán cuando se disponga de capturas verificadas de la versión integrada. No se incluyen imágenes ilustrativas que puedan confundirse con la interfaz real.
