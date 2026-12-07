@@ -16,6 +16,9 @@ MAX_DOCX_BYTES = 10 * 1024 * 1024
 # Reconozco los rótulos impresos en el modelo oficial CR-03.
 FIELD_PATTERNS = (
     ("academic_year", r"CURSO\s+ACAD[EÉ]MICO"),
+    # Uso estos rótulos como separadores, pero no importo sus valores físicos.
+    ("_ignored_book_number", r"LIBRO\s+NO\.?"),
+    ("_ignored_folio_number", r"FOLIO\s+NO\.?"),
     ("ruling", r"DICTAMEN"),
     ("activity_type", r"TIPO\s+DE\s+ACTIVIDAD"),
     ("title", r"T[IÍ]TULO"),
