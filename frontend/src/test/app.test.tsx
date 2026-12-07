@@ -186,7 +186,7 @@ describe("Acceso y autenticación local (SYS-03)", () => {
     await user.type(screen.getByLabelText("Confirmar contraseña"), "OtraClave123");
     await user.click(screen.getByRole("button", { name: "Crear cuenta" }));
 
-    expect(await screen.findByRole("alert")).toHaveTextContent(
+    expect((await screen.findByRole("alert")).textContent).toContain(
       "La confirmación no coincide con la contraseña.",
     );
     expect(fetchMock).not.toHaveBeenCalledWith("/api/auth/setup", expect.anything());
@@ -226,7 +226,7 @@ describe("Acceso y autenticación local (SYS-03)", () => {
     await user.type(screen.getByLabelText("Contraseña"), "incorrecta");
     await user.click(screen.getByRole("button", { name: "Entrar" }));
 
-    expect(await screen.findByRole("alert")).toHaveTextContent(
+    expect((await screen.findByRole("alert")).textContent).toContain(
       "Usuario o contraseña incorrectos.",
     );
   });
@@ -245,7 +245,7 @@ describe("Acceso y autenticación local (SYS-03)", () => {
     await user.type(screen.getByLabelText("Confirmar nueva contraseña"), "NoCoincide123");
     await user.click(screen.getByRole("button", { name: "Restablecer contraseña" }));
 
-    expect(await screen.findByRole("alert")).toHaveTextContent(
+    expect((await screen.findByRole("alert")).textContent).toContain(
       "La confirmación no coincide con la nueva contraseña.",
     );
     expect(fetchMock).not.toHaveBeenCalledWith("/api/auth/recover", expect.anything());
@@ -267,7 +267,7 @@ describe("Acceso y autenticación local (SYS-03)", () => {
     fetchMock.mockImplementation(async () => jsonResponse({ detail: "Servicio no disponible." }, 503));
     render(<App />);
 
-    expect(await screen.findByRole("alert")).toHaveTextContent(
+    expect((await screen.findByRole("alert")).textContent).toContain(
       "No se pudo comprobar el estado de la cuenta local.",
     );
     fetchMock.mockImplementation(async () => jsonResponse(unauthenticatedStatus));
@@ -314,7 +314,7 @@ describe("Navegación y consulta del registro físico (MAE-02)", () => {
     await user.click(screen.getByRole("button", { name: "Inicio" }));
     await user.click(screen.getByRole("button", { name: "Registro físico" }));
 
-    expect(await screen.findByRole("alert")).toHaveTextContent(
+    expect((await screen.findByRole("alert")).textContent).toContain(
       "No se pudo cargar el registro físico.",
     );
   });
@@ -386,7 +386,7 @@ describe("Configuración de la cuenta", () => {
     await user.type(screen.getByLabelText("Confirmar nueva contraseña"), "OtraClave123");
     await user.click(screen.getByRole("button", { name: "Actualizar contraseña" }));
 
-    expect(await screen.findByRole("status")).toHaveTextContent(
+    expect((await screen.findByRole("status")).textContent).toContain(
       "La confirmación no coincide con la contraseña.",
     );
     expect(fetchMock).not.toHaveBeenCalledWith("/api/auth/change-password", expect.anything());
@@ -402,7 +402,7 @@ describe("Configuración de la cuenta", () => {
     await user.type(screen.getByLabelText("Confirmar nueva contraseña"), "ClaveNueva123");
     await user.click(screen.getByRole("button", { name: "Actualizar contraseña" }));
 
-    expect(await screen.findByRole("status")).toHaveTextContent(
+    expect((await screen.findByRole("status")).textContent).toContain(
       "La contraseña se cambió correctamente.",
     );
     const request = fetchMock.mock.calls.find(([url]) => String(url) === "/api/auth/change-password");
