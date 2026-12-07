@@ -119,7 +119,7 @@
 
 - **Rama:** `feature/sys-01-database-model`.
 - **Commit de implementación:** `a2dcd3243873e2bdd027107e7a81466437433038`.
-- **Estado:** IMPLEMENTADO Y VALIDADO EN CI. La implementación se integró posteriormente en `main`; véase la entrada de MAE-02 del 2026-12-07.
+- **Estado:** IMPLEMENTADO, VALIDADO E INTEGRADO EN `main`. El PR y el merge commit no constan en esta entrada histórica.
 
 ---
 
