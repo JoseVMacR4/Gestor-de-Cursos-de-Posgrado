@@ -21,7 +21,7 @@
 - **Validación realizada:** pruebas backend de estructura, ocupación, detalle, posiciones libres, autenticación y ausencia de modificaciones; CI con suite backend y build frontend correctos. El usuario revisó localmente la interfaz. No existen todavía pruebas automatizadas de interacción frontend.
 - **Fuera del alcance:** CRUD del registro físico, edición/registro de informes y personas, exportación/impresión y módulos independientes de Cursos, Profesores o Cursistas.
 - **Documento:** `docs/MAE-02-CONSULTA-FOLIOS-POSICIONES.md`.
-- **Estado actualizado:** IMPLEMENTADO, VALIDADO E INTEGRADO EN main mediante PR #14 (merge commit 21ff61fa0a96725774521b612e7cd77d4accd06e). La aprobación no autoriza integrar cambios en `main` sin revisión y aprobación expresa posterior.
+- **Estado actualizado:** IMPLEMENTADO, VALIDADO E INTEGRADO EN main mediante PR #14 (merge commit 21ff61fa0a96725774521b612e7cd77d4accd06e). La implementación fue revisada y se integró en `main` mediante el PR #14.
 - **Aprobada por:** Usuario.
 - **Fecha de aprobación:** 2026-12-07.
 
