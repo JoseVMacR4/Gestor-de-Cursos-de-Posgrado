@@ -1,7 +1,7 @@
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { http, HttpResponse } from "msw";
+import { delay, http, HttpResponse } from "msw";
 import App from "../App";
 import { server } from "./setup";
 
@@ -346,6 +346,49 @@ describe("Navegación y consulta del registro físico (MAE-02)", () => {
     expect(await screen.findByText("Posición libre")).toBeTruthy();
     expect(screen.queryByText("Ana Pérez")).toBeNull();
     expect(screen.queryByText("Actividad de posgrado de prueba")).toBeNull();
+  });
+
+  it("muestra el error HTTP 404 al consultar una posición inexistente", async () => {
+    server.use(
+      http.get(`${api}/api/physical-registry/positions/:id`, () =>
+        HttpResponse.json({ detail: "La posición solicitada no existe." }, { status: 404 }),
+      ),
+    );
+    const user = userEvent.setup();
+    await openAuthenticatedApp();
+    await user.click(screen.getByRole("button", { name: "Registro físico" }));
+    await screen.findByRole("heading", { name: "Folio 1" });
+    await user.click(screen.getByRole("button", { name: /1 Ocupada/ }));
+
+    expect((await screen.findByRole("alert")).textContent).toContain(
+      "La posición solicitada no existe.",
+    );
+  });
+
+  it("muestra un error de conexión cuando la API no responde", async () => {
+    server.use(
+      http.get(`${api}/api/physical-registry/books`, () => HttpResponse.error()),
+    );
+    const user = userEvent.setup();
+    await openAuthenticatedApp();
+    await user.click(screen.getByRole("button", { name: "Registro físico" }));
+
+    expect(await screen.findByRole("alert")).toBeTruthy();
+  });
+
+  it("mantiene visible el estado de carga mientras espera la respuesta de la API", async () => {
+    server.use(
+      http.get(`${api}/api/physical-registry/books`, async () => {
+        await delay(150);
+        return HttpResponse.json(physicalBooks);
+      }),
+    );
+    const user = userEvent.setup();
+    await openAuthenticatedApp();
+    await user.click(screen.getByRole("button", { name: "Registro físico" }));
+
+    expect(screen.getByText("Cargando libros y posiciones...")).toBeTruthy();
+    expect(await screen.findByRole("heading", { name: "Folio 1" })).toBeTruthy();
   });
 
   it("no ofrece operaciones de modificación del registro físico", async () => {
