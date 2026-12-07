@@ -131,6 +131,22 @@ Todas las rutas siguientes requieren una sesión local autenticada.
 - **Ruta:** `/api/reports/drafts`
 - **Respuesta:** listado de borradores con título, curso académico, estado y cantidades. No devuelve carnés ni datos personales de las personas.
 
+### Recuperar un borrador
+
+- **Método:** GET
+- **Ruta:** `/api/reports/drafts/{report_id}`
+- **Respuesta:** datos generales, profesores, cursistas y visto bueno del borrador indicado. Requiere que el informe siga en estado `DRAFT`.
+- **Errores:** `401` si falta autenticación y `404` si no existe un borrador con ese identificador.
+
+### Actualizar un borrador
+
+- **Método:** PUT
+- **Ruta:** `/api/reports/drafts/{report_id}`
+- **Contenido:** el mismo contrato JSON utilizado para guardar un borrador.
+- **Respuesta:** identificador, estado y cantidades actualizadas; siempre devuelve `physical_assignments_created: 0`.
+- **Restricción:** solo permite actualizar informes en estado `DRAFT`; no modifica libros ni asignaciones físicas.
+- **Errores:** `401` si falta autenticación, `404` si no existe el informe y `409` si ya fue registrado definitivamente.
+
 La numeración interna del informe se guarda de forma continua: primero profesores y después cursistas. El número de participantes se deriva de la cantidad de cursistas. Los campos Libro No. y Folio No. del DOCX no se importan como asignaciones.
 
 ## Alcance y limitaciones
