@@ -45,6 +45,7 @@ def build_cr03(professor_count: int = 1, student_count: int = 1) -> bytes:
     footer = general.add_row()
     footer.cells[0].merge(footer.cells[-1]).text = (
         "Vto. Bno. D. Dra. Directora Firma: "
+        "Vice Director Docente Institución Sede"
     )
 
     students = document.add_table(rows=2, cols=6)
