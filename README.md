@@ -4,7 +4,7 @@ Aplicación local para consultar el registro físico de actividades de posgrado 
 
 ## Estado actual
 
-El proyecto está en desarrollo. La interfaz permite autenticarse, consultar el registro físico mediante la jerarquía Libro → Tomo → Folio → Posición e importar/revisar documentos CR-03 para guardarlos como borradores. INF-01 está implementado y en validación en su rama de trabajo; todavía no está integrado en `main`.
+El proyecto está en desarrollo. La interfaz permite autenticarse, consultar el registro físico mediante la jerarquía Libro → Tomo → Folio → Posición e importar/revisar documentos CR-03 para guardarlos como borradores. INF-01 está implementado y validado en su rama de trabajo; está pendiente de revisión y PR, por lo que todavía no está integrado en `main`.
 
 | Requerimiento | Estado |
 |---|---|
@@ -12,8 +12,8 @@ El proyecto está en desarrollo. La interfaz permite autenticarse, consultar el 
 | SYS-02 — Arquitectura | Infraestructura implementada; aceptación integral de escritorio/producción pendiente |
 | SYS-03 — Seguridad y login local | Implementado, probado e integrado |
 | MAE-01 — Inicialización del registro físico | Implementado, probado e integrado |
-| MAE-02 — Consulta de folios y posiciones | Implementado, probado e integrado; pruebas automatizadas de interacción frontend pendientes |
-| INF-01 — Importar Informe Final | Pendiente |
+| MAE-02 — Consulta de folios y posiciones | Implementado, probado e integrado; pruebas automatizadas de interacción frontend incorporadas |
+| INF-01 — Importar Informe Final | Implementado y validado en `feature/inf-01-cr03-docx-import`; pendiente de revisión/PR e integración |
 | INF-02 — Registrar Informe Final | Parcialmente preparado en backend; flujo completo pendiente |
 | INF-03 — Mostrar/consultar Informe Final | Pendiente |
 | INF-04 — Editar Informe Final | Pendiente |
