@@ -8,7 +8,7 @@
 - **Dependencias aprobadas:** `python-docx>=1.1,<2` para interpretar tablas/celdas combinadas localmente y `python-multipart>=0.0.20,<1` para recibir el DOCX mediante FastAPI. Se consideró lectura XML/ZIP manual; se eligió python-docx para evitar duplicar el análisis de estructura Word. No se utilizan servicios OCR/cloud ni servicios externos en runtime.
 - **Pruebas:** backend incluye parser, validación DOCX, autenticación, vista previa sin persistencia, guardado, recuperación, actualización y protección de informes registrados. Frontend cubre importación, corrección, borradores y validaciones; Playwright recorre el flujo con API simulada.
 - **Rama:** `feature/inf-01-cr03-docx-import`; no se crea PR ni se integra a `main` sin aprobación explícita.
-- **Validación:** GitHub Actions backend [47891781834](https://github.com/JoseVMacR4/Gestor-de-Cursos-de-Posgrado/actions/runs/47891781834) — SUCCESS, 125 pruebas aprobadas. GitHub Actions frontend [47891781921](https://github.com/JoseVMacR4/Gestor-de-Cursos-de-Posgrado/actions/runs/47891781921) — SUCCESS, 24 pruebas Vitest, 4 recorridos E2E, instalación reproducible y build completados.
+- **Validación:** GitHub Actions backend [47892584440](https://github.com/JoseVMacR4/Gestor-de-Cursos-de-Posgrado/actions/runs/47892584440) — SUCCESS, 125 pruebas aprobadas. GitHub Actions frontend [47891781921](https://github.com/JoseVMacR4/Gestor-de-Cursos-de-Posgrado/actions/runs/47891781921) — SUCCESS, 24 pruebas Vitest, 4 recorridos E2E, instalación reproducible y build completados.
 - **Estado:** IMPLEMENTADO Y VALIDADO EN RAMA; pendiente de revisión del usuario y aprobación para PR. No integrado en `main`.
 - **Aprobada por:** Usuario.
 - **Fecha de aprobación:** 2026-12-07.
