@@ -3,7 +3,7 @@
 **Proyecto:** Gestor de Cursos de Posgrado  
 **Versión de especificación:** 1.0  
 **Fecha:** 2026-12-07  
-**Estado:** ESPECIFICACIÓN APROBADA; implementación pendiente.
+**Estado:** IMPLEMENTADO, VALIDADO E INTEGRADO EN main mediante PR #14.
 
 ## 1. Objetivo
 
@@ -69,18 +69,18 @@ La presentación visual concreta (tabla, cuadrícula, panel lateral o modal) se 
 
 ## 6. Criterios de aceptación
 
-- [ ] Se listan los libros disponibles y se puede seleccionar cada uno.
-- [ ] Se muestran los tomos correspondientes al libro seleccionado.
-- [ ] Cada tomo presenta exactamente 200 folios.
-- [ ] Cada folio presenta exactamente 25 posiciones.
-- [ ] El estado ocupado/libre coincide con las asignaciones reales de SQLite.
-- [ ] El detalle de una posición ocupada identifica persona, tipo, correlativo, informe, curso académico y ubicación completa.
-- [ ] El detalle no expone el carné de identidad ni datos personales innecesarios.
-- [ ] Una posición libre no muestra datos de persona o informe.
-- [ ] La navegación entre niveles funciona correctamente.
-- [ ] Las consultas requieren una sesión autenticada.
-- [ ] Ninguna operación de MAE-02 altera los datos persistidos.
-- [ ] La funcionalidad funciona sin conexión a Internet.
+- [x] Se listan los libros disponibles y se puede seleccionar cada uno.
+- [x] Se muestran los tomos correspondientes al libro seleccionado.
+- [x] Cada tomo presenta exactamente 200 folios.
+- [x] Cada folio presenta exactamente 25 posiciones.
+- [x] El estado ocupado/libre coincide con las asignaciones reales de SQLite.
+- [x] El detalle de una posición ocupada identifica persona, tipo, correlativo, informe, curso académico y ubicación completa.
+- [x] El detalle no expone el carné de identidad ni datos personales innecesarios.
+- [x] Una posición libre no muestra datos de persona o informe.
+- [x] La navegación entre niveles funciona correctamente.
+- [x] Las consultas requieren una sesión autenticada.
+- [x] Ninguna operación de MAE-02 altera los datos persistidos.
+- [x] La funcionalidad funciona sin conexión a Internet.
 
 ## 7. Pruebas previstas
 
@@ -123,7 +123,16 @@ Los nombres concretos de archivos frontend y de esquemas se confirmarán inspecc
 - Incorporar el módulo de Cursos como área independiente.
 - Crear módulos independientes de Profesores o Cursistas.
 
-## 10. Plan de trabajo
+## 10. Implementación y validación
+
+- API: GET /api/physical-registry/books y GET /api/physical-registry/positions/{position_id}.
+- Frontend: navegación Libro → Tomo → Folio → Posición, estados ocupado/libre y panel de detalle.
+- Validación CI: PR #14; backend y build frontend satisfactorios.
+- Revisión local: el usuario confirmó que revisó la interfaz.
+- Limitación pendiente de mejora: no se han incorporado todavía pruebas automatizadas de interacción del frontend; la compilación TypeScript/Vite no las sustituye.
+- Merge commit: 21ff61fa0a96725774521b612e7cd77d4accd06e.
+
+## 11. Plan de trabajo
 
 1. Aprobar esta especificación y registrar la decisión.
 2. Inspeccionar las rutas, esquemas, componentes y pruebas existentes para concretar los archivos de implementación.
@@ -132,4 +141,4 @@ Los nombres concretos de archivos frontend y de esquemas se confirmarán inspecc
 5. Actualizar la documentación técnica y ejecutar las validaciones correspondientes.
 6. Abrir PR para revisión del usuario.
 
-La aprobación de esta especificación autoriza preparar y ejecutar el trabajo de MAE-02 conforme a este alcance, pero no equivale a que la funcionalidad esté implementada o validada. La integración en `main` requiere revisión y aprobación expresa del usuario.
+La especificación y su implementación se integraron en main mediante PR #13 y PR #14. Cualquier ampliación futura requiere nueva aprobación expresa.
