@@ -17,8 +17,8 @@ Aplicación de escritorio Windows con interfaz web local. El empaquetado final c
 | Base de datos | SQLite 3 |
 | ORM | SQLAlchemy 2 |
 | Escritorio | pywebview |
-| Documentos Word | python-docx |
-| PDF | ReportLab |
+| Procesamiento DOCX previsto | python-docx |
+| Generación PDF prevista | ReportLab |
 | Seguridad | Argon2id (`argon2-cffi`) |
 | Empaquetado | PyInstaller 6 |
 | Tests actuales | pytest; TypeScript + Vite build |
@@ -51,6 +51,8 @@ SYS-01, SYS-03, MAE-01 y MAE-02 están implementados, validados e integrados. SY
 
 - `PROJECT_CONTEXT.md` — contexto, estado actual, cronología y próximos pasos.
 - `DECISIONS.md` — registro de decisiones arquitectónicas y funcionales.
+- `docs/arquitectura.md` — resumen de arquitectura.
+- `docs/SYS-02-ARQUITECTURA.md` — diseño técnico de arquitectura.
 - `docs/SYS-03-SEGURIDAD.md` — diseño técnico, flujos y validación de la seguridad local.
 - `DOC_GUIDE.md` — normas para la documentación del proyecto.
 - `docs/TRACEABILIDAD-REQUERIMIENTOS.md` — matriz de trazabilidad del presupuesto.
