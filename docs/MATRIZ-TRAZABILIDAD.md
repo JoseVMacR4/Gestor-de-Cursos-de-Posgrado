@@ -1,7 +1,7 @@
 # Matriz de trazabilidad del proyecto
 
 **Fecha de revisión:** 7 de diciembre de 2026  
-**Base revisada:** `main` en `3d9cf88df6a8067b477becb943e1b4fd4870108d`, más la implementación INF-01 en `feature/inf-01-cr03-docx-import` (validación en curso al actualizar esta matriz).  
+**Base revisada:** `main` en `3d9cf88df6a8067b477becb943e1b4fd4870108d`, más `feature/inf-01-cr03-docx-import` en `e51b37977725bb626853b55fbf77ec7bde3c684e` (validación CI satisfactoria).  
 **Propósito:** relacionar las partidas del presupuesto con requisitos, implementación, pruebas y documentación. Esta matriz refleja evidencias localizadas en el repositorio; no sustituye una prueba funcional de aceptación.
 
 ## Estados utilizados
@@ -53,7 +53,7 @@
 
 ## Próxima secuencia funcional recomendada
 
-La siguiente partida funcional pendiente es INF-02 — Registrar Informe Final. INF-01 se implementó en una rama independiente; debe completarse la validación CI y la revisión del usuario antes de crear PR e integrar. INF-02 deberá reutilizar el servicio transaccional de registro y las reglas de asignación física existentes.
+La siguiente partida funcional pendiente es INF-02 — Registrar Informe Final. INF-01 se implementó y validó en una rama independiente; falta revisión del usuario y aprobación para crear PR e integrar. INF-02 deberá reutilizar el servicio transaccional de registro y las reglas de asignación física existentes.
 
 ## Evidencia y mantenimiento
 
