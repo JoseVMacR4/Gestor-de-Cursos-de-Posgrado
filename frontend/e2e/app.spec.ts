@@ -97,6 +97,7 @@ const cr03Preview = {
 
 // Simulo la API local para que las pruebas no dependan de FastAPI ni de datos reales.
 async function mockApi(page: Page, status = authenticatedStatus) {
+  let savedDrafts: Array<{ id: number; title: string; academic_year: string; status: string; professors_count: number; students_count: number; created_at: string }> = [];
   await page.route("**/api/**", async (route) => {
     const { pathname } = new URL(route.request().url());
 
@@ -125,14 +126,31 @@ async function mockApi(page: Page, status = authenticatedStatus) {
       });
     }
     if (pathname === "/api/reports/drafts" && route.request().method() === "GET") {
-      return route.fulfill({ json: [] });
+      return route.fulfill({ json: savedDrafts });
+    }
+    if (pathname === "/api/reports/drafts/9" && route.request().method() === "GET") {
+      return route.fulfill({ json: cr03Preview });
     }
     if (pathname === "/api/reports/import/preview" && route.request().method() === "POST") {
       return route.fulfill({ json: cr03Preview });
     }
     if (pathname === "/api/reports/drafts" && route.request().method() === "POST") {
+      savedDrafts = [{
+        id: 9,
+        title: "Informe E2E",
+        academic_year: "2026-2027",
+        status: "DRAFT",
+        professors_count: 1,
+        students_count: 1,
+        created_at: "2026-12-07T10:00:00",
+      }];
       return route.fulfill({
         status: 201,
+        json: { id: 9, status: "DRAFT", physical_assignments_created: 0 },
+      });
+    }
+    if (pathname === "/api/reports/drafts/9" && route.request().method() === "PUT") {
+      return route.fulfill({
         json: { id: 9, status: "DRAFT", physical_assignments_created: 0 },
       });
     }
@@ -224,5 +242,11 @@ test("permite importar, revisar y guardar un informe CR-03 como borrador", async
   await page.getByRole("button", { name: "Guardar como borrador" }).click();
 
   await expect(page.getByRole("status")).toContainText("borrador N.º 9");
-  await expect(page.getByRole("heading", { name: "Borradores guardados" })).toBeVisible();
+  await expect(page.getByText("Informe E2E")).toBeVisible();
+
+  await page.getByRole("button", { name: "Abrir y editar" }).click();
+  await expect(page.getByRole("heading", { name: "Datos extraídos del CR-03" })).toBeVisible();
+  await page.getByLabel("Título").fill("Informe E2E corregido");
+  await page.getByRole("button", { name: "Actualizar borrador" }).click();
+  await expect(page.getByRole("status")).toContainText("borrador N.º 9 se actualizó");
 });
