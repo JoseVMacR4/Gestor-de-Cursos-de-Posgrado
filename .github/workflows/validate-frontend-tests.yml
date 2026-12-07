@@ -4,7 +4,7 @@ name: Validación de pruebas frontend
 on:
   push:
     branches:
-      - feature/frontend-test-infrastructure
+      - "feature/frontend-*"
   pull_request:
     branches:
       - main
