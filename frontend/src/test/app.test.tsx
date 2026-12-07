@@ -361,7 +361,7 @@ describe("Navegación y consulta del registro físico (MAE-02)", () => {
     await user.click(screen.getByRole("button", { name: "Registro físico" }));
 
     await screen.findByRole("heading", { name: "Folio 1" });
-    await user.click(screen.getByRole("button", { name: /2 Libre/ }));
+    await user.click(screen.getByRole("button", { name: /^2 Libre$/ }));
 
     expect(await screen.findByText("Posición libre")).toBeTruthy();
     expect(screen.queryByText("Ana Pérez")).toBeNull();
@@ -390,7 +390,7 @@ describe("Configuración de la cuenta", () => {
     await user.click(screen.getByRole("button", { name: "Actualizar contraseña" }));
 
     expect((await screen.findByRole("status")).textContent).toContain(
-      "La confirmación no coincide con la contraseña.",
+      "La confirmación no coincide con la nueva contraseña.",
     );
     expect(fetchMock).not.toHaveBeenCalledWith("/api/auth/change-password", expect.anything());
   });
