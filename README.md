@@ -8,7 +8,7 @@ Facilitar la administración de cursos de posgrado, organizar sus informes final
 
 ## Arquitectura
 
-Aplicación de escritorio Windows con interfaz web local, empaquetada para funcionar como programa independiente y completamente offline.
+Aplicación de escritorio Windows con interfaz web local. El empaquetado final como programa portable completamente offline todavía está pendiente en SYS-05.
 
 | Componente | Tecnología |
 |---|---|
@@ -21,7 +21,7 @@ Aplicación de escritorio Windows con interfaz web local, empaquetada para funci
 | PDF | ReportLab |
 | Seguridad | Argon2id (`argon2-cffi`) |
 | Empaquetado | PyInstaller 6 |
-| Tests | pytest + Vitest |
+| Tests actuales | pytest; TypeScript + Vite build |
 | Calidad | Ruff |
 
 ## Reglas fundamentales
@@ -53,6 +53,9 @@ SYS-01, SYS-03, MAE-01 y MAE-02 están implementados, validados e integrados. SY
 - `DECISIONS.md` — registro de decisiones arquitectónicas y funcionales.
 - `docs/SYS-03-SEGURIDAD.md` — diseño técnico, flujos y validación de la seguridad local.
 - `DOC_GUIDE.md` — normas para la documentación del proyecto.
+- `docs/TRACEABILIDAD-REQUERIMIENTOS.md` — matriz de trazabilidad del presupuesto.
+- `docs/PRUEBAS-FRONTEND.md` — estrategia de pruebas de interfaz.
+- `CHANGELOG.md` — historial de cambios.
 - `docs/TRACEABILIDAD-REQUERIMIENTOS.md` — matriz presupuesto/implementación/pruebas.
 - `docs/PRUEBAS-FRONTEND.md` — estrategia de pruebas de interfaz.
 - `CHANGELOG.md` — historial de cambios.
