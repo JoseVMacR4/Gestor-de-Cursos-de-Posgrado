@@ -6,10 +6,6 @@
 
 ## Índice
 
-8. [Preguntas frecuentes](#8-preguntas-frecuentes)
-9. [Versión y alcance del manual](#9-versión-y-alcance-del-manual)
-10. [Importar un informe CR-03](#10-importar-un-informe-cr-03)
-
 1. [Introducción](#1-introducción)
 2. [Acceso a la aplicación](#2-acceso-a-la-aplicación)
 3. [Consultar el registro físico](#3-consultar-el-registro-físico)
@@ -17,6 +13,9 @@
 5. [Consultar el detalle de una posición](#5-consultar-el-detalle-de-una-posición)
 6. [Problemas frecuentes](#6-problemas-frecuentes)
 7. [Glosario](#7-glosario)
+8. [Preguntas frecuentes](#8-preguntas-frecuentes)
+9. [Versión y alcance del manual](#9-versión-y-alcance-del-manual)
+10. [Importar un informe CR-03](#10-importar-un-informe-cr-03)
 
 ## 1. Introducción
 
