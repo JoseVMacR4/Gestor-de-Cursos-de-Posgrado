@@ -33,7 +33,11 @@ FIELD_PATTERNS = (
     ("_ignored_professors_section", r"PROFESORES\s+QUE\s+IMPARTIERON\s+LA\s+ACTIVIDAD"),
 )
 FIELD_LABEL_RE = re.compile(
-    "|".join(f"(?P<{name}>{pattern})\s*:" for name, pattern in FIELD_PATTERNS),
+    "|".join(
+        f"(?P<{name}>{pattern})"
+        + ("" if name == "_ignored_professors_section" else r"\s*:")
+        for name, pattern in FIELD_PATTERNS
+    ),
     re.IGNORECASE,
 )
 
