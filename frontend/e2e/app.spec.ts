@@ -192,7 +192,7 @@ test("permite iniciar sesión y consultar el registro físico sin modificarlo", 
   await page.getByRole("button", { name: "Entrar" }).click();
 
   await expect(page.getByText("Sesión: admin")).toBeVisible();
-  await page.getByRole("button", { name: "Registro físico" }).click();
+  await page.getByRole("button", { name: "Abrir registro físico" }).click();
   await expect(page.getByRole("button", { name: "Registro físico" })).toHaveAttribute("aria-current", "page");
   await expect(page.locator(".physical-page")).toHaveClass(/page-transition/);
   await expect(page.getByRole("heading", { name: "Folio 1" })).toBeVisible();
