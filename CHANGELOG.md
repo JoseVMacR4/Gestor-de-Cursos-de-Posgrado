@@ -11,7 +11,7 @@ Todos los cambios relevantes de este proyecto se documentan en este archivo sigu
 - Fecha y hora de creación visibles en el listado de borradores CR-03.
 - Estados de carga visibles al consultar y abrir borradores CR-03, con bloqueo de acciones duplicadas.
 - Enlace de salto al contenido principal, focos de teclado reforzados y ajustes responsive para navegación, cabecera y formularios.
-- Validación en GitHub Actions: 29 pruebas Vitest, 5 recorridos E2E (incluido móvil a 360 px) y compilación aprobados; dos pruebas Vitest adicionales están pendientes de CI.
+- Validación en GitHub Actions: 29 pruebas Vitest, 5 recorridos E2E (incluido móvil a 360 px) y compilación aprobados; las comprobaciones ampliadas de ocupación por folio y fecha de borradores están pendientes de CI.
 - Zona de arrastre y selección local de archivos DOCX en la importación CR-03.
 - Importación local del informe oficial CR-03 en formato DOCX con vista previa editable.
 - Guardado, listado, recuperación y actualización de borradores sin asignación física.
