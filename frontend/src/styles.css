@@ -1193,3 +1193,80 @@ button:disabled {
     font-size: 0.58rem;
   }
 }
+
+
+/* Zona de carga del documento CR-03: selección tradicional o arrastre local. */
+.upload-dropzone {
+  display: flex;
+  width: min(100%, 720px);
+  align-items: center;
+  gap: 1rem;
+  padding: 1.1rem;
+  background: #f8fbfa;
+  border: 1px dashed #a9c2bd;
+  border-radius: 0.85rem;
+  transition: background-color var(--motion-control) ease,
+    border-color var(--motion-control) ease,
+    box-shadow var(--motion-control) ease,
+    transform var(--motion-control) var(--motion-ease);
+}
+
+.upload-dropzone-active {
+  background: #edf6f3;
+  border-color: #28786e;
+  border-style: solid;
+  box-shadow: 0 0 0 4px rgb(40 120 110 / 10%);
+  transform: scale(1.005);
+}
+
+.upload-dropzone-icon {
+  display: grid;
+  width: 3.2rem;
+  height: 3.6rem;
+  flex: 0 0 auto;
+  place-items: center;
+  color: #13524c;
+  background: #e5f0ed;
+  border: 1px solid #c7dcd6;
+  border-radius: 0.65rem;
+  font-size: 0.7rem;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+}
+
+.upload-dropzone-copy {
+  min-width: 0;
+  flex: 1 1 auto;
+}
+
+.upload-dropzone-copy .field-label {
+  display: inline-block;
+  margin-bottom: 0.3rem;
+  cursor: pointer;
+}
+
+.upload-dropzone-copy p {
+  margin: 0;
+  color: #65737a;
+  font-size: 0.82rem;
+}
+
+.upload-dropzone input[type="file"] {
+  max-width: 250px;
+  min-width: 0;
+  padding: 0.45rem;
+  background: #ffffff;
+  font-size: 0.75rem;
+}
+
+@media (max-width: 650px) {
+  .upload-dropzone {
+    align-items: stretch;
+    flex-direction: column;
+  }
+
+  .upload-dropzone input[type="file"] {
+    width: 100%;
+    max-width: none;
+  }
+}
