@@ -914,3 +914,282 @@ h1 {
     flex-direction: column;
   }
 }
+
+
+/* Sistema de movimiento compartido: transiciones breves, sin desplazar el diseño. */
+:root {
+  --motion-fast: 160ms;
+  --motion-control: 200ms;
+  --motion-page: 260ms;
+  --motion-ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --surface-shadow: 0 10px 28px rgb(22 45 48 / 6%);
+  --surface-shadow-hover: 0 16px 34px rgb(22 45 48 / 11%);
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+.topbar {
+  background: linear-gradient(112deg, #104943 0%, #17645b 100%);
+}
+
+.brand-mark {
+  transition: transform var(--motion-control) var(--motion-ease),
+    background-color var(--motion-control) ease;
+}
+
+.topbar .brand-mark {
+  background: rgb(255 255 255 / 8%);
+}
+
+.main-nav {
+  position: sticky;
+  z-index: 5;
+  top: 0;
+  box-shadow: 0 4px 16px rgb(22 45 48 / 4%);
+}
+
+.nav-item {
+  position: relative;
+  transition: color var(--motion-fast) ease;
+}
+
+.nav-item::after {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  height: 3px;
+  content: "";
+  background: #13524c;
+  border-radius: 3px 3px 0 0;
+  transform: scaleX(0);
+  transform-origin: left center;
+  transition: transform var(--motion-control) var(--motion-ease);
+}
+
+.nav-item-active {
+  border-bottom: 0;
+}
+
+.nav-item-active::after {
+  transform: scaleX(1);
+}
+
+.nav-button:hover:not(.nav-item-active) {
+  color: #13524c;
+}
+
+.page-transition {
+  animation: page-enter var(--motion-page) var(--motion-ease) both;
+}
+
+@keyframes page-enter {
+  from {
+    opacity: 0;
+    transform: translateY(9px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.action-card,
+.info-panel,
+.settings-panel,
+.positions-panel,
+.position-detail-panel,
+.registry-selectors,
+.reports-panel,
+.report-review-panel,
+.auth-card {
+  box-shadow: var(--surface-shadow);
+  transition: box-shadow var(--motion-control) var(--motion-ease),
+    border-color var(--motion-control) ease,
+    transform var(--motion-control) var(--motion-ease);
+}
+
+.action-card:hover,
+.info-panel:hover,
+.settings-panel:hover,
+.positions-panel:hover,
+.position-detail-panel:hover,
+.reports-panel:hover,
+.report-review-panel:hover {
+  border-color: #c8d9d5;
+  box-shadow: var(--surface-shadow-hover);
+}
+
+.action-card:hover {
+  transform: translateY(-3px);
+}
+
+.primary-button,
+.logout-button,
+.text-button,
+.position-cell,
+.registry-selectors select {
+  transition: transform var(--motion-fast) var(--motion-ease),
+    box-shadow var(--motion-fast) ease,
+    background-color var(--motion-fast) ease,
+    border-color var(--motion-fast) ease,
+    color var(--motion-fast) ease,
+    filter var(--motion-fast) ease;
+}
+
+.primary-button:hover:not(:disabled) {
+  background: #0e433e;
+  box-shadow: 0 6px 16px rgb(19 82 76 / 20%);
+  transform: translateY(-1px);
+}
+
+.primary-button:active:not(:disabled),
+.logout-button:active:not(:disabled),
+.position-cell:active {
+  transform: scale(0.98);
+}
+
+.logout-button:hover:not(:disabled) {
+  background: #edf5f3;
+  border-color: #9bb8b2;
+}
+
+button:disabled {
+  cursor: wait;
+}
+
+.auth-card {
+  animation: page-enter 320ms var(--motion-ease) both;
+}
+
+.auth-form input,
+.password-form input,
+.report-field input,
+.registry-selectors select,
+.report-upload-form input[type="file"] {
+  transition: border-color var(--motion-fast) ease,
+    box-shadow var(--motion-fast) ease,
+    background-color var(--motion-fast) ease;
+}
+
+.auth-form input:focus,
+.password-form input:focus,
+.report-field input:focus,
+.registry-selectors select:focus {
+  border-color: #43877e;
+  box-shadow: 0 0 0 3px rgb(67 135 126 / 13%);
+}
+
+.position-cell {
+  position: relative;
+  overflow: hidden;
+  box-shadow: inset 0 0 0 1px rgb(19 82 76 / 3%);
+  animation: cell-enter 260ms var(--motion-ease) both;
+}
+
+.position-cell:nth-child(5n + 1) { animation-delay: 15ms; }
+.position-cell:nth-child(5n + 2) { animation-delay: 30ms; }
+.position-cell:nth-child(5n + 3) { animation-delay: 45ms; }
+.position-cell:nth-child(5n + 4) { animation-delay: 60ms; }
+.position-cell:nth-child(5n) { animation-delay: 75ms; }
+
+@keyframes cell-enter {
+  from { opacity: 0; transform: translateY(5px) scale(0.985); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+.position-occupied {
+  background: linear-gradient(145deg, #17645b, #104943);
+}
+
+.position-free {
+  background: #f1f5f5;
+}
+
+.position-cell:hover {
+  filter: brightness(0.97);
+  box-shadow: 0 5px 12px rgb(19 82 76 / 12%);
+  transform: translateY(-2px);
+}
+
+.position-selected {
+  box-shadow: 0 0 0 3px rgb(213 168 77 / 25%);
+}
+
+.position-detail-panel > * {
+  animation: detail-enter var(--motion-control) var(--motion-ease) both;
+}
+
+@keyframes detail-enter {
+  from { opacity: 0; transform: translateY(5px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.report-person-card {
+  transition: border-color var(--motion-control) ease,
+    box-shadow var(--motion-control) ease,
+    transform var(--motion-control) var(--motion-ease);
+}
+
+.report-person-card:focus-within {
+  border-color: #9bb8b2;
+  box-shadow: 0 5px 16px rgb(19 82 76 / 7%);
+}
+
+.draft-list li {
+  transition: background-color var(--motion-fast) ease,
+    padding var(--motion-fast) ease;
+}
+
+.draft-list li:hover {
+  padding-right: 0.55rem;
+  padding-left: 0.55rem;
+  background: #f7faf9;
+  border-radius: 0.6rem;
+}
+
+.form-feedback,
+.registry-message,
+.report-warnings {
+  animation: detail-enter var(--motion-control) var(--motion-ease) both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+@media (max-width: 700px) {
+  .main-nav {
+    gap: 1.15rem;
+    padding-right: 1rem;
+    padding-left: 1rem;
+  }
+
+  .nav-item {
+    min-height: 52px;
+    font-size: 0.84rem;
+  }
+
+  .page-transition {
+    transform-origin: top center;
+  }
+}
+
+@media (max-width: 420px) {
+  .position-cell {
+    min-height: 54px;
+  }
+
+  .position-cell small {
+    font-size: 0.58rem;
+  }
+}
