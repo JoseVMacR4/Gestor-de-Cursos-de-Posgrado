@@ -1,6 +1,6 @@
 // Pruebo la interfaz de importación y revisión del CR-03.
 
-import { render, screen, waitFor } from "@testing-library/react";
+import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it } from "vitest";
 import { http, HttpResponse } from "msw";
@@ -60,6 +60,22 @@ function selectDocx() {
 }
 
 describe("Importación CR-03 (INF-01)", () => {
+  it("acepta el documento mediante arrastre y muestra el estado activo de la zona", async () => {
+    server.use(emptyDrafts);
+    render(<ReportImport />);
+    const dropzone = screen.getByText("Arrastra el documento aquí o selecciónalo desde tu equipo.").parentElement?.parentElement;
+    const fileInput = screen.getByLabelText("Documento CR-03 (.docx)") as HTMLInputElement;
+    expect(dropzone).toBeTruthy();
+
+    fireEvent.dragOver(dropzone!);
+    expect(dropzone).toHaveClass("upload-dropzone-active");
+
+    fireEvent.drop(dropzone!, { dataTransfer: { files: [selectDocx()] } });
+    expect(dropzone).not.toHaveClass("upload-dropzone-active");
+    expect(fileInput.files?.[0]?.name).toBe("informe.docx");
+    expect(screen.getByText("Archivo seleccionado: informe.docx")).toBeTruthy();
+  });
+
   it("permite analizar, corregir y guardar un borrador sin registro físico", async () => {
     const user = userEvent.setup();
     const savedPayload: { value: Record<string, unknown> | null } = { value: null };
