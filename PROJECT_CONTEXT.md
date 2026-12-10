@@ -4,7 +4,7 @@
 >
 > Propósito: permitir que cualquier modelo o desarrollador retome el proyecto conociendo qué se decidió, qué se implementó, qué está pendiente y cuáles son las reglas que no deben alterarse.
 >
-> **Nota sobre el estado (2026-12-07):** SYS-01, SYS-03, MAE-01 y MAE-02 están implementados, validados e integrados en `main`. SYS-02 cuenta con infraestructura local; la aceptación integral de escritorio/producción/empaquetado offline sigue pendiente. INF-01 está implementado en `feature/inf-01-cr03-docx-import`: importación CR-03, revisión, guardado, recuperación y actualización de borradores. La suite backend aprobó 125 pruebas; frontend aprobó 24 pruebas Vitest, 4 recorridos E2E y build TypeScript/Vite. Evidencias: CI backend `47892584440` y frontend `47892584396`. La validación se ejecutó sobre el último commit con cambios de código; los commits posteriores actualizan únicamente documentación. INF-01 todavía no tiene PR ni está integrado en `main`. INF-02, INF-03, INF-04, respaldos, certificados y distribución final siguen pendientes o parciales según la matriz.
+> **Nota sobre el estado (2026-12-10):** SYS-01, SYS-03, MAE-01 y MAE-02 están implementados, validados e integrados en `main`. INF-01 fue integrado mediante el PR #20 (commit `317ec59fb6fc2cb149151995fb7e7d240975ebee`): importación local CR-03, vista previa editable, gestión de borradores y documentación. Las validaciones de INF-01 aprobaron 125 pruebas backend, 24 pruebas Vitest, 4 recorridos E2E y compilación TypeScript/Vite (CI backend `47893466376`, frontend `47893466362`). La rama activa de mejoras visuales es `feature/ui-modern-fluid`, creada desde el `main` posterior a INF-01. En esta rama se implementa el sistema de transiciones, microinteracciones, movimiento reducido, mejoras de registro físico y carga por arrastre de DOCX. La validación CI de esta rama está en curso; no se declara todavía aprobada. INF-02, INF-03, INF-04, respaldos, certificados y distribución final siguen pendientes o parciales según la matriz.
 
 ---
 
@@ -388,3 +388,23 @@ La estrategia y cobertura se describen en [`docs/PRUEBAS-FRONTEND.md`](docs/PRUE
 - **Pruebas frontend:** cobertura INF-01 añadida con MSW y Playwright; build/E2E pendientes de confirmación final.
 - **Documentación:** `docs/INF-01-IMPORTACION-CR03.md`, `docs/api.md`, `docs/PRUEBAS-FRONTEND.md`, `docs/MATRIZ-TRAZABILIDAD.md`, `MANUAL_USUARIO.md` y `README.md`.
 - **Estado de integración:** no crear PR ni mergear sin aprobación explícita del usuario.
+
+
+## Estado de mejoras visuales — UI moderna y fluida (2026-12-10)
+
+- Rama de trabajo: `feature/ui-modern-fluid`, basada en el commit de `main` posterior al merge de INF-01.
+- Alcance aprobado: navegación/transiciones, superficies, botones/formularios, registro físico, informes CR-03, accesibilidad y responsive.
+- Implementado en la primera iteración:
+  - tokens CSS de movimiento con duraciones cortas y curva de aceleración compartida;
+  - entrada animada de pantallas y elementos de consulta;
+  - indicador animado de navegación activa;
+  - microinteracciones para tarjetas, botones, campos y paneles;
+  - animación escalonada de las posiciones del folio;
+  - regla global `prefers-reduced-motion`;
+  - zona de arrastre y selección convencional de archivos DOCX para INF-01.
+- Se mantiene la paleta y estructura funcional existentes; no se incorporan dependencias externas, CDN ni fuentes remotas.
+- Se corrigió el texto de Inicio para reflejar que INF-01 ya está disponible.
+- El workflow frontend se amplió para ejecutar en ramas `feature/ui-*`.
+- CI de la rama: la ejecución más reciente observada completó instalación y pruebas Vitest; la instalación de Chromium/Playwright y el build todavía estaban en curso al redactar esta actualización.
+- No se ha creado PR ni se ha integrado la rama visual en `main`.
+- Reglas de negocio, lectura exclusiva del registro físico y funcionamiento offline no se modifican.
