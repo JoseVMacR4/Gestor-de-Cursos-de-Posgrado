@@ -25,6 +25,7 @@ Mejorar la fluidez, claridad y respuesta visual de la interfaz existente sin cam
 - Barra de navegación adhesiva con sombra discreta.
 - Entrada suave de las pantallas principales.
 - Conservación de los nombres y destinos de navegación existentes.
+- Accesos directos desde Inicio a Registro físico e Informes CR-03; el área de Certificados sigue sin presentar una acción hasta que se implemente su flujo.
 
 ### Superficies, controles y formularios
 
