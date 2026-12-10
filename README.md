@@ -4,7 +4,7 @@ Aplicación local para consultar el registro físico de actividades de posgrado 
 
 ## Estado actual
 
-El proyecto está en desarrollo. La interfaz permite autenticarse, consultar el registro físico mediante la jerarquía Libro → Tomo → Folio → Posición e importar/revisar documentos CR-03 para guardarlos como borradores. INF-01 está implementado y validado en su rama de trabajo; está pendiente de revisión y PR, por lo que todavía no está integrado en `main`.
+El proyecto está en desarrollo. La interfaz permite autenticarse, consultar el registro físico mediante la jerarquía Libro → Tomo → Folio → Posición e importar/revisar documentos CR-03 para guardarlos como borradores. INF-01 está implementado, validado e integrado en `main` mediante el PR #20.
 
 | Requerimiento | Estado |
 |---|---|
@@ -13,7 +13,7 @@ El proyecto está en desarrollo. La interfaz permite autenticarse, consultar el 
 | SYS-03 — Seguridad y login local | Implementado, probado e integrado |
 | MAE-01 — Inicialización del registro físico | Implementado, probado e integrado |
 | MAE-02 — Consulta de folios y posiciones | Implementado, probado e integrado; pruebas automatizadas de interacción frontend incorporadas |
-| INF-01 — Importar Informe Final | Implementado y validado en `feature/inf-01-cr03-docx-import`; pendiente de revisión/PR e integración |
+| INF-01 — Importar Informe Final | Implementado, validado e integrado mediante PR #20 |
 | INF-02 — Registrar Informe Final | Parcialmente preparado en backend; flujo completo pendiente |
 | INF-03 — Mostrar/consultar Informe Final | Pendiente |
 | INF-04 — Editar Informe Final | Pendiente |
@@ -111,7 +111,7 @@ cd frontend
 npm run build
 ~~~
 
-En el estado actual no están configurados scripts de test frontend. No ejecutar ni documentar npm test como comando disponible hasta que se apruebe e incorpore el framework. La estrategia propuesta está en [docs/PRUEBAS-FRONTEND.md](docs/PRUEBAS-FRONTEND.md).
+Las pruebas frontend se ejecutan mediante Vitest, React Testing Library, MSW y Playwright. La rama `feature/ui-modern-fluid` amplía el workflow para validar sus cambios; consulta [docs/PRUEBAS-FRONTEND.md](docs/PRUEBAS-FRONTEND.md) para la cobertura y los resultados más recientes.
 
 ## Documentación del proyecto
 
