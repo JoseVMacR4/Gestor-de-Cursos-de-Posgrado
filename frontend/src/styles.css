@@ -1604,3 +1604,25 @@ button:disabled {
 @media (prefers-reduced-motion: reduce) {
   .drafts-panel .detail-placeholder[role="status"]::before { animation: none; border-top-color: #17645b; }
 }
+
+/* Jerarquía visual de Seguridad: el panel distingue descripción y formulario. */
+.settings-panel { position: relative; overflow: hidden; }
+.settings-panel::before {
+  position: absolute; top: 0; bottom: 0; left: 0; width: 4px;
+  content: ""; background: linear-gradient(180deg, #17645b, #72a69d);
+}
+.settings-heading { align-self: start; }
+.settings-heading h2 { color: #173f3b; }
+.password-form { gap: 0.05rem; }
+.password-form .field-hint { max-width: 42ch; line-height: 1.5; }
+.password-form .form-feedback { margin-top: 0.35rem; }
+.password-form .primary-button { margin-top: 0.85rem; }
+.auth-secondary-actions .text-button { min-height: 40px; }
+.auth-form .form-feedback { margin-top: 0.25rem; }
+@media (max-width: 700px) {
+  .settings-panel { padding-left: 1.35rem; }
+  .settings-panel::before { width: 3px; }
+}
+@media (max-width: 420px) {
+  .password-form .primary-button { width: 100%; justify-content: center; }
+}
