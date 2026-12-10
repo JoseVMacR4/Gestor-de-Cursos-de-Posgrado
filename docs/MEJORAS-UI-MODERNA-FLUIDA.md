@@ -55,12 +55,16 @@ Mejorar la fluidez, claridad y respuesta visual de la interfaz existente sin cam
 ### Accesibilidad y responsive
 
 - Regla global para reducir animaciones cuando el sistema operativo solicita movimiento reducido.
-- Ajustes de navegación y carga DOCX en pantallas estrechas.
-- Se conservan los indicadores de foco visibles.
+- Ajustes de navegación, cabecera, cuadrícula de posiciones y formularios en pantallas estrechas.
+- Enlace de salto al contenido principal para navegación por teclado.
+- Foco de teclado reforzado en navegación, acciones, selectores, campos y posiciones.
+- Objetivos táctiles de al menos 44 px en los controles principales.
+- Estados de carga comunicados mediante `aria-busy` en el registro físico.
+- Se conserva el respeto a `prefers-reduced-motion`.
 
 ## Validaciones
 
-El workflow `Validación de pruebas frontend` se amplió para ejecutarse también en ramas `feature/ui-*`. La rama ya cuenta con una ejecución satisfactoria anterior (25 pruebas Vitest, 4 E2E y build); cada nuevo bloque visual debe esperar su propia ejecución de CI. El resumen visual del registro incorpora pruebas específicas de métricas derivadas. La interfaz de borradores incorpora cobertura de los estados de espera al consultar y abrir registros.
+El workflow `Validación de pruebas frontend` se amplió para ejecutarse también en ramas `feature/ui-*`. La rama ya cuenta con una ejecución satisfactoria anterior (25 pruebas Vitest, 4 E2E y build); cada nuevo bloque visual debe esperar su propia ejecución de CI. El resumen visual del registro incorpora pruebas específicas de métricas derivadas. La interfaz de borradores incorpora cobertura de los estados de espera al consultar y abrir registros. La iteración responsive/accesible incorpora una prueba del enlace de salto al contenido principal; la siguiente ejecución CI debe validar la suite ampliada.
 
 ## Límites explícitos
 
