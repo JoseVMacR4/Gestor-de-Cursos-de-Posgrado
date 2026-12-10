@@ -633,7 +633,7 @@ export default function App() {
                 <article className="registry-stat registry-stat-highlight">
                   <span className="registry-stat-label">Posiciones ocupadas</span>
                   <strong>{physicalSummary.occupied}</strong>
-                  <small>De {physicalSummary.positions} posiciones</small>
+                  <small>De {physicalSummary.positions} posiciones · {physicalSummary.positions > 0 ? `${Math.round((physicalSummary.occupied / physicalSummary.positions) * 100)}% de ocupación` : "Sin posiciones disponibles"}</small>
                   <progress
                     className="registry-occupancy"
                     value={physicalSummary.occupied}
