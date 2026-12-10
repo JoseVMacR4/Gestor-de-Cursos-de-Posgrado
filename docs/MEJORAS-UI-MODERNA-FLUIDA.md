@@ -1,6 +1,6 @@
 # Mejoras visuales: interfaz moderna y fluida
 
-**Estado:** primera iteración implementada en `feature/ui-modern-fluid`; validación CI en curso.  
+**Estado:** mejoras iterativas en desarrollo en `feature/ui-modern-fluid`; la primera iteración y el resumen visual del registro físico están implementados. La validación del último bloque está pendiente de CI.  
 **Fecha:** 10 de diciembre de 2026.
 
 ## Objetivo
@@ -37,8 +37,10 @@ Mejorar la fluidez, claridad y respuesta visual de la interfaz existente sin cam
 
 ### Registro físico
 
+- Resumen visual calculado desde los datos recibidos: libros, tomos, folios, posiciones totales y posiciones ocupadas.
+- Indicador de ocupación del registro sin alterar ni persistir datos.
 - Entrada escalonada de las posiciones del folio.
-- Realce de selección y estados ocupados/libres.
+- Realce de selección, estados ocupados/libres y microinteracciones al seleccionar.
 - No se altera la jerarquía Libro → Tomo → Folio → 25 posiciones.
 - No se añaden acciones de edición, eliminación o reasignación.
 
@@ -57,7 +59,7 @@ Mejorar la fluidez, claridad y respuesta visual de la interfaz existente sin cam
 
 ## Validaciones
 
-El workflow `Validación de pruebas frontend` se amplió para ejecutarse también en ramas `feature/ui-*`. La iteración añade una prueba de interacción para la zona de arrastre. Los resultados de Vitest, Playwright y compilación deben actualizarse aquí después de concluir CI; no se considera validada la rama hasta que todas las comprobaciones terminen correctamente.
+El workflow `Validación de pruebas frontend` se amplió para ejecutarse también en ramas `feature/ui-*`. La rama ya cuenta con una ejecución satisfactoria anterior (25 pruebas Vitest, 4 E2E y build); cada nuevo bloque visual debe esperar su propia ejecución de CI. El resumen visual del registro incorpora una prueba específica de métricas derivadas.
 
 ## Límites explícitos
 
