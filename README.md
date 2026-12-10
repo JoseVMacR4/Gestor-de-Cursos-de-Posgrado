@@ -121,6 +121,7 @@ Las pruebas frontend se ejecutan mediante Vitest, React Testing Library, MSW y P
 - [MANUAL_USUARIO.md](MANUAL_USUARIO.md): procedimientos de usuario disponibles.
 - [docs/MATRIZ-TRAZABILIDAD.md](docs/MATRIZ-TRAZABILIDAD.md): presupuesto, requisitos, código, pruebas y documentación.
 - [docs/PRUEBAS-FRONTEND.md](docs/PRUEBAS-FRONTEND.md): estrategia de pruebas frontend.
+- [docs/MEJORAS-UI-MODERNA-FLUIDA.md](docs/MEJORAS-UI-MODERNA-FLUIDA.md): criterios y alcance de la actualización visual.
 - [docs/api.md](docs/api.md): endpoints locales documentados.
 - [docs/INF-01-IMPORTACION-CR03.md](docs/INF-01-IMPORTACION-CR03.md): especificación y comportamiento de importación CR-03.
 - [docs/SYS-01-MODELO-DATOS.md](docs/SYS-01-MODELO-DATOS.md): modelo de datos y reglas de persistencia.
