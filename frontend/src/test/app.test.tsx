@@ -303,6 +303,21 @@ describe("Navegación y consulta del registro físico (MAE-02)", () => {
     );
   });
 
+  it("resume los libros, tomos, folios y posiciones del registro", async () => {
+    const user = userEvent.setup();
+    await openAuthenticatedApp();
+    await user.click(screen.getByRole("button", { name: "Registro físico" }));
+
+    await screen.findByRole("heading", { name: "Folio 1" });
+    const overview = screen.getByRole("region", { name: "Resumen del registro físico" });
+    expect(overview.textContent).toContain("2");
+    expect(overview.textContent).toContain("4");
+    expect(overview.textContent).toContain("6");
+    expect(overview.textContent).toContain("1");
+    expect(overview.textContent).toContain("150 posiciones");
+    expect(screen.getByRole("progressbar", { name: "Porcentaje de ocupación del registro" })).toBeTruthy();
+  });
+
   it("permite seleccionar libro, tomo y folio", async () => {
     const user = userEvent.setup();
     await openAuthenticatedApp();
