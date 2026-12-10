@@ -474,7 +474,7 @@ export default function ReportImport() {
                 </div>
                 <div className="draft-actions">
                   <span className="draft-status">Borrador</span>
-                  <button className="text-button" type="button" aria-label={`Abrir y editar: ${draft.title || `informe ${draft.id}`}`} onClick={() => void openDraft(draft.id)} disabled={openingDraftId !== null || savingDraft}>
+                  <button className="text-button" type="button" aria-label={openingDraftId === draft.id ? `Abriendo ${draft.title || `informe ${draft.id}`}` : `Abrir y editar: ${draft.title || `informe ${draft.id}`}`} onClick={() => void openDraft(draft.id)} disabled={openingDraftId !== null || savingDraft}>
                     {openingDraftId === draft.id ? "Abriendo..." : "Abrir y editar"}
                   </button>
                 </div>
