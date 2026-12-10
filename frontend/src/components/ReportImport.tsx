@@ -58,6 +58,12 @@ type DraftSummary = {
 
 type ApiError = { detail?: string | Array<{ msg?: string }> };
 
+function formatDraftDate(value: string): string {
+  const date = new Date(value);
+  if (Number.isNaN(date.getTime())) return "Fecha no disponible";
+  return new Intl.DateTimeFormat("es", { dateStyle: "medium", timeStyle: "short" }).format(date);
+}
+
 async function apiError(response: Response, fallback: string): Promise<string> {
   const payload = (await response.json().catch(() => ({}))) as ApiError;
   if (typeof payload.detail === "string") return payload.detail;
@@ -464,6 +470,7 @@ export default function ReportImport() {
                 <div>
                   <strong>{draft.title || "Informe sin título"}</strong>
                   <span>{draft.academic_year || "Curso académico pendiente"} · {draft.professors_count} profesores · {draft.students_count} cursistas</span>
+                  <time className="draft-created" dateTime={draft.created_at}>Creado el {formatDraftDate(draft.created_at)}</time>
                 </div>
                 <div className="draft-actions">
                   <span className="draft-status">Borrador</span>
