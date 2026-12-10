@@ -5,6 +5,8 @@ Todos los cambios relevantes de este proyecto se documentan en este archivo sigu
 ## [Unreleased]
 
 ### Added
+- Sistema visual compartido de animaciones, transiciones y microinteracciones en la rama `feature/ui-modern-fluid`.
+- Zona de arrastre y selección local de archivos DOCX en la importación CR-03.
 - Importación local del informe oficial CR-03 en formato DOCX con vista previa editable.
 - Guardado, listado, recuperación y actualización de borradores sin asignación física.
 - Pruebas backend/frontend y recorrido E2E para el flujo de importación CR-03.
@@ -12,6 +14,8 @@ Todos los cambios relevantes de este proyecto se documentan en este archivo sigu
 - Estrategia de pruebas frontend con niveles unitario, componentes, integración y E2E.
 
 ### Changed
+- INF-01 se integró en `main` mediante el PR #20; la pantalla Inicio refleja ahora la disponibilidad de la importación CR-03.
+- El workflow de pruebas frontend también valida las ramas `feature/ui-*`.
 - La interfaz incorpora la sección Informes CR-03 y la revisión de profesores/cursistas; las 30 filas impresas en el modelo oficial no son un límite.
 - La documentación de API, manual de usuario, contexto, decisiones y trazabilidad refleja INF-01 en su rama de trabajo.
 - Sincronización del README y del contexto del proyecto con el estado real de SYS-01, SYS-02, SYS-03, MAE-01 y MAE-02.
