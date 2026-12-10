@@ -762,8 +762,8 @@ export default function App() {
               <span className="card-kicker">Registro físico</span>
               <h2>Libros, tomos, folios y números</h2>
               <p>
-                Consulta visual del registro físico. La información se mostrará
-                cuando esté disponible en el sistema.
+                Explora los libros, tomos, folios y sus 25 posiciones. Consulta
+                la ocupación y el detalle permitido de cada posición.
               </p>
               <button className="card-action-link" type="button" onClick={() => setActiveSection("Registro físico")}>Abrir registro físico</button>
             </article>
