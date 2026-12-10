@@ -4,7 +4,7 @@
 >
 > Propósito: permitir que cualquier modelo o desarrollador retome el proyecto conociendo qué se decidió, qué se implementó, qué está pendiente y cuáles son las reglas que no deben alterarse.
 >
-> **Nota sobre el estado (2026-12-10):** SYS-01, SYS-03, MAE-01 y MAE-02 están implementados, validados e integrados en `main`. INF-01 fue integrado mediante el PR #20 (commit `317ec59fb6fc2cb149151995fb7e7d240975ebee`): importación local CR-03, vista previa editable, gestión de borradores y documentación. Las validaciones de INF-01 aprobaron 125 pruebas backend, 24 pruebas Vitest, 4 recorridos E2E y compilación TypeScript/Vite (CI backend `47893466376`, frontend `47893466362`). La rama activa de mejoras visuales es `feature/ui-modern-fluid`, creada desde el `main` posterior a INF-01. En esta rama se implementan transiciones, microinteracciones, movimiento reducido, mejoras de registro físico, carga por arrastre de DOCX y accesos directos desde Inicio a Registro físico e Informes. La suite Vitest de 25 pruebas aprobó en CI; la ejecución E2E/build del último cambio de navegación está en curso. INF-02, INF-03, INF-04, respaldos, certificados y distribución final siguen pendientes o parciales según la matriz.
+> **Nota sobre el estado (2026-12-10):** SYS-01, SYS-03, MAE-01 y MAE-02 están implementados, validados e integrados en `main`. INF-01 fue integrado mediante el PR #20 (commit `317ec59fb6fc2cb149151995fb7e7d240975ebee`): importación local CR-03, vista previa editable y gestión de borradores. La rama activa de mejoras visuales es `feature/ui-modern-fluid`, creada desde el `main` posterior a INF-01. La iteración incluye transiciones, microinteracciones, accesibilidad con movimiento reducido, resumen de ocupación del registro físico, carga DOCX por arrastre y mejoras de estados de espera al consultar/abrir borradores. La ejecución CI `48613077094` está validando el último bloque; no se ha creado PR ni se ha integrado esta rama. INF-02, INF-03, INF-04, respaldos, certificados y distribución final siguen pendientes o parciales según la matriz.
 
 ---
 
@@ -376,7 +376,7 @@ La matriz detallada se mantiene en [`docs/MATRIZ-TRAZABILIDAD.md`](docs/MATRIZ-T
 La estrategia y cobertura se describen en [`docs/PRUEBAS-FRONTEND.md`](docs/PRUEBAS-FRONTEND.md). El frontend dispone de Vitest, React Testing Library, MSW y Playwright como dependencias de desarrollo. Los comandos son `npm test`, `npm run test:e2e` y `npm run build`. La rama INF-01 añade pruebas de importación, revisión, guardado y recuperación de borradores; consultar los runs de GitHub Actions antes de declarar una validación completa.
 
 
-## 9. Estado de INF-01 en la rama de trabajo
+## 9. Estado de INF-01 integrado en main
 
 - **Rama:** `feature/inf-01-cr03-docx-import`.
 - **Base:** `main` en el commit `3d9cf88df6a8067b477becb943e1b4fd4870108d`.
@@ -384,10 +384,10 @@ La estrategia y cobertura se describen en [`docs/PRUEBAS-FRONTEND.md`](docs/PRUE
 - **Regla del formato:** las 30 filas del modelo oficial son solo espacios ilustrativos; no limitan el número de profesores o cursistas. El parser procesa todas las filas pobladas.
 - **Regla física:** la vista previa y los borradores no asignan libro, tomo, folio ni posición. INF-02 conserva el registro definitivo.
 - **Dependencias runtime añadidas:** `python-docx` y `python-multipart`; ambas se ejecutan localmente y no requieren servicios externos.
-- **Pruebas backend:** 125 aprobadas en el run `47890537646`; comprobar la validación del commit más reciente antes de PR.
-- **Pruebas frontend:** cobertura INF-01 añadida con MSW y Playwright; build/E2E pendientes de confirmación final.
+- **Pruebas backend:** 125 aprobadas en CI `47893466376`.
+- **Pruebas frontend:** 24 Vitest, 4 E2E y compilación aprobadas en CI `47893466362`.
 - **Documentación:** `docs/INF-01-IMPORTACION-CR03.md`, `docs/api.md`, `docs/PRUEBAS-FRONTEND.md`, `docs/MATRIZ-TRAZABILIDAD.md`, `MANUAL_USUARIO.md` y `README.md`.
-- **Estado de integración:** no crear PR ni mergear sin aprobación explícita del usuario.
+- **Estado:** integrado en `main`; las mejoras visuales posteriores se desarrollan en una rama separada.
 
 
 ## Estado de mejoras visuales — UI moderna y fluida (2026-12-10)
@@ -407,6 +407,7 @@ La estrategia y cobertura se describen en [`docs/PRUEBAS-FRONTEND.md`](docs/PRUE
 - Se corrigió el texto de Inicio para reflejar que INF-01 ya está disponible.
 - El workflow frontend se amplió para ejecutar en ramas `feature/ui-*`.
 - CI de la rama: ejecución `48610868957` — SUCCESS, incluyendo pruebas Vitest, Playwright E2E y compilación. La corrección del selector de navegación quedó validada en ese run.
-- Iteración adicional en curso: resumen visual derivado de libros, tomos, folios y posiciones (ocupadas/total), indicador de ocupación y microinteracciones mejoradas en la consulta física. Incluye prueba de métricas; pendiente de CI para este nuevo commit.
+- Iteración adicional implementada: resumen visual con porcentaje de ocupación; estados de carga en el listado y apertura de borradores CR-03, controles deshabilitados durante operaciones y pruebas automatizadas específicas.
+- La suite Vitest queda ampliada a 27 casos; la ejecución CI `48613077094` valida este último bloque junto con los 4 recorridos E2E y la compilación.
 - No se ha creado PR ni se ha integrado la rama visual en `main`.
 - Reglas de negocio, lectura exclusiva del registro físico y funcionamiento offline no se modifican.
