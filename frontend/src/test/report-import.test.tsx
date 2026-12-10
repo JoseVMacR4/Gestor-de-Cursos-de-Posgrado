@@ -190,7 +190,7 @@ describe("Importación CR-03 (INF-01)", () => {
     const openButton = await screen.findByRole("button", { name: "Abrir y editar: Borrador existente" });
     expect(document.querySelector(".draft-created")?.textContent).toContain("Creado el");
     await user.click(openButton);
-    expect(screen.getByRole("button", { name: "Abriendo..." }).hasAttribute("disabled")).toBe(true);
+    expect(screen.getByRole("button", { name: "Abriendo Borrador existente" }).hasAttribute("disabled")).toBe(true);
     expect(await screen.findByRole("heading", { name: "Datos extraídos del CR-03" })).toBeTruthy();
   });
   it("recupera un borrador guardado, permite corregirlo y actualiza sus datos", async () => {
