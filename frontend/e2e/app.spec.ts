@@ -252,3 +252,27 @@ test("permite importar, revisar y guardar un informe CR-03 como borrador", async
   await page.getByRole("button", { name: "Actualizar borrador" }).click();
   await expect(page.getByRole("status")).toContainText("borrador N.º 9 se actualizó");
 });
+
+
+test("mantiene la interfaz utilizable en móvil y permite saltar al contenido", async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 800 });
+  await mockApi(page);
+  await page.goto("/");
+
+  await expect(page.getByRole("heading", { name: "Inicio" })).toBeVisible();
+  await page.keyboard.press("Tab");
+  const skipLink = page.getByRole("link", { name: "Saltar a contenido principal" });
+  await expect(skipLink).toBeFocused();
+  await expect(skipLink).toBeVisible();
+  await skipLink.click();
+  await expect(page).toHaveURL(/#page-title$/);
+
+  const pageHasNoHorizontalOverflow = await page.evaluate(
+    () => document.documentElement.scrollWidth <= window.innerWidth,
+  );
+  expect(pageHasNoHorizontalOverflow).toBe(true);
+
+  await page.getByRole("button", { name: "Abrir registro físico" }).click();
+  await expect(page.getByRole("heading", { name: "Folio 1" })).toBeVisible();
+  await expect(page.locator(".position-grid")).toBeVisible();
+});
