@@ -4,7 +4,7 @@
 >
 > Propósito: permitir que cualquier modelo o desarrollador retome el proyecto conociendo qué se decidió, qué se implementó, qué está pendiente y cuáles son las reglas que no deben alterarse.
 >
-> **Nota sobre el estado (2026-12-10):** SYS-01, SYS-03, MAE-01 y MAE-02 están implementados, validados e integrados en `main`. INF-01 fue integrado mediante el PR #20 (commit `317ec59fb6fc2cb149151995fb7e7d240975ebee`): importación local CR-03, vista previa editable y gestión de borradores. La rama activa de mejoras visuales es `feature/ui-modern-fluid`, creada desde el `main` posterior a INF-01. La iteración incluye transiciones, microinteracciones, accesibilidad con movimiento reducido, resumen de ocupación del registro físico, carga DOCX por arrastre y mejoras de estados de espera al consultar/abrir borradores. La ejecución CI `48613077094` está validando el último bloque; no se ha creado PR ni se ha integrado esta rama. INF-02, INF-03, INF-04, respaldos, certificados y distribución final siguen pendientes o parciales según la matriz.
+> **Nota sobre el estado (2026-12-10):** SYS-01, SYS-03, MAE-01 y MAE-02 están implementados, validados e integrados en `main`. INF-01 fue integrado mediante el PR #20 (commit `317ec59fb6fc2cb149151995fb7e7d240975ebee`): importación local CR-03, vista previa editable y gestión de borradores. La rama activa de mejoras visuales es `feature/ui-modern-fluid`, creada desde el `main` posterior a INF-01. La iteración incluye transiciones, microinteracciones, accesibilidad con movimiento reducido, resumen de ocupación del registro físico, carga DOCX por arrastre y mejoras de estados de espera al consultar/abrir borradores. La ejecución CI `48613077094` terminó SUCCESS: 27 pruebas Vitest, 4 recorridos E2E y compilación. Tras ese run se añadió una prueba frontend más para el texto de Inicio y retoques CSS finales; quedan pendientes de la siguiente ejecución CI. No se ha creado PR ni se ha integrado esta rama. INF-02, INF-03, INF-04, respaldos, certificados y distribución final siguen pendientes o parciales según la matriz.
 
 ---
 
@@ -408,6 +408,6 @@ La estrategia y cobertura se describen en [`docs/PRUEBAS-FRONTEND.md`](docs/PRUE
 - El workflow frontend se amplió para ejecutar en ramas `feature/ui-*`.
 - CI de la rama: ejecución `48610868957` — SUCCESS, incluyendo pruebas Vitest, Playwright E2E y compilación. La corrección del selector de navegación quedó validada en ese run.
 - Iteración adicional implementada: resumen visual con porcentaje de ocupación; estados de carga en el listado y apertura de borradores CR-03, controles deshabilitados durante operaciones y pruebas automatizadas específicas.
-- La suite Vitest queda ampliada a 27 casos; la ejecución CI `48613077094` valida este último bloque junto con los 4 recorridos E2E y la compilación.
+- La suite Vitest queda ampliada a 28 casos en el árbol actual. CI `48613077094` validó 27 casos, 4 recorridos E2E y la compilación; la prueba adicional de Inicio y los últimos retoques CSS están pendientes de nueva ejecución CI.
 - No se ha creado PR ni se ha integrado la rama visual en `main`.
 - Reglas de negocio, lectura exclusiva del registro físico y funcionamiento offline no se modifican.
