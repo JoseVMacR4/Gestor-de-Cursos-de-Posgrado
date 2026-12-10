@@ -1139,13 +1139,10 @@ button:disabled {
 }
 
 .draft-list li {
-  transition: background-color var(--motion-fast) ease,
-    padding var(--motion-fast) ease;
+  transition: background-color var(--motion-fast) ease;
 }
 
 .draft-list li:hover {
-  padding-right: 0.55rem;
-  padding-left: 0.55rem;
   background: #f7faf9;
   border-radius: 0.6rem;
 }
