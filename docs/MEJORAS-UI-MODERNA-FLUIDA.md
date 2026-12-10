@@ -1,6 +1,6 @@
 # Mejoras visuales: interfaz moderna y fluida
 
-**Estado:** mejoras iterativas en desarrollo en `feature/ui-modern-fluid`; la primera iteración y el resumen visual del registro físico están implementados. Se está ampliando la revisión visual de estados de espera y accesibilidad.  
+**Estado:** alcance visual aprobado implementado en `feature/ui-modern-fluid`; validación automatizada completa en GitHub Actions. Pendiente de revisión del usuario y autorización para crear PR.  
 **Fecha:** 10 de diciembre de 2026.
 
 ## Objetivo
