@@ -1723,3 +1723,49 @@ button:disabled {
     font-size: 0.7rem;
   }
 }
+
+
+/* Ajustes finales de lectura: encabezados adaptables y acciones de borrador distinguibles. */
+.panel-heading {
+  flex-wrap: wrap;
+}
+.selected-file-status {
+  max-width: min(100%, 720px);
+  margin: 0.1rem 0 0.25rem;
+  padding: 0.55rem 0.7rem;
+  color: #315d55;
+  background: #edf6f3;
+  border-radius: 0.5rem;
+  overflow-wrap: anywhere;
+}
+.draft-list li {
+  border-radius: 0.65rem;
+  padding-inline: 0.9rem;
+}
+.draft-list li:hover {
+  background: #f5f9f7;
+}
+.draft-actions .text-button {
+  min-height: 40px;
+}
+@media (max-width: 650px) {
+  .panel-heading {
+    align-items: flex-start;
+  }
+  .folio-occupancy {
+    justify-items: start;
+    width: 100%;
+    min-width: 0;
+    text-align: left;
+  }
+  .draft-list li {
+    padding: 0.9rem;
+  }
+  .draft-actions {
+    width: 100%;
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+  }
+}
