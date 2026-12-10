@@ -4,7 +4,7 @@
 >
 > Propósito: permitir que cualquier modelo o desarrollador retome el proyecto conociendo qué se decidió, qué se implementó, qué está pendiente y cuáles son las reglas que no deben alterarse.
 >
-> **Nota sobre el estado (2026-12-10):** SYS-01, SYS-03, MAE-01 y MAE-02 están implementados, validados e integrados en `main`. INF-01 fue integrado mediante el PR #20 (commit `317ec59fb6fc2cb149151995fb7e7d240975ebee`): importación local CR-03, vista previa editable, gestión de borradores y documentación. Las validaciones de INF-01 aprobaron 125 pruebas backend, 24 pruebas Vitest, 4 recorridos E2E y compilación TypeScript/Vite (CI backend `47893466376`, frontend `47893466362`). La rama activa de mejoras visuales es `feature/ui-modern-fluid`, creada desde el `main` posterior a INF-01. En esta rama se implementa el sistema de transiciones, microinteracciones, movimiento reducido, mejoras de registro físico y carga por arrastre de DOCX. La validación CI de esta rama está en curso; no se declara todavía aprobada. INF-02, INF-03, INF-04, respaldos, certificados y distribución final siguen pendientes o parciales según la matriz.
+> **Nota sobre el estado (2026-12-10):** SYS-01, SYS-03, MAE-01 y MAE-02 están implementados, validados e integrados en `main`. INF-01 fue integrado mediante el PR #20 (commit `317ec59fb6fc2cb149151995fb7e7d240975ebee`): importación local CR-03, vista previa editable, gestión de borradores y documentación. Las validaciones de INF-01 aprobaron 125 pruebas backend, 24 pruebas Vitest, 4 recorridos E2E y compilación TypeScript/Vite (CI backend `47893466376`, frontend `47893466362`). La rama activa de mejoras visuales es `feature/ui-modern-fluid`, creada desde el `main` posterior a INF-01. En esta rama se implementan transiciones, microinteracciones, movimiento reducido, mejoras de registro físico, carga por arrastre de DOCX y accesos directos desde Inicio a Registro físico e Informes. La suite Vitest de 25 pruebas aprobó en CI; la ejecución E2E/build del último cambio de navegación está en curso. INF-02, INF-03, INF-04, respaldos, certificados y distribución final siguen pendientes o parciales según la matriz.
 
 ---
 
@@ -401,7 +401,8 @@ La estrategia y cobertura se describen en [`docs/PRUEBAS-FRONTEND.md`](docs/PRUE
   - microinteracciones para tarjetas, botones, campos y paneles;
   - animación escalonada de las posiciones del folio;
   - regla global `prefers-reduced-motion`;
-  - zona de arrastre y selección convencional de archivos DOCX para INF-01.
+  - zona de arrastre y selección convencional de archivos DOCX para INF-01;
+  - accesos directos desde Inicio a Registro físico e Informes CR-03; Certificados continúa como área prevista, sin acción ni flujo inventado.
 - Se mantiene la paleta y estructura funcional existentes; no se incorporan dependencias externas, CDN ni fuentes remotas.
 - Se corrigió el texto de Inicio para reflejar que INF-01 ya está disponible.
 - El workflow frontend se amplió para ejecutar en ramas `feature/ui-*`.
