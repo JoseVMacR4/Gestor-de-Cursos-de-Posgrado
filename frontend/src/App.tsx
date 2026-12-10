@@ -346,6 +346,18 @@ export default function App() {
   const selectedBook = physicalBooks.find((book) => book.id === selectedBookId) ?? physicalBooks[0] ?? null;
   const selectedVolume = selectedBook?.volumes.find((volume) => volume.id === selectedVolumeId) ?? selectedBook?.volumes[0] ?? null;
   const selectedFolio = selectedVolume?.folios.find((folio) => folio.number === selectedFolioNumber) ?? selectedVolume?.folios[0] ?? null;
+  // Resumo las ubicaciones y posiciones recibidas para ofrecer una visión general del registro.
+  const physicalSummary = physicalBooks.reduce((summary, book) => {
+    summary.volumes += book.volumes.length;
+    book.volumes.forEach((volume) => {
+      summary.folios += volume.folios.length;
+      volume.folios.forEach((folio) => {
+        summary.positions += folio.positions.length;
+        summary.occupied += folio.positions.filter((position) => position.occupied).length;
+      });
+    });
+    return summary;
+  }, { books: physicalBooks.length, volumes: 0, folios: 0, positions: 0, occupied: 0 });
 
   useEffect(() => {
     if (activeSection !== "Registro físico" || selectedPositionId === null) { setPositionDetail(null); setPositionError(""); return; }
@@ -602,6 +614,34 @@ export default function App() {
           {!physicalLoading && !physicalError && physicalBooks.length === 0 && <div className="registry-message">Todavía no hay libros disponibles en el registro físico.</div>}
           {physicalBooks.length > 0 && (
             <>
+              <section className="registry-overview" aria-label="Resumen del registro físico">
+                <article className="registry-stat">
+                  <span className="registry-stat-label">Libros</span>
+                  <strong>{physicalSummary.books}</strong>
+                  <small>Años registrados</small>
+                </article>
+                <article className="registry-stat">
+                  <span className="registry-stat-label">Tomos</span>
+                  <strong>{physicalSummary.volumes}</strong>
+                  <small>Volúmenes disponibles</small>
+                </article>
+                <article className="registry-stat">
+                  <span className="registry-stat-label">Folios</span>
+                  <strong>{physicalSummary.folios}</strong>
+                  <small>Cuartillas físicas</small>
+                </article>
+                <article className="registry-stat registry-stat-highlight">
+                  <span className="registry-stat-label">Posiciones ocupadas</span>
+                  <strong>{physicalSummary.occupied}</strong>
+                  <small>De {physicalSummary.positions} posiciones</small>
+                  <progress
+                    className="registry-occupancy"
+                    value={physicalSummary.occupied}
+                    max={Math.max(physicalSummary.positions, 1)}
+                    aria-label="Porcentaje de ocupación del registro"
+                  />
+                </article>
+              </section>
               <section className="registry-selectors" aria-label="Ubicación del registro">
                 <label>Libro<select value={selectedBook?.id ?? ""} onChange={(event) => { const id = Number(event.target.value); const next = physicalBooks.find((book) => book.id === id); setSelectedBookId(id); setSelectedVolumeId(next?.volumes[0]?.id ?? null); setSelectedFolioNumber(next?.volumes[0]?.folios[0]?.number ?? null); setSelectedPositionId(null); }}>
                   {physicalBooks.map((book) => <option key={book.id} value={book.id}>{book.year}</option>)}
