@@ -352,7 +352,15 @@ export default function ReportImport() {
               <h2 id="review-title">Datos extraídos del CR-03</h2>
               <p>Verifica y corrige los datos. Los campos de libro y folio no se importan.</p>
             </div>
-            <span className="report-count">{preview.data.students.length} cursistas</span>
+            <div className="report-review-metrics" aria-label="Resumen de datos extraídos">
+              <span className="report-count">{preview.data.professors.length} profesores</span>
+              <span className="report-count">{preview.data.students.length} cursistas</span>
+              <span className={`report-count ${preview.warnings.length > 0 ? "report-count-warning" : "report-count-clear"}`}>
+                {preview.warnings.length > 0
+                  ? `${preview.warnings.length} observaciones`
+                  : "Sin observaciones"}
+              </span>
+            </div>
           </div>
 
           {preview.warnings.length > 0 && (
