@@ -44,7 +44,7 @@ La suite `frontend/src/test/app.test.tsx` cubre los flujos siguientes mediante R
 - Ausencia de acciones de modificación en la consulta física.
 - Validación y cambio correcto de contraseña.
 
-La prueba `smoke.test.tsx` verifica además que la infraestructura renderiza un componente y simula una interacción. En `feature/inf-01-cr03-docx-import`, la suite contiene 25 casos: 18 pruebas de los flujos anteriores, 1 prueba de humo y 6 pruebas de importación/revisión CR-03.
+La prueba `smoke.test.tsx` verifica además que la infraestructura renderiza un componente y simula una interacción. En la rama `feature/ui-modern-fluid`, la suite contiene 26 casos: 19 pruebas de los flujos de acceso, navegación y registro físico, 1 prueba de humo y 6 pruebas de importación/revisión CR-03.
 
 Los casos de esta suite son pruebas de interfaz con API simulada; no equivalen a pruebas E2E en navegador ni validan el backend real.
 
@@ -138,7 +138,7 @@ Recorridos automatizados actualmente:
 7. Importar un CR-03, revisar y corregir los campos, guardar un borrador, recuperarlo y actualizarlo.
 8. Abrir Registro físico desde el acceso directo de Inicio y comprobar el estado activo de navegación y la clase de entrada animada de la pantalla.
 
-Validación CI INF-01: ejecución [47892584396](https://github.com/JoseVMacR4/Gestor-de-Cursos-de-Posgrado/actions/runs/47892584396) — SUCCESS. Se aprobaron 4 recorridos E2E, 24 pruebas Vitest, instalación reproducible y compilación TypeScript/Vite. El informe Playwright se conserva como artefacto de GitHub Actions.
+Validación CI INF-01: ejecución [47892584396](https://github.com/JoseVMacR4/Gestor-de-Cursos-de-Posgrado/actions/runs/47892584396) — SUCCESS. Se aprobaron 4 recorridos E2E, 24 pruebas Vitest, instalación reproducible y compilación TypeScript/Vite. En la rama visual, la ejecución [48610868957](https://github.com/JoseVMacR4/Gestor-de-Cursos-de-Posgrado/actions/runs/48610868957) — SUCCESS validó los 25 casos Vitest previos, los 4 recorridos E2E y la compilación; el nuevo test del resumen del registro queda pendiente de la siguiente ejecución CI. El informe Playwright se conserva como artefacto de GitHub Actions.
 
 Quedan como ampliaciones futuras del conjunto E2E: cierre de sesión, expiración de sesión y recarga/navegación directa de rutas.
 
