@@ -1334,7 +1334,7 @@ button:disabled {
   transition: transform var(--motion-control) var(--motion-ease),
     box-shadow var(--motion-control) ease,
     border-color var(--motion-control) ease;
-  animation: surface-enter var(--motion-page) var(--motion-ease) both;
+  animation: detail-enter var(--motion-page) var(--motion-ease) both;
 }
 .registry-stat:hover {
   transform: translateY(-3px);
@@ -1402,7 +1402,7 @@ button:disabled {
   box-shadow: 0 5px 18px rgb(22 45 48 / 3%);
 }
 .detail-status {
-  animation: surface-enter var(--motion-control) var(--motion-ease) both;
+  animation: detail-enter var(--motion-control) var(--motion-ease) both;
 }
 @media (max-width: 900px) {
   .registry-overview {
