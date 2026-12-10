@@ -347,6 +347,11 @@ export default function App() {
   const selectedVolume = selectedBook?.volumes.find((volume) => volume.id === selectedVolumeId) ?? selectedBook?.volumes[0] ?? null;
   const selectedFolio = selectedVolume?.folios.find((folio) => folio.number === selectedFolioNumber) ?? selectedVolume?.folios[0] ?? null;
   // Resumo las ubicaciones y posiciones recibidas para ofrecer una visión general del registro.
+  const selectedFolioOccupiedCount = selectedFolio?.positions.filter((position) => position.occupied).length ?? 0;
+  const selectedFolioPositionCount = selectedFolio?.positions.length ?? 0;
+  const selectedFolioOccupancy = selectedFolioPositionCount > 0
+    ? Math.round((selectedFolioOccupiedCount / selectedFolioPositionCount) * 100)
+    : 0;
   const physicalSummary = physicalBooks.reduce((summary, book) => {
     summary.volumes += book.volumes.length;
     book.volumes.forEach((volume) => {
@@ -657,13 +662,13 @@ export default function App() {
               {selectedFolio ? (
                 <div className="registry-layout">
                   <section className="positions-panel" aria-labelledby="positions-title">
-                    <div className="panel-heading"><div><p className="card-kicker">Tomo {selectedVolume?.number}</p><h2 id="positions-title">Folio {selectedFolio.number}</h2></div><span className="position-count">{selectedFolio.positions.length} posiciones</span></div>
+                    <div className="panel-heading"><div><p className="card-kicker">Tomo {selectedVolume?.number}</p><h2 id="positions-title">Folio {selectedFolio.number}</h2></div><div className="folio-occupancy"><span>{selectedFolioOccupiedCount} de {selectedFolioPositionCount} ocupadas · {selectedFolioOccupancy}%</span><progress value={selectedFolioOccupiedCount} max={Math.max(selectedFolioPositionCount, 1)} aria-label={`Ocupación del folio ${selectedFolio.number}: ${selectedFolioOccupancy}%`} /></div></div>
                     <div className="position-legend"><span><i className="legend-dot occupied-dot" /> Ocupada</span><span><i className="legend-dot free-dot" /> Libre</span></div>
                     <div className="position-grid">
                       {selectedFolio.positions.map((position) => <button type="button" key={position.id} className={"position-cell " + (position.occupied ? "position-occupied" : "position-free") + (selectedPositionId === position.id ? " position-selected" : "")} aria-pressed={selectedPositionId === position.id} onClick={() => setSelectedPositionId(position.id)}><span>{position.number}</span><small>{position.occupied ? "Ocupada" : "Libre"}</small></button>)}
                     </div>
                   </section>
-                  <aside className="position-detail-panel" aria-live="polite">
+                  <aside className="position-detail-panel" aria-live="polite" aria-busy={positionLoading}>
                     <p className="card-kicker">Detalle de posición</p>
                     {!selectedPositionId && <p className="detail-placeholder">Selecciona una posición para consultar su estado.</p>}
                     {positionLoading && <p className="detail-placeholder">Consultando posición...</p>}
