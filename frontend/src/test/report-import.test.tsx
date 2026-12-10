@@ -123,7 +123,9 @@ describe("Importación CR-03 (INF-01)", () => {
     await user.upload(screen.getByLabelText("Documento CR-03 (.docx)"), selectDocx());
     await user.click(screen.getByRole("button", { name: "Analizar documento" }));
 
-    expect(await screen.findByText("31 cursistas")).toBeTruthy();
+    expect(await screen.findByText("32 profesores")).toBeTruthy();
+    expect(screen.getByText("31 cursistas")).toBeTruthy();
+    expect(screen.getByText("Sin observaciones")).toBeTruthy();
     expect(screen.getByText("Profesores que impartieron la actividad (32)")).toBeTruthy();
     expect(screen.getByText("Relación de cursistas con evaluación satisfactoria (31)")).toBeTruthy();
     expect(screen.getAllByLabelText("Nombres y apellidos")).toHaveLength(63);
