@@ -1588,3 +1588,19 @@ button:disabled {
     animation: none;
   }
 }
+
+/* Estados de espera de informes: claridad visual sin bloquear toda la pantalla. */
+.report-upload-form[aria-busy="true"],
+.report-review-form[aria-busy="true"] { cursor: progress; }
+.drafts-panel .detail-placeholder[role="status"] {
+  display: flex; align-items: center; gap: 0.65rem; min-height: 3.5rem; color: #55716e;
+}
+.drafts-panel .detail-placeholder[role="status"]::before {
+  width: 0.85rem; height: 0.85rem; content: ""; border: 2px solid #d5e5e0;
+  border-top-color: #17645b; border-radius: 50%; animation: draft-spinner 700ms linear infinite;
+}
+@keyframes draft-spinner { to { transform: rotate(360deg); } }
+.draft-actions button:disabled, .drafts-panel .logout-button:disabled { opacity: 0.65; cursor: progress; }
+@media (prefers-reduced-motion: reduce) {
+  .drafts-panel .detail-placeholder[role="status"]::before { animation: none; border-top-color: #17645b; }
+}
