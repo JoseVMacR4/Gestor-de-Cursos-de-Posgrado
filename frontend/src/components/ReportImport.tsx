@@ -310,7 +310,10 @@ export default function ReportImport() {
           <div
             className={`upload-dropzone${isDraggingFile ? " upload-dropzone-active" : ""}`}
             onDragOver={(event: DragEvent<HTMLDivElement>) => { event.preventDefault(); setIsDraggingFile(true); }}
-            onDragLeave={() => setIsDraggingFile(false)}
+            onDragLeave={(event: DragEvent<HTMLDivElement>) => {
+              const nextTarget = event.relatedTarget as Node | null;
+              if (!nextTarget || !event.currentTarget.contains(nextTarget)) setIsDraggingFile(false);
+            }}
             onDrop={(event: DragEvent<HTMLDivElement>) => {
               event.preventDefault();
               setIsDraggingFile(false);
