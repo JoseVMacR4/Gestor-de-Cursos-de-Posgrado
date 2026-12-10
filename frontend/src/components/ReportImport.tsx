@@ -93,15 +93,20 @@ export default function ReportImport() {
   const [draftsError, setDraftsError] = useState("");
   const [editingDraftId, setEditingDraftId] = useState<number | null>(null);
   const [isDraggingFile, setIsDraggingFile] = useState(false);
+  const [loadingDrafts, setLoadingDrafts] = useState(false);
+  const [openingDraftId, setOpeningDraftId] = useState<number | null>(null);
 
   async function loadDrafts() {
     setDraftsError("");
+    setLoadingDrafts(true);
     try {
       const response = await fetch("/api/reports/drafts", { credentials: "include" });
       if (!response.ok) throw new Error(await apiError(response, "No se pudieron consultar los borradores."));
       setDrafts((await response.json()) as DraftSummary[]);
     } catch (reason) {
       setDraftsError(reason instanceof Error ? reason.message : "No se pudieron consultar los borradores.");
+    } finally {
+      setLoadingDrafts(false);
     }
   }
 
@@ -120,6 +125,7 @@ export default function ReportImport() {
   async function openDraft(draftId: number) {
     setError("");
     setFeedback("");
+    setOpeningDraftId(draftId);
     try {
       const response = await fetch(`/api/reports/drafts/${draftId}`, {
         credentials: "include",
@@ -132,6 +138,8 @@ export default function ReportImport() {
       if (fileInput) fileInput.value = "";
     } catch (reason) {
       setError(reason instanceof Error ? reason.message : "No se pudo recuperar el borrador.");
+    } finally {
+      setOpeningDraftId(null);
     }
   }
 
@@ -306,7 +314,7 @@ export default function ReportImport() {
           <h2 id="import-title">Importar informe CR-03</h2>
           <p>Selecciona un archivo DOCX. El análisis se realiza localmente y no modifica el registro físico.</p>
         </div>
-        <form className="report-upload-form" onSubmit={handlePreview}>
+        <form className="report-upload-form" onSubmit={handlePreview} aria-busy={loadingPreview}>
           <div
             className={`upload-dropzone${isDraggingFile ? " upload-dropzone-active" : ""}`}
             onDragOver={(event: DragEvent<HTMLDivElement>) => { event.preventDefault(); setIsDraggingFile(true); }}
@@ -370,7 +378,7 @@ export default function ReportImport() {
             </div>
           )}
 
-          <form className="report-review-form" onSubmit={handleSaveDraft}>
+          <form className="report-review-form" onSubmit={handleSaveDraft} aria-busy={savingDraft}>
             <h3>Datos generales</h3>
             <div className="report-fields-grid">
               {generalFields.map((field) => (
@@ -440,10 +448,14 @@ export default function ReportImport() {
             <p className="card-kicker">Informes pendientes</p>
             <h2 id="drafts-title">Borradores guardados</h2>
           </div>
-          <button className="logout-button" type="button" onClick={() => void loadDrafts()}>Actualizar</button>
+          <button className="logout-button" type="button" onClick={() => void loadDrafts()} disabled={loadingDrafts || savingDraft}>
+            {loadingDrafts ? "Actualizando..." : "Actualizar"}
+          </button>
         </div>
         {draftsError && <p className="registry-error" role="alert">{draftsError}</p>}
-        {drafts.length === 0 ? (
+        {loadingDrafts && drafts.length === 0 ? (
+          <p className="detail-placeholder" role="status">Cargando borradores guardados...</p>
+        ) : drafts.length === 0 ? (
           <p className="detail-placeholder">Todavía no hay borradores guardados.</p>
         ) : (
           <ul className="draft-list">
@@ -455,7 +467,9 @@ export default function ReportImport() {
                 </div>
                 <div className="draft-actions">
                   <span className="draft-status">Borrador</span>
-                  <button className="text-button" type="button" onClick={() => void openDraft(draft.id)}>Abrir y editar</button>
+                  <button className="text-button" type="button" onClick={() => void openDraft(draft.id)} disabled={openingDraftId !== null || savingDraft}>
+                    {openingDraftId === draft.id ? "Abriendo..." : "Abrir y editar"}
+                  </button>
                 </div>
               </li>
             ))}
