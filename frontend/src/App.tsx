@@ -708,7 +708,7 @@ export default function App() {
           </section>
         </section>
       ) : (
-        <section className="page-content" aria-labelledby="page-title">
+        <section className="page-content page-transition" aria-labelledby="page-title">
           <div className="page-heading">
             <p className="eyebrow">Gestión académica</p>
             <h1 id="page-title">Inicio</h1>
