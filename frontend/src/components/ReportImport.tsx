@@ -289,7 +289,7 @@ export default function ReportImport() {
   }
 
   return (
-    <section className="page-content reports-page" aria-labelledby="page-title">
+    <section className="page-content reports-page page-transition" aria-labelledby="page-title">
       <div className="page-heading">
         <p className="eyebrow">INF-01 · Importación de informes</p>
         <h1 id="page-title">Informes CR-03</h1>
