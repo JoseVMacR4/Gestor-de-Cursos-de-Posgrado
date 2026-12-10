@@ -40,6 +40,7 @@ Mejorar la fluidez, claridad y respuesta visual de la interfaz existente sin cam
 - Resumen visual calculado desde los datos recibidos: libros, tomos, folios, posiciones totales y posiciones ocupadas.
 - Indicador de ocupación del registro con porcentaje calculado, sin alterar ni persistir datos.
 - Entrada escalonada de las posiciones del folio.
+- Indicador de ocupación del folio seleccionado, con cantidad ocupada, total de posiciones y barra de progreso accesible.
 - Realce de selección, estados ocupados/libres y microinteracciones al seleccionar.
 - No se altera la jerarquía Libro → Tomo → Folio → 25 posiciones.
 - No se añaden acciones de edición, eliminación o reasignación.
@@ -50,6 +51,7 @@ Mejorar la fluidez, claridad y respuesta visual de la interfaz existente sin cam
 - Realce visual mientras se arrastra un archivo sobre la zona.
 - Se conserva el procesamiento local, la vista previa, las correcciones y el guardado como borrador.
 - Estados visibles de carga al consultar y abrir borradores, con controles deshabilitados durante la operación para evitar solicitudes duplicadas.
+- Fecha y hora de creación visibles en cada borrador, con formato local legible y alternativa segura cuando el dato no se puede interpretar.
 - No se modifica el analizador DOCX ni se asignan posiciones físicas durante la vista previa o el guardado de borradores.
 
 ### Accesibilidad y responsive
@@ -64,7 +66,7 @@ Mejorar la fluidez, claridad y respuesta visual de la interfaz existente sin cam
 
 ## Validaciones
 
-El workflow `Validación de pruebas frontend` se amplió para ejecutarse también en ramas `feature/ui-*`. La ejecución CI [48615821792](https://github.com/JoseVMacR4/Gestor-de-Cursos-de-Posgrado/actions/runs/48615821792) validó 29 pruebas Vitest, 5 recorridos E2E y compilación TypeScript/Vite. El recorrido móvil de 360 px y el enlace de salto al contenido principal quedaron cubiertos en esa ejecución. El resumen visual del registro incorpora pruebas específicas de métricas derivadas. La interfaz de borradores incorpora cobertura de los estados de espera al consultar y abrir registros. La iteración responsive/accesible añade una prueba del enlace de salto al contenido principal y un recorrido E2E con viewport móvil de 360 px; ambos quedaron validados en CI.
+El workflow `Validación de pruebas frontend` se amplió para ejecutarse también en ramas `feature/ui-*`. La ejecución CI [48615821792](https://github.com/JoseVMacR4/Gestor-de-Cursos-de-Posgrado/actions/runs/48615821792) validó 29 pruebas Vitest, 5 recorridos E2E y compilación TypeScript/Vite. La iteración posterior añade dos pruebas de interfaz: fecha de creación en borradores y ocupación del folio seleccionado; su validación CI queda pendiente. El recorrido móvil de 360 px y el enlace de salto al contenido principal quedaron cubiertos en esa ejecución. El resumen visual del registro incorpora pruebas específicas de métricas derivadas. La interfaz de borradores incorpora cobertura de los estados de espera al consultar y abrir registros. La iteración responsive/accesible añade una prueba del enlace de salto al contenido principal y un recorrido E2E con viewport móvil de 360 px; ambos quedaron validados en CI.
 
 ## Límites explícitos
 
