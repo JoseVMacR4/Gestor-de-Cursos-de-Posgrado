@@ -64,7 +64,7 @@ Mejorar la fluidez, claridad y respuesta visual de la interfaz existente sin cam
 
 ## Validaciones
 
-El workflow `Validación de pruebas frontend` se amplió para ejecutarse también en ramas `feature/ui-*`. La rama ya cuenta con una ejecución satisfactoria anterior (25 pruebas Vitest, 4 E2E y build); cada nuevo bloque visual debe esperar su propia ejecución de CI. El resumen visual del registro incorpora pruebas específicas de métricas derivadas. La interfaz de borradores incorpora cobertura de los estados de espera al consultar y abrir registros. La iteración responsive/accesible incorpora una prueba del enlace de salto al contenido principal; la siguiente ejecución CI debe validar la suite ampliada.
+El workflow `Validación de pruebas frontend` se amplió para ejecutarse también en ramas `feature/ui-*`. La rama ya cuenta con una ejecución satisfactoria anterior (25 pruebas Vitest, 4 E2E y build); cada nuevo bloque visual debe esperar su propia ejecución de CI. El resumen visual del registro incorpora pruebas específicas de métricas derivadas. La interfaz de borradores incorpora cobertura de los estados de espera al consultar y abrir registros. La iteración responsive/accesible incorpora una prueba del enlace de salto al contenido principal y un recorrido E2E con viewport móvil de 360 px; la siguiente ejecución CI debe validar ambos.
 
 ## Límites explícitos
 
