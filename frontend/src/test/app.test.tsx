@@ -280,6 +280,11 @@ describe("Navegación y consulta del registro físico (MAE-02)", () => {
     expect(await screen.findByRole("heading", { name: "Registro físico" })).toBeTruthy();
   });
 
+  it("muestra en Inicio la descripción actualizada del registro físico", async () => {
+    await openAuthenticatedApp();
+    expect(screen.getByText("Explora los libros, tomos, folios y sus 25 posiciones. Consulta la ocupación y el detalle permitido de cada posición.")).toBeTruthy();
+  });
+
   it("muestra los estados vacío y de error al cargar los libros", async () => {
     server.use(
       http.get(`${api}/api/physical-registry/books`, () => HttpResponse.json([])),
