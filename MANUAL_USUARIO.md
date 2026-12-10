@@ -113,10 +113,10 @@ El procedimiento de mantenimiento para la pérdida simultánea de ambos elemento
 
 ## 9. Versión y alcance del manual
 
-- Versión del documento: 0.2.
-- Fecha: 7 de diciembre de 2026.
-- Funcionalidad documentada: autenticación local y consulta del registro físico MAE-02.
-- Las secciones de informes, respaldos y certificados se incorporarán cuando esas funciones estén implementadas y validadas.
+- Versión del documento: 0.3.
+- Fecha: 10 de diciembre de 2026.
+- Funcionalidad documentada: autenticación local, consulta del registro físico MAE-02 e importación de borradores CR-03 (INF-01).
+- El registro definitivo de informes, los respaldos y los certificados se documentarán cuando sus respectivos flujos estén implementados y validados.
 - Las capturas de pantalla se añadirán cuando se disponga de capturas verificadas de la versión integrada. No se incluyen imágenes ilustrativas que puedan confundirse con la interfaz real.
 
 
@@ -134,7 +134,7 @@ Utiliza esta opción cuando tengas un informe final CR-03 y necesites preparar s
 
 1. Inicia sesión en la aplicación.
 2. En la navegación superior, selecciona **Informes**.
-3. En **Documento CR-03 (.docx)**, selecciona el archivo oficial.
+3. En **Documento CR-03 (.docx)**, selecciona el archivo oficial desde tu equipo o arrástralo hasta la zona de carga.
 4. Pulsa **Analizar documento**.
 5. Revisa los datos generales que aparecen en pantalla.
 6. Comprueba la relación de profesores y la relación de cursistas con evaluación satisfactoria.
