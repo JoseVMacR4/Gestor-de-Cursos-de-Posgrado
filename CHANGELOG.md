@@ -7,7 +7,7 @@ Todos los cambios relevantes de este proyecto se documentan en este archivo sigu
 ### Added
 - Sistema visual compartido de animaciones, transiciones y microinteracciones en la rama `feature/ui-modern-fluid`.
 - Resumen visual del registro físico con métricas calculadas de libros, tomos, folios y ocupación porcentual, sin modificar datos.
-- Indicador de ocupación del folio seleccionado con cantidad, total y barra de progreso accesible.
+- Indicador de ocupación del folio seleccionado con cantidad, total y barra de progreso accesible; el recorrido E2E verifica su representación.
 - Fecha y hora de creación visibles en el listado de borradores CR-03.
 - Estados de carga visibles al consultar y abrir borradores CR-03, con bloqueo de acciones duplicadas.
 - Enlace de salto al contenido principal, focos de teclado reforzados y ajustes responsive para navegación, cabecera y formularios.
