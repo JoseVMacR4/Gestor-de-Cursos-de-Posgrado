@@ -403,9 +403,10 @@ La estrategia y cobertura se describen en [`docs/PRUEBAS-FRONTEND.md`](docs/PRUE
   - regla global `prefers-reduced-motion`;
   - zona de arrastre y selección convencional de archivos DOCX para INF-01;
   - accesos directos desde Inicio a Registro físico e Informes CR-03; Certificados continúa como área prevista, sin acción ni flujo inventado.
-- Se mantiene la paleta y estructura funcional existentes; no se incorporan dependencias externas, CDN ni fuentes remotas.
+- Se mantiene la paleta y estructura funcional existentes; no se incorporan dependencias externas, CDN ni fuentes remotas. La consulta del registro continúa siendo estrictamente de solo lectura.
 - Se corrigió el texto de Inicio para reflejar que INF-01 ya está disponible.
 - El workflow frontend se amplió para ejecutar en ramas `feature/ui-*`.
-- CI de la rama: la ejecución #125 aprobó 25 pruebas Vitest, 4 E2E y build; la ejecución posterior para validar los accesos directos de Inicio está en curso. Evidencia: `48610312459` y `48610704512`.
+- CI de la rama: ejecución `48610868957` — SUCCESS, incluyendo pruebas Vitest, Playwright E2E y compilación. La corrección del selector de navegación quedó validada en ese run.
+- Iteración adicional en curso: resumen visual derivado de libros, tomos, folios y posiciones (ocupadas/total), indicador de ocupación y microinteracciones mejoradas en la consulta física. Incluye prueba de métricas; pendiente de CI para este nuevo commit.
 - No se ha creado PR ni se ha integrado la rama visual en `main`.
 - Reglas de negocio, lectura exclusiva del registro físico y funcionamiento offline no se modifican.
