@@ -1626,3 +1626,51 @@ button:disabled {
 @media (max-width: 420px) {
   .password-form .primary-button { width: 100%; justify-content: center; }
 }
+
+
+/* Accesibilidad y adaptación final: foco visible, navegación táctil y pantallas estrechas. */
+.skip-link {
+  position: fixed; top: 0.75rem; left: 0.75rem; z-index: 20;
+  padding: 0.75rem 1rem; color: #ffffff; background: #104943;
+  border-radius: 0.55rem; box-shadow: 0 5px 18px rgb(16 73 67 / 22%);
+  font-weight: 700; text-decoration: none;
+  transform: translateY(-160%); transition: transform var(--motion-fast) ease;
+}
+.skip-link:focus { transform: translateY(0); outline: 3px solid #d5a84d; outline-offset: 3px; }
+.nav-button { min-width: 44px; min-height: 44px; }
+.nav-button:focus-visible, .card-action-link:focus-visible,
+.primary-button:focus-visible, .logout-button:focus-visible,
+.text-button:focus-visible, .position-cell:focus-visible,
+.registry-selectors select:focus-visible, .report-field input:focus-visible,
+.report-upload-form input:focus-visible {
+  outline: 3px solid #d5a84d; outline-offset: 3px;
+}
+.card-action-link { min-height: 44px; display: inline-flex; align-items: center; }
+.main-nav { scrollbar-width: thin; scrollbar-color: #a9c2bd #f5f8f7; overscroll-behavior-x: contain; }
+.main-nav::-webkit-scrollbar { height: 5px; }
+.main-nav::-webkit-scrollbar-thumb { background: #a9c2bd; border-radius: 999px; }
+.topbar .account-actions { min-width: 0; flex-wrap: wrap; justify-content: flex-end; }
+.topbar .local-status { max-width: 100%; overflow-wrap: anywhere; white-space: normal; }
+.physical-page[aria-busy="true"] { cursor: progress; }
+.report-person-card, .report-field, .report-fields-grid { min-width: 0; }
+.report-person-card input, .report-upload-form input { max-width: 100%; }
+@media (max-width: 700px) {
+  .topbar { gap: 0.85rem; padding: 1rem; }
+  .topbar .account-actions { width: 100%; justify-content: space-between; gap: 0.65rem; }
+  .topbar .local-status { flex: 1 1 100%; }
+  .main-nav { scroll-padding-inline: 1rem; }
+  .nav-item { min-height: 52px; }
+}
+@media (max-width: 380px) {
+  .brand-name { max-width: 245px; line-height: 1.35; }
+  .topbar .account-actions { align-items: stretch; flex-direction: column; }
+  .topbar .logout-button { align-self: flex-start; }
+  .position-grid { gap: 0.3rem; }
+  .position-cell { min-width: 0; padding-inline: 0.1rem; }
+  .position-cell span { font-size: 0.92rem; }
+  .position-cell small { font-size: 0.55rem; }
+  .report-review-panel, .reports-panel { padding-inline: 0.9rem; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .skip-link { transition: none; }
+}
