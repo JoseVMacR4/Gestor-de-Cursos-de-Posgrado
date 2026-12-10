@@ -634,7 +634,7 @@ export default function App() {
                 <article className="registry-stat">
                   <span className="registry-stat-label">Folios</span>
                   <strong>{physicalSummary.folios}</strong>
-                  <small>Cuartillas físicas</small>
+                  <small>Folios físicos</small>
                 </article>
                 <article className="registry-stat registry-stat-highlight">
                   <span className="registry-stat-label">Posiciones ocupadas</span>
