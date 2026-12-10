@@ -6,6 +6,7 @@ on:
     branches:
       - "feature/frontend-*"
       - "feature/inf-01-cr03-docx-import"
+      - "feature/ui-*"
   pull_request:
     branches:
       - main
