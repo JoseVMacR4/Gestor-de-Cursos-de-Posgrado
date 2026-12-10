@@ -7,7 +7,6 @@ on:
       - "feature/frontend-*"
       - "feature/inf-01-cr03-docx-import"
       - "feature/ui-*"
-      - "feature/ui-*"
   pull_request:
     branches:
       - main
