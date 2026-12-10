@@ -1436,3 +1436,61 @@ button:disabled {
     transform: none;
   }
 }
+
+
+/* Indicadores de revisión del CR-03: resumen compacto antes de editar los datos. */
+.report-review-metrics {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 0.5rem;
+}
+.report-count {
+  transition: transform var(--motion-fast) var(--motion-ease),
+    box-shadow var(--motion-fast) ease;
+}
+.report-count:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 4px 10px rgb(19 82 76 / 8%);
+}
+.report-count-warning {
+  color: #765b24;
+  background: #fbf2dc;
+}
+.report-count-clear {
+  color: #13524c;
+  background: #eaf3f1;
+}
+.report-review-form > h3 {
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+  margin-top: 1.5rem;
+  padding-top: 1rem;
+  border-top: 1px solid #e8eeec;
+}
+.report-review-form > h3:first-child {
+  margin-top: 0;
+  padding-top: 0;
+  border-top: 0;
+}
+.report-person-card {
+  background: linear-gradient(145deg, #ffffff 0%, #fbfdfc 100%);
+}
+.report-person-card legend {
+  padding: 0.15rem 0.45rem;
+}
+.draft-list li {
+  padding: 1rem 0.9rem;
+  border: 1px solid transparent;
+  border-bottom-color: #edf0f1;
+}
+.draft-list li:hover {
+  border-color: #e2ece8;
+  box-shadow: 0 5px 16px rgb(22 45 48 / 4%);
+}
+@media (max-width: 650px) {
+  .report-review-metrics {
+    justify-content: flex-start;
+  }
+}
