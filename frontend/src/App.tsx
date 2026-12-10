@@ -589,9 +589,9 @@ export default function App() {
       </nav>
 
       {activeSection === "Informes" ? (
-        <ReportImport />
+        <ReportImport key={activeSection} />
       ) : activeSection === "Registro físico" ? (
-        <section className="page-content physical-page" aria-labelledby="page-title">
+        <section className="page-content physical-page page-transition" aria-labelledby="page-title">
           <div className="page-heading">
             <p className="eyebrow">Consulta de solo lectura</p>
             <h1 id="page-title">Registro físico</h1>
@@ -644,7 +644,7 @@ export default function App() {
           <button className="text-button registry-back" type="button" onClick={() => { setActiveSection("Inicio"); setSelectedPositionId(null); }}>Volver a Inicio</button>
         </section>
       ) : activeSection === "Configuración" ? (
-        <section className="page-content" aria-labelledby="page-title">
+        <section className="page-content page-transition" aria-labelledby="page-title">
           <div className="page-heading">
             <p className="eyebrow">Preferencias y seguridad</p>
             <h1 id="page-title">Configuración</h1>
@@ -743,8 +743,8 @@ export default function App() {
               <p className="card-kicker">Informes</p>
               <h2 id="reports-title">Gestión de informes</h2>
               <p>
-                Esta área se incorporará cuando se implemente el flujo de
-                informes. No se muestran registros de ejemplo.
+                Importa informes CR-03, revisa los datos extraídos y conserva borradores
+                antes de realizar el registro definitivo.
               </p>
             </div>
             <span className="planned-label">Previsto</span>
