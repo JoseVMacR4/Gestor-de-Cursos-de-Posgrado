@@ -1677,3 +1677,49 @@ button:disabled {
 
 /* Evito que la navegación adhesiva tape el encabezado al usar el enlace de salto. */
 #page-title { scroll-margin-top: 5.5rem; }
+
+
+/* Metadatos y ocupación contextual: facilitan la lectura sin alterar el registro. */
+.draft-created {
+  color: #829096 !important;
+  font-size: 0.74rem !important;
+  font-variant-numeric: tabular-nums;
+}
+.folio-occupancy {
+  display: grid;
+  justify-items: end;
+  gap: 0.35rem;
+  min-width: min(190px, 42%);
+  color: #59676f;
+  font-size: 0.76rem;
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+.folio-occupancy progress {
+  width: 100%;
+  height: 0.45rem;
+  overflow: hidden;
+  accent-color: #17645b;
+  border: 0;
+  border-radius: 999px;
+  background: #e8efed;
+}
+.folio-occupancy progress::-webkit-progress-bar {
+  border-radius: 999px;
+  background: #e8efed;
+}
+.folio-occupancy progress::-webkit-progress-value {
+  border-radius: 999px;
+  background: #17645b;
+  transition: width var(--motion-control) var(--motion-ease);
+}
+.folio-occupancy progress::-moz-progress-bar {
+  border-radius: 999px;
+  background: #17645b;
+}
+@media (max-width: 480px) {
+  .folio-occupancy {
+    min-width: 112px;
+    font-size: 0.7rem;
+  }
+}
