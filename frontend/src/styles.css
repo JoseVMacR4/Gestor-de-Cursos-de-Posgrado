@@ -1674,3 +1674,6 @@ button:disabled {
 @media (prefers-reduced-motion: reduce) {
   .skip-link { transition: none; }
 }
+
+/* Evito que la navegación adhesiva tape el encabezado al usar el enlace de salto. */
+#page-title { scroll-margin-top: 5.5rem; }
