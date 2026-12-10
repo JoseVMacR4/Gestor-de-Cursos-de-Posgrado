@@ -187,7 +187,7 @@ describe("Importación CR-03 (INF-01)", () => {
 
     render(<ReportImport />);
     expect(screen.getByRole("status").textContent).toContain("Cargando borradores");
-    const openButton = await screen.findByRole("button", { name: "Abrir y editar" });
+    const openButton = await screen.findByRole("button", { name: "Abrir y editar: Borrador existente" });
     expect(document.querySelector(".draft-created")?.textContent).toContain("Creado el");
     await user.click(openButton);
     expect(screen.getByRole("button", { name: "Abriendo..." }).hasAttribute("disabled")).toBe(true);
@@ -218,7 +218,7 @@ describe("Importación CR-03 (INF-01)", () => {
     );
 
     render(<ReportImport />);
-    await user.click(await screen.findByRole("button", { name: "Abrir y editar" }));
+    await user.click(await screen.findByRole("button", { name: "Abrir y editar: Borrador existente" }));
     expect(await screen.findByRole("heading", { name: "Datos extraídos del CR-03" })).toBeTruthy();
 
     await user.clear(screen.getByLabelText("Título"));
