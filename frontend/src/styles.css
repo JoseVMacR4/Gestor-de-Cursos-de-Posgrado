@@ -1494,3 +1494,97 @@ button:disabled {
     justify-content: flex-start;
   }
 }
+
+
+/* Acabado de Inicio y Configuración: jerarquía visual y respuesta al foco. */
+.action-card {
+  position: relative;
+  overflow: hidden;
+  background: linear-gradient(150deg, #ffffff 0%, #f9fcfb 100%);
+  transition: transform var(--motion-control) var(--motion-ease),
+    box-shadow var(--motion-control) var(--motion-ease),
+    border-color var(--motion-control) ease;
+  animation: page-enter var(--motion-page) var(--motion-ease) both;
+}
+.action-card:nth-child(2) {
+  animation-delay: 55ms;
+}
+.action-card::before {
+  width: 2.4rem;
+  height: 4px;
+  margin-bottom: 0.85rem;
+  content: "";
+  background: linear-gradient(90deg, #13524c, #72a69d);
+  border-radius: 999px;
+}
+.action-card:focus-within {
+  border-color: #9bb8b2;
+  box-shadow: 0 0 0 3px rgb(67 135 126 / 10%), var(--surface-shadow);
+}
+.info-panel {
+  position: relative;
+  overflow: hidden;
+  background: linear-gradient(110deg, #edf6f3 0%, #ffffff 72%);
+  border-color: #d6e6e1;
+  animation: page-enter var(--motion-page) var(--motion-ease) 90ms both;
+}
+.info-panel::before {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  width: 4px;
+  content: "";
+  background: #17645b;
+}
+.settings-panel {
+  background: linear-gradient(145deg, #ffffff 0%, #fbfdfc 100%);
+  border-color: #dce8e4;
+}
+.settings-heading {
+  padding: 0.25rem 0;
+}
+.settings-heading .card-kicker {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.35rem 0.6rem;
+  background: #eaf3f1;
+  border-radius: 999px;
+}
+.auth-card {
+  position: relative;
+  overflow: hidden;
+  border-color: #dce8e4;
+}
+.auth-card::before {
+  position: absolute;
+  top: 0;
+  right: 0;
+  left: 0;
+  height: 5px;
+  content: "";
+  background: linear-gradient(90deg, #104943, #4f9589, #d5a84d);
+}
+.auth-card .brand-mark {
+  color: #ffffff;
+  background: linear-gradient(145deg, #17645b, #104943);
+  border-color: transparent;
+}
+.local-status {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.45rem 0.7rem;
+  background: rgb(255 255 255 / 10%);
+  border: 1px solid rgb(255 255 255 / 15%);
+  border-radius: 999px;
+}
+.card-action-link:focus-visible,
+.text-button:focus-visible {
+  border-radius: 0.3rem;
+}
+@media (prefers-reduced-motion: reduce) {
+  .action-card,
+  .info-panel {
+    animation: none;
+  }
+}
