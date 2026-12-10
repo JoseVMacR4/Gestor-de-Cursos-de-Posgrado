@@ -44,7 +44,7 @@ La suite `frontend/src/test/app.test.tsx` cubre los flujos siguientes mediante R
 - Ausencia de acciones de modificación en la consulta física.
 - Validación y cambio correcto de contraseña.
 
-La prueba `smoke.test.tsx` verifica además que la infraestructura renderiza un componente y simula una interacción. En la rama `feature/ui-modern-fluid`, la suite contiene 28 casos: 20 pruebas de los flujos de acceso, navegación y registro físico, 1 prueba de humo y 7 pruebas de importación/revisión CR-03.
+La prueba `smoke.test.tsx` verifica además que la infraestructura renderiza un componente y simula una interacción. En la rama `feature/ui-modern-fluid`, la suite contiene 29 casos: 21 pruebas de los flujos de acceso, navegación y registro físico, 1 prueba de humo y 7 pruebas de importación/revisión CR-03.
 
 Los casos de esta suite son pruebas de interfaz con API simulada; no equivalen a pruebas E2E en navegador ni validan el backend real.
 
@@ -106,7 +106,8 @@ Los endpoints de borradores y vista previa se simulan con MSW. Los datos utiliza
 
 - Controles interactivos accesibles por teclado.
 - Etiquetas asociadas a campos.
-- Estados de foco visibles.
+- Estados de foco visibles y enlace para saltar al contenido principal.
+- Controles principales con áreas táctiles adecuadas en móvil.
 - Mensajes de error comprensibles y asociados al control correspondiente.
 - No depender únicamente del color para comunicar ocupado/libre.
 - Evitar errores de consola durante los recorridos cubiertos.
@@ -139,7 +140,7 @@ Recorridos automatizados actualmente:
 7. Importar un CR-03, revisar y corregir los campos, guardar un borrador, recuperarlo y actualizarlo.
 8. Abrir Registro físico desde el acceso directo de Inicio y comprobar el estado activo de navegación y la clase de entrada animada de la pantalla.
 
-Validación CI INF-01: ejecución [47892584396](https://github.com/JoseVMacR4/Gestor-de-Cursos-de-Posgrado/actions/runs/47892584396) — SUCCESS. Se aprobaron 4 recorridos E2E, 24 pruebas Vitest, instalación reproducible y compilación TypeScript/Vite. En la rama visual, la ejecución [48610868957](https://github.com/JoseVMacR4/Gestor-de-Cursos-de-Posgrado/actions/runs/48610868957) — SUCCESS validó 25 casos Vitest, 4 recorridos E2E y compilación. La ejecución [48613077094](https://github.com/JoseVMacR4/Gestor-de-Cursos-de-Posgrado/actions/runs/48613077094) — SUCCESS validó 27 casos Vitest, los 4 E2E y la compilación, incluyendo métricas del registro y estados de carga de borradores. Después de ese run se añadió una prueba adicional para el texto actualizado de Inicio (28 casos en el árbol actual); esa prueba y los últimos retoques CSS deben quedar incluidos en la siguiente ejecución CI. El informe Playwright se conserva como artefacto de GitHub Actions.
+Validación CI INF-01: ejecución [47892584396](https://github.com/JoseVMacR4/Gestor-de-Cursos-de-Posgrado/actions/runs/47892584396) — SUCCESS. Se aprobaron 4 recorridos E2E, 24 pruebas Vitest, instalación reproducible y compilación TypeScript/Vite. En la rama visual, la ejecución [48610868957](https://github.com/JoseVMacR4/Gestor-de-Cursos-de-Posgrado/actions/runs/48610868957) — SUCCESS validó 25 casos Vitest, 4 recorridos E2E y compilación. La ejecución [48613077094](https://github.com/JoseVMacR4/Gestor-de-Cursos-de-Posgrado/actions/runs/48613077094) — SUCCESS validó 27 casos Vitest, los 4 E2E y la compilación, incluyendo métricas del registro y estados de carga de borradores. Después de ese run se añadió una prueba adicional para el texto actualizado de Inicio (28 casos en el árbol actual); la prueba de enlace de salto y los retoques responsive/accesibles quedan incluidos en la siguiente ejecución CI. El informe Playwright se conserva como artefacto de GitHub Actions.
 
 Quedan como ampliaciones futuras del conjunto E2E: cierre de sesión, expiración de sesión y recarga/navegación directa de rutas.
 
