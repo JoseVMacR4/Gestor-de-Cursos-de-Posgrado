@@ -95,7 +95,7 @@ Los endpoints de borradores y vista previa se simulan con MSW. Los datos utiliza
 - Seleccionar libro y mostrar sus tomos.
 - Seleccionar tomo y mostrar folios.
 - Seleccionar folio y representar 25 posiciones.
-- Mostrar el porcentaje y la cantidad de posiciones ocupadas del folio seleccionado.
+- Mostrar el porcentaje y la cantidad de posiciones ocupadas del folio seleccionado; el recorrido E2E comprueba la barra y su etiqueta accesible.
 - Diferenciar visualmente posiciones ocupadas y libres sin depender exclusivamente del color.
 - Abrir detalle de posición ocupada y presentar los campos permitidos.
 - Mostrar únicamente el estado para una posición libre.
