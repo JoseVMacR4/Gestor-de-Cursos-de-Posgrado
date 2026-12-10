@@ -229,7 +229,7 @@ test("permite importar, revisar y guardar un informe CR-03 como borrador", async
   await page.goto("/");
 
   await expect(page.getByRole("heading", { name: "Inicio" })).toBeVisible();
-  await page.getByRole("button", { name: "Informes" }).click();
+  await page.getByRole("navigation", { name: "Navegación principal" }).getByRole("button", { name: "Informes" }).click();
   await expect(page.getByRole("heading", { name: "Informes CR-03" })).toBeVisible();
 
   await page.getByLabel("Documento CR-03 (.docx)").setInputFiles({
