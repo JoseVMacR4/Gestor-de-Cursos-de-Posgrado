@@ -44,7 +44,7 @@ La suite `frontend/src/test/app.test.tsx` cubre los flujos siguientes mediante R
 - Ausencia de acciones de modificación en la consulta física.
 - Validación y cambio correcto de contraseña.
 
-La prueba `smoke.test.tsx` verifica además que la infraestructura renderiza un componente y simula una interacción. En la rama `feature/ui-modern-fluid`, la suite contiene 29 casos: 21 pruebas de los flujos de acceso, navegación y registro físico, 1 prueba de humo y 7 pruebas de importación/revisión CR-03.
+La prueba `smoke.test.tsx` verifica además que la infraestructura renderiza un componente y simula una interacción. En la rama `feature/ui-modern-fluid`, la suite contiene 31 casos: 22 pruebas de los flujos de acceso, navegación y registro físico, 1 prueba de humo y 8 pruebas de importación/revisión CR-03.
 
 Los casos de esta suite son pruebas de interfaz con API simulada; no equivalen a pruebas E2E en navegador ni validan el backend real.
 
@@ -74,6 +74,7 @@ El archivo `frontend/src/test/report-import.test.tsx` cubre:
 - Presentación de errores devueltos por la API para documentos no compatibles.
 - Recuperación de un borrador guardado, corrección de sus datos y actualización mediante PUT.
 - Estados de espera al cargar el listado y al abrir un borrador, incluido el bloqueo temporal de la acción duplicada.
+- Presentación de la fecha de creación del borrador en formato local legible.
 
 Los endpoints de borradores y vista previa se simulan con MSW. Los datos utilizados son sintéticos y no incluyen información personal real.
 
@@ -94,6 +95,7 @@ Los endpoints de borradores y vista previa se simulan con MSW. Los datos utiliza
 - Seleccionar libro y mostrar sus tomos.
 - Seleccionar tomo y mostrar folios.
 - Seleccionar folio y representar 25 posiciones.
+- Mostrar el porcentaje y la cantidad de posiciones ocupadas del folio seleccionado.
 - Diferenciar visualmente posiciones ocupadas y libres sin depender exclusivamente del color.
 - Abrir detalle de posición ocupada y presentar los campos permitidos.
 - Mostrar únicamente el estado para una posición libre.
@@ -141,7 +143,7 @@ Recorridos automatizados actualmente:
 8. Abrir Registro físico desde el acceso directo de Inicio y comprobar el estado activo de navegación y la clase de entrada animada de la pantalla.
 9. En viewport móvil de 360 px, comprobar que no existe desbordamiento horizontal de la página y que el enlace de salto al contenido funciona.
 
-Validación CI INF-01: ejecución [47892584396](https://github.com/JoseVMacR4/Gestor-de-Cursos-de-Posgrado/actions/runs/47892584396) — SUCCESS. Se aprobaron 4 recorridos E2E, 24 pruebas Vitest, instalación reproducible y compilación TypeScript/Vite. En la rama visual, la ejecución [48610868957](https://github.com/JoseVMacR4/Gestor-de-Cursos-de-Posgrado/actions/runs/48610868957) — SUCCESS validó 25 casos Vitest, 4 recorridos E2E y compilación. La ejecución [48613077094](https://github.com/JoseVMacR4/Gestor-de-Cursos-de-Posgrado/actions/runs/48613077094) — SUCCESS validó 27 casos Vitest, los 4 E2E y la compilación, incluyendo métricas del registro y estados de carga de borradores. Después de ese run se añadieron pruebas para el texto actualizado de Inicio y el enlace de salto al contenido principal, además de un recorrido E2E responsive. La ejecución [48615821792](https://github.com/JoseVMacR4/Gestor-de-Cursos-de-Posgrado/actions/runs/48615821792) — SUCCESS validó 29 pruebas Vitest, 5 recorridos E2E y compilación, incluido el recorrido móvil de 360 px. El informe Playwright se conserva como artefacto de GitHub Actions.
+Validación CI INF-01: ejecución [47892584396](https://github.com/JoseVMacR4/Gestor-de-Cursos-de-Posgrado/actions/runs/47892584396) — SUCCESS. Se aprobaron 4 recorridos E2E, 24 pruebas Vitest, instalación reproducible y compilación TypeScript/Vite. En la rama visual, la ejecución [48610868957](https://github.com/JoseVMacR4/Gestor-de-Cursos-de-Posgrado/actions/runs/48610868957) — SUCCESS validó 25 casos Vitest, 4 recorridos E2E y compilación. La ejecución [48613077094](https://github.com/JoseVMacR4/Gestor-de-Cursos-de-Posgrado/actions/runs/48613077094) — SUCCESS validó 27 casos Vitest, los 4 E2E y la compilación, incluyendo métricas del registro y estados de carga de borradores. Después de ese run se añadieron pruebas para el texto actualizado de Inicio y el enlace de salto al contenido principal, además de un recorrido E2E responsive. La ejecución [48615821792](https://github.com/JoseVMacR4/Gestor-de-Cursos-de-Posgrado/actions/runs/48615821792) — SUCCESS validó 29 pruebas Vitest, 5 recorridos E2E y compilación, incluido el recorrido móvil de 360 px. La iteración siguiente incorpora dos pruebas Vitest adicionales (31 en total): fecha de creación de borradores y barra de ocupación por folio; su nueva ejecución CI está pendiente. El informe Playwright se conserva como artefacto de GitHub Actions.
 
 Quedan como ampliaciones futuras del conjunto E2E: cierre de sesión, expiración de sesión y recarga/navegación directa de rutas.
 
