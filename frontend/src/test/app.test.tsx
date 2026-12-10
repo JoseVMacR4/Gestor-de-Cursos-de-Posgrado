@@ -280,6 +280,18 @@ describe("Navegación y consulta del registro físico (MAE-02)", () => {
     expect(await screen.findByRole("heading", { name: "Registro físico" })).toBeTruthy();
   });
 
+  it("ofrece un enlace para saltar al contenido principal", async () => {
+    await openAuthenticatedApp();
+    const skipLink = screen.getByRole("link", { name: "Saltar a contenido principal" });
+    expect(skipLink.getAttribute("href")).toBe("#page-title");
+    expect(document.getElementById("page-title")).toBeTruthy();
+  });
+
+  it("muestra en Inicio la descripción actualizada del registro físico", async () => {
+    await openAuthenticatedApp();
+    expect(screen.getByText("Explora los libros, tomos, folios y sus 25 posiciones. Consulta la ocupación y el detalle permitido de cada posición.")).toBeTruthy();
+  });
+
   it("muestra los estados vacío y de error al cargar los libros", async () => {
     server.use(
       http.get(`${api}/api/physical-registry/books`, () => HttpResponse.json([])),
@@ -303,6 +315,22 @@ describe("Navegación y consulta del registro físico (MAE-02)", () => {
     );
   });
 
+  it("resume los libros, tomos, folios y posiciones del registro", async () => {
+    const user = userEvent.setup();
+    await openAuthenticatedApp();
+    await user.click(screen.getByRole("button", { name: "Registro físico" }));
+
+    await screen.findByRole("heading", { name: "Folio 1" });
+    const overview = screen.getByRole("region", { name: "Resumen del registro físico" });
+    expect(overview.textContent).toContain("2");
+    expect(overview.textContent).toContain("4");
+    expect(overview.textContent).toContain("6");
+    expect(overview.textContent).toContain("1");
+    expect(overview.textContent).toContain("150 posiciones");
+    expect(screen.getByRole("progressbar", { name: "Porcentaje de ocupación del registro" })).toBeTruthy();
+    expect(screen.getByRole("progressbar", { name: "Ocupación del folio 1: 4%" })).toBeTruthy();
+  });
+
   it("permite seleccionar libro, tomo y folio", async () => {
     const user = userEvent.setup();
     await openAuthenticatedApp();
@@ -315,7 +343,7 @@ describe("Navegación y consulta del registro físico (MAE-02)", () => {
     await user.selectOptions(screen.getByLabelText("Tomo"), "22");
     await user.selectOptions(screen.getByLabelText("Folio"), "1");
     expect(screen.getByRole("heading", { name: "Folio 1" })).toBeTruthy();
-    expect(screen.getByText("25 posiciones")).toBeTruthy();
+    expect(screen.getByRole("progressbar", { name: "Ocupación del folio 1: 0%" })).toBeTruthy();
   });
 
   it("consulta el detalle permitido de una posición ocupada", async () => {

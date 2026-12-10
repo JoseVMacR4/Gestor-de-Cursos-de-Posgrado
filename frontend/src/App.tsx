@@ -346,6 +346,23 @@ export default function App() {
   const selectedBook = physicalBooks.find((book) => book.id === selectedBookId) ?? physicalBooks[0] ?? null;
   const selectedVolume = selectedBook?.volumes.find((volume) => volume.id === selectedVolumeId) ?? selectedBook?.volumes[0] ?? null;
   const selectedFolio = selectedVolume?.folios.find((folio) => folio.number === selectedFolioNumber) ?? selectedVolume?.folios[0] ?? null;
+  // Resumo las ubicaciones y posiciones recibidas para ofrecer una visión general del registro.
+  const selectedFolioOccupiedCount = selectedFolio?.positions.filter((position) => position.occupied).length ?? 0;
+  const selectedFolioPositionCount = selectedFolio?.positions.length ?? 0;
+  const selectedFolioOccupancy = selectedFolioPositionCount > 0
+    ? Math.round((selectedFolioOccupiedCount / selectedFolioPositionCount) * 100)
+    : 0;
+  const physicalSummary = physicalBooks.reduce((summary, book) => {
+    summary.volumes += book.volumes.length;
+    book.volumes.forEach((volume) => {
+      summary.folios += volume.folios.length;
+      volume.folios.forEach((folio) => {
+        summary.positions += folio.positions.length;
+        summary.occupied += folio.positions.filter((position) => position.occupied).length;
+      });
+    });
+    return summary;
+  }, { books: physicalBooks.length, volumes: 0, folios: 0, positions: 0, occupied: 0 });
 
   useEffect(() => {
     if (activeSection !== "Registro físico" || selectedPositionId === null) { setPositionDetail(null); setPositionError(""); return; }
@@ -547,6 +564,7 @@ export default function App() {
 
   return (
     <main className="app-shell">
+      <a className="skip-link" href="#page-title">Saltar a contenido principal</a>
       <header className="topbar">
         <div className="brand">
           <span className="brand-mark" aria-hidden="true">GP</span>
@@ -589,9 +607,9 @@ export default function App() {
       </nav>
 
       {activeSection === "Informes" ? (
-        <ReportImport />
+        <ReportImport key={activeSection} />
       ) : activeSection === "Registro físico" ? (
-        <section className="page-content physical-page" aria-labelledby="page-title">
+        <section className="page-content physical-page page-transition" aria-labelledby="page-title" aria-busy={physicalLoading}>
           <div className="page-heading">
             <p className="eyebrow">Consulta de solo lectura</p>
             <h1 id="page-title">Registro físico</h1>
@@ -602,6 +620,34 @@ export default function App() {
           {!physicalLoading && !physicalError && physicalBooks.length === 0 && <div className="registry-message">Todavía no hay libros disponibles en el registro físico.</div>}
           {physicalBooks.length > 0 && (
             <>
+              <section className="registry-overview" aria-label="Resumen del registro físico">
+                <article className="registry-stat">
+                  <span className="registry-stat-label">Libros</span>
+                  <strong>{physicalSummary.books}</strong>
+                  <small>Años registrados</small>
+                </article>
+                <article className="registry-stat">
+                  <span className="registry-stat-label">Tomos</span>
+                  <strong>{physicalSummary.volumes}</strong>
+                  <small>Volúmenes disponibles</small>
+                </article>
+                <article className="registry-stat">
+                  <span className="registry-stat-label">Folios</span>
+                  <strong>{physicalSummary.folios}</strong>
+                  <small>Folios físicos</small>
+                </article>
+                <article className="registry-stat registry-stat-highlight">
+                  <span className="registry-stat-label">Posiciones ocupadas</span>
+                  <strong>{physicalSummary.occupied}</strong>
+                  <small>De {physicalSummary.positions} posiciones · {physicalSummary.positions > 0 ? `${Math.round((physicalSummary.occupied / physicalSummary.positions) * 100)}% de ocupación` : "Sin posiciones disponibles"}</small>
+                  <progress
+                    className="registry-occupancy"
+                    value={physicalSummary.occupied}
+                    max={Math.max(physicalSummary.positions, 1)}
+                    aria-label="Porcentaje de ocupación del registro"
+                  />
+                </article>
+              </section>
               <section className="registry-selectors" aria-label="Ubicación del registro">
                 <label>Libro<select value={selectedBook?.id ?? ""} onChange={(event) => { const id = Number(event.target.value); const next = physicalBooks.find((book) => book.id === id); setSelectedBookId(id); setSelectedVolumeId(next?.volumes[0]?.id ?? null); setSelectedFolioNumber(next?.volumes[0]?.folios[0]?.number ?? null); setSelectedPositionId(null); }}>
                   {physicalBooks.map((book) => <option key={book.id} value={book.id}>{book.year}</option>)}
@@ -616,13 +662,13 @@ export default function App() {
               {selectedFolio ? (
                 <div className="registry-layout">
                   <section className="positions-panel" aria-labelledby="positions-title">
-                    <div className="panel-heading"><div><p className="card-kicker">Tomo {selectedVolume?.number}</p><h2 id="positions-title">Folio {selectedFolio.number}</h2></div><span className="position-count">{selectedFolio.positions.length} posiciones</span></div>
+                    <div className="panel-heading"><div><p className="card-kicker">Tomo {selectedVolume?.number}</p><h2 id="positions-title">Folio {selectedFolio.number}</h2></div><div className="folio-occupancy"><span>{selectedFolioOccupiedCount} de {selectedFolioPositionCount} ocupadas · {selectedFolioOccupancy}%</span><progress value={selectedFolioOccupiedCount} max={Math.max(selectedFolioPositionCount, 1)} aria-label={`Ocupación del folio ${selectedFolio.number}: ${selectedFolioOccupancy}%`} /></div></div>
                     <div className="position-legend"><span><i className="legend-dot occupied-dot" /> Ocupada</span><span><i className="legend-dot free-dot" /> Libre</span></div>
                     <div className="position-grid">
                       {selectedFolio.positions.map((position) => <button type="button" key={position.id} className={"position-cell " + (position.occupied ? "position-occupied" : "position-free") + (selectedPositionId === position.id ? " position-selected" : "")} aria-pressed={selectedPositionId === position.id} onClick={() => setSelectedPositionId(position.id)}><span>{position.number}</span><small>{position.occupied ? "Ocupada" : "Libre"}</small></button>)}
                     </div>
                   </section>
-                  <aside className="position-detail-panel" aria-live="polite">
+                  <aside className="position-detail-panel" aria-live="polite" aria-busy={positionLoading}>
                     <p className="card-kicker">Detalle de posición</p>
                     {!selectedPositionId && <p className="detail-placeholder">Selecciona una posición para consultar su estado.</p>}
                     {positionLoading && <p className="detail-placeholder">Consultando posición...</p>}
@@ -644,7 +690,7 @@ export default function App() {
           <button className="text-button registry-back" type="button" onClick={() => { setActiveSection("Inicio"); setSelectedPositionId(null); }}>Volver a Inicio</button>
         </section>
       ) : activeSection === "Configuración" ? (
-        <section className="page-content" aria-labelledby="page-title">
+        <section className="page-content page-transition" aria-labelledby="page-title">
           <div className="page-heading">
             <p className="eyebrow">Preferencias y seguridad</p>
             <h1 id="page-title">Configuración</h1>
@@ -708,7 +754,7 @@ export default function App() {
           </section>
         </section>
       ) : (
-        <section className="page-content" aria-labelledby="page-title">
+        <section className="page-content page-transition" aria-labelledby="page-title">
           <div className="page-heading">
             <p className="eyebrow">Gestión académica</p>
             <h1 id="page-title">Inicio</h1>
@@ -722,10 +768,10 @@ export default function App() {
               <span className="card-kicker">Registro físico</span>
               <h2>Libros, tomos, folios y números</h2>
               <p>
-                Consulta visual del registro físico. La información se mostrará
-                cuando esté disponible en el sistema.
+                Explora los libros, tomos, folios y sus 25 posiciones. Consulta
+                la ocupación y el detalle permitido de cada posición.
               </p>
-              <span className="card-note">Consulta del registro</span>
+              <button className="card-action-link" type="button" onClick={() => setActiveSection("Registro físico")}>Abrir registro físico</button>
             </article>
             <article className="action-card">
               <span className="card-kicker">Certificados</span>
@@ -743,11 +789,11 @@ export default function App() {
               <p className="card-kicker">Informes</p>
               <h2 id="reports-title">Gestión de informes</h2>
               <p>
-                Esta área se incorporará cuando se implemente el flujo de
-                informes. No se muestran registros de ejemplo.
+                Importa informes CR-03, revisa los datos extraídos y conserva borradores
+                antes de realizar el registro definitivo.
               </p>
             </div>
-            <span className="planned-label">Previsto</span>
+            <button className="card-action-link" type="button" onClick={() => setActiveSection("Informes")}>Abrir informes CR-03</button>
           </section>
         </section>
       )}

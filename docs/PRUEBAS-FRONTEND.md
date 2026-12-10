@@ -1,7 +1,7 @@
 # Estrategia de pruebas frontend
 
 **Estado:** infraestructura base, pruebas de componentes, integración frontend/API con MSW y pruebas E2E con Playwright implementadas y validadas en GitHub Actions.  
-**Fecha:** 7 de diciembre de 2026.  
+**Fecha:** 10 de diciembre de 2026.  
 **Ámbito:** frontend React + TypeScript + Vite del Gestor de Cursos de Posgrado.
 
 ## 1. Situación actual verificada
@@ -44,7 +44,7 @@ La suite `frontend/src/test/app.test.tsx` cubre los flujos siguientes mediante R
 - Ausencia de acciones de modificación en la consulta física.
 - Validación y cambio correcto de contraseña.
 
-La prueba `smoke.test.tsx` verifica además que la infraestructura renderiza un componente y simula una interacción. En `feature/inf-01-cr03-docx-import`, la suite contiene 24 casos: 18 pruebas de los flujos anteriores, 1 prueba de humo y 5 pruebas de importación/revisión CR-03.
+La prueba `smoke.test.tsx` verifica además que la infraestructura renderiza un componente y simula una interacción. En la rama `feature/ui-modern-fluid`, la suite contiene 29 casos: 21 pruebas de los flujos de acceso, navegación y registro físico, 1 prueba de humo y 7 pruebas de importación/revisión CR-03.
 
 Los casos de esta suite son pruebas de interfaz con API simulada; no equivalen a pruebas E2E en navegador ni validan el backend real.
 
@@ -66,12 +66,16 @@ Los handlers son datos ficticios de prueba. MSW y sus dependencias permanecen en
 
 El archivo `frontend/src/test/report-import.test.tsx` cubre:
 - Selección del DOCX y presentación de los datos extraídos.
+- Carga del documento mediante arrastre, con estado visual activo y selección del archivo.
 - Corrección de los datos generales antes de guardar.
 - Guardado como borrador y verificación de que la solicitud no incluye asignación física.
 - Presentación de más de 30 profesores y más de 30 cursistas.
 - Bloqueo del guardado cuando faltan datos obligatorios de una persona.
 - Presentación de errores devueltos por la API para documentos no compatibles.
 - Recuperación de un borrador guardado, corrección de sus datos y actualización mediante PUT.
+- Estados de espera al cargar el listado y al abrir un borrador, incluido el bloqueo temporal de la acción duplicada.
+- Presentación de la fecha de creación del borrador en formato local legible.
+- Nombre accesible de cada acción de borrador, con identificación del informe y estado dinámico mientras se abre.
 
 Los endpoints de borradores y vista previa se simulan con MSW. Los datos utilizados son sintéticos y no incluyen información personal real.
 
@@ -92,6 +96,7 @@ Los endpoints de borradores y vista previa se simulan con MSW. Los datos utiliza
 - Seleccionar libro y mostrar sus tomos.
 - Seleccionar tomo y mostrar folios.
 - Seleccionar folio y representar 25 posiciones.
+- Mostrar el porcentaje y la cantidad de posiciones ocupadas del folio seleccionado; el recorrido E2E comprueba la barra y su etiqueta accesible.
 - Diferenciar visualmente posiciones ocupadas y libres sin depender exclusivamente del color.
 - Abrir detalle de posición ocupada y presentar los campos permitidos.
 - Mostrar únicamente el estado para una posición libre.
@@ -104,7 +109,8 @@ Los endpoints de borradores y vista previa se simulan con MSW. Los datos utiliza
 
 - Controles interactivos accesibles por teclado.
 - Etiquetas asociadas a campos.
-- Estados de foco visibles.
+- Estados de foco visibles y enlace para saltar al contenido principal.
+- Controles principales con áreas táctiles adecuadas en móvil.
 - Mensajes de error comprensibles y asociados al control correspondiente.
 - No depender únicamente del color para comunicar ocupado/libre.
 - Evitar errores de consola durante los recorridos cubiertos.
@@ -135,16 +141,20 @@ Recorridos automatizados actualmente:
 5. Consultar una posición libre y verificar que no aparecen datos de persona o informe ni acciones de modificación.
 6. Cambiar la contraseña desde Configuración.
 7. Importar un CR-03, revisar y corregir los campos, guardar un borrador, recuperarlo y actualizarlo.
+8. Abrir Registro físico desde el acceso directo de Inicio y comprobar el estado activo de navegación y la clase de entrada animada de la pantalla.
+9. En viewport móvil de 360 px, comprobar que no existe desbordamiento horizontal de la página y que el enlace de salto al contenido funciona.
 
-Validación CI INF-01: ejecución [47892584396](https://github.com/JoseVMacR4/Gestor-de-Cursos-de-Posgrado/actions/runs/47892584396) — SUCCESS. Se aprobaron 4 recorridos E2E, 24 pruebas Vitest, instalación reproducible y compilación TypeScript/Vite. El informe Playwright se conserva como artefacto de GitHub Actions.
+Validación CI INF-01: ejecución [47892584396](https://github.com/JoseVMacR4/Gestor-de-Cursos-de-Posgrado/actions/runs/47892584396) — SUCCESS. Se aprobaron 4 recorridos E2E, 24 pruebas Vitest, instalación reproducible y compilación TypeScript/Vite. En la rama visual, la ejecución [48610868957](https://github.com/JoseVMacR4/Gestor-de-Cursos-de-Posgrado/actions/runs/48610868957) — SUCCESS validó 25 casos Vitest, 4 recorridos E2E y compilación. La ejecución [48613077094](https://github.com/JoseVMacR4/Gestor-de-Cursos-de-Posgrado/actions/runs/48613077094) — SUCCESS validó 27 casos Vitest, los 4 E2E y la compilación, incluyendo métricas del registro y estados de carga de borradores. Después de ese run se añadieron pruebas para el texto actualizado de Inicio y el enlace de salto al contenido principal, además de un recorrido E2E responsive. La ejecución [48617356182](https://github.com/JoseVMacR4/Gestor-de-Cursos-de-Posgrado/actions/runs/48617356182) — SUCCESS validó 29 pruebas Vitest, 5 recorridos E2E y compilación, incluyendo la fecha de creación de borradores y la barra de ocupación por folio. La ejecución más reciente [48619842016](https://github.com/JoseVMacR4/Gestor-de-Cursos-de-Posgrado/actions/runs/48619842016) — SUCCESS volvió a validar los 29 casos Vitest, los 5 recorridos E2E y la compilación TypeScript/Vite; también completó correctamente la instalación de Chromium y la publicación del informe E2E. Con esta ejecución quedan validados los refinamientos de accesibilidad y los ajustes de selectores E2E. El informe Playwright se conserva como artefacto de GitHub Actions.
 
 Quedan como ampliaciones futuras del conjunto E2E: cierre de sesión, expiración de sesión y recarga/navegación directa de rutas.
+
+La suite E2E actual incluye 5 recorridos; los 5 quedaron aprobados en la ejecución CI indicada.
 
 Los E2E actuales no utilizan base de datos: simulan la API en el navegador con `page.route`. No operan sobre la base de datos personal/local del usuario ni dependen de servicios externos.
 
 ## 6. Integración con GitHub Actions
 
-El workflow frontend ejecuta actualmente en las ramas `feature/frontend-*` y `feature/inf-01-cr03-docx-import`, además de los PR hacia `main`:
+El workflow frontend ejecuta actualmente en las ramas `feature/frontend-*`, `feature/inf-01-cr03-docx-import` y `feature/ui-*`, además de los PR hacia `main`:
 
 1. Instalación reproducible desde package-lock.json.
 2. Pruebas unitarias y de componentes.

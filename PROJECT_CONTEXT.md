@@ -4,7 +4,7 @@
 >
 > Propósito: permitir que cualquier modelo o desarrollador retome el proyecto conociendo qué se decidió, qué se implementó, qué está pendiente y cuáles son las reglas que no deben alterarse.
 >
-> **Nota sobre el estado (2026-12-07):** SYS-01, SYS-03, MAE-01 y MAE-02 están implementados, validados e integrados en `main`. SYS-02 cuenta con infraestructura local; la aceptación integral de escritorio/producción/empaquetado offline sigue pendiente. INF-01 está implementado en `feature/inf-01-cr03-docx-import`: importación CR-03, revisión, guardado, recuperación y actualización de borradores. La suite backend aprobó 125 pruebas; frontend aprobó 24 pruebas Vitest, 4 recorridos E2E y build TypeScript/Vite. Evidencias: CI backend `47892584440` y frontend `47892584396`. La validación se ejecutó sobre el último commit con cambios de código; los commits posteriores actualizan únicamente documentación. INF-01 todavía no tiene PR ni está integrado en `main`. INF-02, INF-03, INF-04, respaldos, certificados y distribución final siguen pendientes o parciales según la matriz.
+> **Nota sobre el estado (2026-12-10):** SYS-01, SYS-03, MAE-01 y MAE-02 están implementados, validados e integrados en `main`. INF-01 fue integrado mediante el PR #20 (commit `317ec59fb6fc2cb149151995fb7e7d240975ebee`): importación local CR-03, vista previa editable y gestión de borradores. La rama activa de mejoras visuales es `feature/ui-modern-fluid`, creada desde el `main` posterior a INF-01. La iteración incluye transiciones, microinteracciones, accesibilidad con movimiento reducido, resumen de ocupación del registro físico, carga DOCX por arrastre y mejoras de estados de espera al consultar/abrir borradores. La ejecución CI `48615821792` terminó SUCCESS: 29 pruebas Vitest, 5 recorridos E2E y compilación TypeScript/Vite. Incluye mejoras responsive/accesibles, enlace de salto al contenido y recorrido móvil a 360 px. La iteración más reciente añade fecha de creación visible en borradores, resumen de ocupación por folio y nombres accesibles que identifican las acciones de apertura. CI `48617356182` confirmó 29 pruebas Vitest, 5 E2E y compilación; la mejora posterior de accesibilidad está pendiente de nueva validación. No se ha creado PR ni se ha integrado esta rama. INF-02, INF-03, INF-04, respaldos, certificados y distribución final siguen pendientes o parciales según la matriz.
 
 ---
 
@@ -122,7 +122,7 @@ La última ejecución de GitHub Actions (`46488609620`) terminó correctamente: 
 
 **MAE-01 — Registro físico anual:** implementado e integrado en `main` mediante PR #9; validado en GitHub Actions mediante PR #11. La ejecución #47847139149 aprobó 3 pruebas específicas y 107 pruebas backend, con 3 advertencias deprecadas. La inicialización automática crea el libro del año y su primer tomo; no ofrece CRUD manual.
 
-**MAE-02 — Consulta de folios y posiciones:** implementado e integrado en `main` mediante PR #14 (merge commit `21ff61fa0a96725774521b612e7cd77d4accd06e`). Incluye navegación Libro → Tomo → Folio → Posición, consulta autenticada y de solo lectura, detalle de posiciones ocupadas y protección de datos personales. La validación de CI reportada para MAE-02 pasó; las pruebas de interacción automatizadas del frontend siguen pendientes.
+**MAE-02 — Consulta de folios y posiciones:** implementado e integrado en `main` mediante PR #14 (merge commit `21ff61fa0a96725774521b612e7cd77d4accd06e`). Incluye navegación Libro → Tomo → Folio → Posición, consulta autenticada y de solo lectura, detalle de posiciones ocupadas y protección de datos personales. La validación de CI reportada para MAE-02 pasó; la consulta de posiciones cuenta con pruebas de interacción automatizadas en Vitest y Playwright.
 
 ### 2.3 Qué está en curso
 
@@ -360,7 +360,7 @@ Cualquier cambio en estos elementos requiere seguir el protocolo de aprobación 
 
 ### Próxima acción conocida
 
-Siguiente requerimiento funcional pendiente: `INF-02 — Registrar Informe Final`, después de cerrar la revisión, PR e integración de `feature/inf-01-cr03-docx-import`. Reutilizar `report_service.py` y las reglas de asignación física existentes; no duplicar el servicio transaccional.
+Siguiente requerimiento funcional pendiente: `INF-02 — Registrar Informe Final`, una vez concluida la revisión e integración de la rama visual aprobada. INF-01 ya está integrado en `main`; reutilizar `report_service.py` y las reglas de asignación física existentes, sin duplicar el servicio transaccional.
 
 ---
 
@@ -376,7 +376,7 @@ La matriz detallada se mantiene en [`docs/MATRIZ-TRAZABILIDAD.md`](docs/MATRIZ-T
 La estrategia y cobertura se describen en [`docs/PRUEBAS-FRONTEND.md`](docs/PRUEBAS-FRONTEND.md). El frontend dispone de Vitest, React Testing Library, MSW y Playwright como dependencias de desarrollo. Los comandos son `npm test`, `npm run test:e2e` y `npm run build`. La rama INF-01 añade pruebas de importación, revisión, guardado y recuperación de borradores; consultar los runs de GitHub Actions antes de declarar una validación completa.
 
 
-## 9. Estado de INF-01 en la rama de trabajo
+## 9. Estado de INF-01 integrado en main
 
 - **Rama:** `feature/inf-01-cr03-docx-import`.
 - **Base:** `main` en el commit `3d9cf88df6a8067b477becb943e1b4fd4870108d`.
@@ -384,7 +384,30 @@ La estrategia y cobertura se describen en [`docs/PRUEBAS-FRONTEND.md`](docs/PRUE
 - **Regla del formato:** las 30 filas del modelo oficial son solo espacios ilustrativos; no limitan el número de profesores o cursistas. El parser procesa todas las filas pobladas.
 - **Regla física:** la vista previa y los borradores no asignan libro, tomo, folio ni posición. INF-02 conserva el registro definitivo.
 - **Dependencias runtime añadidas:** `python-docx` y `python-multipart`; ambas se ejecutan localmente y no requieren servicios externos.
-- **Pruebas backend:** 125 aprobadas en el run `47890537646`; comprobar la validación del commit más reciente antes de PR.
-- **Pruebas frontend:** cobertura INF-01 añadida con MSW y Playwright; build/E2E pendientes de confirmación final.
+- **Pruebas backend:** 125 aprobadas en CI `47893466376`.
+- **Pruebas frontend:** 24 Vitest, 4 E2E y compilación aprobadas en CI `47893466362`.
 - **Documentación:** `docs/INF-01-IMPORTACION-CR03.md`, `docs/api.md`, `docs/PRUEBAS-FRONTEND.md`, `docs/MATRIZ-TRAZABILIDAD.md`, `MANUAL_USUARIO.md` y `README.md`.
-- **Estado de integración:** no crear PR ni mergear sin aprobación explícita del usuario.
+- **Estado:** integrado en `main`; las mejoras visuales posteriores se desarrollan en una rama separada.
+
+
+## Estado de mejoras visuales — UI moderna y fluida (2026-12-10)
+
+- Rama de trabajo: `feature/ui-modern-fluid`, basada en el commit de `main` posterior al merge de INF-01.
+- Alcance aprobado: navegación/transiciones, superficies, botones/formularios, registro físico, informes CR-03, accesibilidad y responsive.
+- Implementado en la primera iteración:
+  - tokens CSS de movimiento con duraciones cortas y curva de aceleración compartida;
+  - entrada animada de pantallas y elementos de consulta;
+  - indicador animado de navegación activa;
+  - microinteracciones para tarjetas, botones, campos y paneles;
+  - animación escalonada de las posiciones del folio;
+  - regla global `prefers-reduced-motion`;
+  - zona de arrastre y selección convencional de archivos DOCX para INF-01;
+  - accesos directos desde Inicio a Registro físico e Informes CR-03; Certificados continúa como área prevista, sin acción ni flujo inventado.
+- Se mantiene la paleta y estructura funcional existentes; no se incorporan dependencias externas, CDN ni fuentes remotas. La consulta del registro continúa siendo estrictamente de solo lectura.
+- Se corrigió el texto de Inicio para reflejar que INF-01 ya está disponible.
+- El workflow frontend se amplió para ejecutar en ramas `feature/ui-*`.
+- CI de la rama: ejecución `48610868957` — SUCCESS, incluyendo pruebas Vitest, Playwright E2E y compilación. La corrección del selector de navegación quedó validada en ese run.
+- Iteración adicional implementada: resumen visual global y por folio con porcentaje de ocupación; fecha de creación de borradores CR-03; acciones accesibles que identifican cada informe y anuncian el estado de apertura; estados de carga y controles deshabilitados durante operaciones. La suite conserva 29 pruebas Vitest y 5 E2E; la validación más reciente de accesibilidad está pendiente de CI.
+- CI `48617356182` validó 29 pruebas Vitest, 5 recorridos E2E y compilación TypeScript/Vite, incluidos el indicador de ocupación por folio, los metadatos de borradores y el recorrido móvil de 360 px.
+- No se ha creado PR ni se ha integrado la rama visual en `main`.
+- Reglas de negocio, lectura exclusiva del registro físico y funcionamiento offline no se modifican.

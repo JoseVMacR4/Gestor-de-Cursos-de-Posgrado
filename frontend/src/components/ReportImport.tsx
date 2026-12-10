@@ -1,4 +1,4 @@
-import { useEffect, useState, type ChangeEvent, type FormEvent } from "react";
+import { useEffect, useState, type ChangeEvent, type DragEvent, type FormEvent } from "react";
 
 type GeneralFields = {
   academic_year: string | null;
@@ -58,6 +58,12 @@ type DraftSummary = {
 
 type ApiError = { detail?: string | Array<{ msg?: string }> };
 
+function formatDraftDate(value: string): string {
+  const date = new Date(value);
+  if (Number.isNaN(date.getTime())) return "Fecha no disponible";
+  return new Intl.DateTimeFormat("es", { dateStyle: "medium", timeStyle: "short" }).format(date);
+}
+
 async function apiError(response: Response, fallback: string): Promise<string> {
   const payload = (await response.json().catch(() => ({}))) as ApiError;
   if (typeof payload.detail === "string") return payload.detail;
@@ -92,15 +98,21 @@ export default function ReportImport() {
   const [feedback, setFeedback] = useState("");
   const [draftsError, setDraftsError] = useState("");
   const [editingDraftId, setEditingDraftId] = useState<number | null>(null);
+  const [isDraggingFile, setIsDraggingFile] = useState(false);
+  const [loadingDrafts, setLoadingDrafts] = useState(false);
+  const [openingDraftId, setOpeningDraftId] = useState<number | null>(null);
 
   async function loadDrafts() {
     setDraftsError("");
+    setLoadingDrafts(true);
     try {
       const response = await fetch("/api/reports/drafts", { credentials: "include" });
       if (!response.ok) throw new Error(await apiError(response, "No se pudieron consultar los borradores."));
       setDrafts((await response.json()) as DraftSummary[]);
     } catch (reason) {
       setDraftsError(reason instanceof Error ? reason.message : "No se pudieron consultar los borradores.");
+    } finally {
+      setLoadingDrafts(false);
     }
   }
 
@@ -119,6 +131,7 @@ export default function ReportImport() {
   async function openDraft(draftId: number) {
     setError("");
     setFeedback("");
+    setOpeningDraftId(draftId);
     try {
       const response = await fetch(`/api/reports/drafts/${draftId}`, {
         credentials: "include",
@@ -131,6 +144,8 @@ export default function ReportImport() {
       if (fileInput) fileInput.value = "";
     } catch (reason) {
       setError(reason instanceof Error ? reason.message : "No se pudo recuperar el borrador.");
+    } finally {
+      setOpeningDraftId(null);
     }
   }
 
@@ -289,7 +304,7 @@ export default function ReportImport() {
   }
 
   return (
-    <section className="page-content reports-page" aria-labelledby="page-title">
+    <section className="page-content reports-page page-transition" aria-labelledby="page-title">
       <div className="page-heading">
         <p className="eyebrow">INF-01 · Importación de informes</p>
         <h1 id="page-title">Informes CR-03</h1>
@@ -305,10 +320,35 @@ export default function ReportImport() {
           <h2 id="import-title">Importar informe CR-03</h2>
           <p>Selecciona un archivo DOCX. El análisis se realiza localmente y no modifica el registro físico.</p>
         </div>
-        <form className="report-upload-form" onSubmit={handlePreview}>
-          <label className="field-label" htmlFor="cr03-file">Documento CR-03 (.docx)</label>
-          <input id="cr03-file" type="file" accept=".docx,application/vnd.openxmlformats-officedocument.wordprocessingml.document" onChange={selectFile} />
-          {selectedFile && <p className="field-hint">Archivo seleccionado: {selectedFile.name}</p>}
+        <form className="report-upload-form" onSubmit={handlePreview} aria-busy={loadingPreview}>
+          <div
+            className={`upload-dropzone${isDraggingFile ? " upload-dropzone-active" : ""}`}
+            onDragOver={(event: DragEvent<HTMLDivElement>) => { event.preventDefault(); setIsDraggingFile(true); }}
+            onDragLeave={(event: DragEvent<HTMLDivElement>) => {
+              const nextTarget = event.relatedTarget as Node | null;
+              if (!nextTarget || !event.currentTarget.contains(nextTarget)) setIsDraggingFile(false);
+            }}
+            onDrop={(event: DragEvent<HTMLDivElement>) => {
+              event.preventDefault();
+              setIsDraggingFile(false);
+              const file = event.dataTransfer.files[0] ?? null;
+              if (file) {
+                setSelectedFile(file);
+                setPreview(null);
+                setEditingDraftId(null);
+                setError("");
+                setFeedback("");
+              }
+            }}
+          >
+            <span className="upload-dropzone-icon" aria-hidden="true">DOCX</span>
+            <div className="upload-dropzone-copy">
+              <label className="field-label" htmlFor="cr03-file">Documento CR-03 (.docx)</label>
+              <p>Arrastra el documento aquí o selecciónalo desde tu equipo.</p>
+            </div>
+            <input id="cr03-file" type="file" accept=".docx,application/vnd.openxmlformats-officedocument.wordprocessingml.document" onChange={selectFile} />
+          </div>
+          {selectedFile && <p className="field-hint selected-file-status" role="status" aria-live="polite">Archivo seleccionado: {selectedFile.name}</p>}
           <button className="primary-button" type="submit" disabled={loadingPreview}>
             {loadingPreview ? "Analizando documento..." : "Analizar documento"}
           </button>
@@ -326,7 +366,15 @@ export default function ReportImport() {
               <h2 id="review-title">Datos extraídos del CR-03</h2>
               <p>Verifica y corrige los datos. Los campos de libro y folio no se importan.</p>
             </div>
-            <span className="report-count">{preview.data.students.length} cursistas</span>
+            <div className="report-review-metrics" aria-label="Resumen de datos extraídos">
+              <span className="report-count">{preview.data.professors.length} profesores</span>
+              <span className="report-count">{preview.data.students.length} cursistas</span>
+              <span className={`report-count ${preview.warnings.length > 0 ? "report-count-warning" : "report-count-clear"}`}>
+                {preview.warnings.length > 0
+                  ? `${preview.warnings.length} observaciones`
+                  : "Sin observaciones"}
+              </span>
+            </div>
           </div>
 
           {preview.warnings.length > 0 && (
@@ -336,7 +384,7 @@ export default function ReportImport() {
             </div>
           )}
 
-          <form className="report-review-form" onSubmit={handleSaveDraft}>
+          <form className="report-review-form" onSubmit={handleSaveDraft} aria-busy={savingDraft}>
             <h3>Datos generales</h3>
             <div className="report-fields-grid">
               {generalFields.map((field) => (
@@ -406,10 +454,14 @@ export default function ReportImport() {
             <p className="card-kicker">Informes pendientes</p>
             <h2 id="drafts-title">Borradores guardados</h2>
           </div>
-          <button className="logout-button" type="button" onClick={() => void loadDrafts()}>Actualizar</button>
+          <button className="logout-button" type="button" onClick={() => void loadDrafts()} disabled={loadingDrafts || savingDraft}>
+            {loadingDrafts ? "Actualizando..." : "Actualizar"}
+          </button>
         </div>
         {draftsError && <p className="registry-error" role="alert">{draftsError}</p>}
-        {drafts.length === 0 ? (
+        {loadingDrafts && drafts.length === 0 ? (
+          <p className="detail-placeholder" role="status">Cargando borradores guardados...</p>
+        ) : drafts.length === 0 ? (
           <p className="detail-placeholder">Todavía no hay borradores guardados.</p>
         ) : (
           <ul className="draft-list">
@@ -418,10 +470,13 @@ export default function ReportImport() {
                 <div>
                   <strong>{draft.title || "Informe sin título"}</strong>
                   <span>{draft.academic_year || "Curso académico pendiente"} · {draft.professors_count} profesores · {draft.students_count} cursistas</span>
+                  <time className="draft-created" dateTime={draft.created_at}>Creado el {formatDraftDate(draft.created_at)}</time>
                 </div>
                 <div className="draft-actions">
                   <span className="draft-status">Borrador</span>
-                  <button className="text-button" type="button" onClick={() => void openDraft(draft.id)}>Abrir y editar</button>
+                  <button className="text-button" type="button" aria-label={openingDraftId === draft.id ? `Abriendo ${draft.title || `informe ${draft.id}`}` : `Abrir y editar: ${draft.title || `informe ${draft.id}`}`} onClick={() => void openDraft(draft.id)} disabled={openingDraftId !== null || savingDraft}>
+                    {openingDraftId === draft.id ? "Abriendo..." : "Abrir y editar"}
+                  </button>
                 </div>
               </li>
             ))}

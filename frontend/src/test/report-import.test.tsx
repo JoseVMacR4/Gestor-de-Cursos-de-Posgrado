@@ -1,9 +1,9 @@
 // Pruebo la interfaz de importación y revisión del CR-03.
 
-import { render, screen, waitFor } from "@testing-library/react";
+import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it } from "vitest";
-import { http, HttpResponse } from "msw";
+import { delay, http, HttpResponse } from "msw";
 
 import ReportImport from "../components/ReportImport";
 import { server } from "./setup";
@@ -60,6 +60,20 @@ function selectDocx() {
 }
 
 describe("Importación CR-03 (INF-01)", () => {
+  it("acepta el documento mediante arrastre y muestra el estado activo de la zona", async () => {
+    server.use(emptyDrafts);
+    render(<ReportImport />);
+    const dropzone = screen.getByText("Arrastra el documento aquí o selecciónalo desde tu equipo.").parentElement?.parentElement;
+    expect(dropzone).toBeTruthy();
+
+    fireEvent.dragOver(dropzone!);
+    expect(dropzone?.classList.contains("upload-dropzone-active")).toBe(true);
+
+    fireEvent.drop(dropzone!, { dataTransfer: { files: [selectDocx()] } });
+    expect(dropzone?.classList.contains("upload-dropzone-active")).toBe(false);
+    expect(screen.getByText("Archivo seleccionado: informe.docx")).toBeTruthy();
+  });
+
   it("permite analizar, corregir y guardar un borrador sin registro físico", async () => {
     const user = userEvent.setup();
     const savedPayload: { value: Record<string, unknown> | null } = { value: null };
@@ -109,7 +123,9 @@ describe("Importación CR-03 (INF-01)", () => {
     await user.upload(screen.getByLabelText("Documento CR-03 (.docx)"), selectDocx());
     await user.click(screen.getByRole("button", { name: "Analizar documento" }));
 
-    expect(await screen.findByText("31 cursistas")).toBeTruthy();
+    expect(await screen.findByText("32 profesores")).toBeTruthy();
+    expect(screen.getByText("31 cursistas")).toBeTruthy();
+    expect(screen.getByText("Sin observaciones")).toBeTruthy();
     expect(screen.getByText("Profesores que impartieron la actividad (32)")).toBeTruthy();
     expect(screen.getByText("Relación de cursistas con evaluación satisfactoria (31)")).toBeTruthy();
     expect(screen.getAllByLabelText("Nombres y apellidos")).toHaveLength(63);
@@ -153,6 +169,30 @@ describe("Importación CR-03 (INF-01)", () => {
     );
   });
 
+  it("muestra estados de espera al cargar y abrir borradores", async () => {
+    const user = userEvent.setup();
+    server.use(
+      http.get(`${api}/api/reports/drafts`, async () => {
+        await delay(100);
+        return HttpResponse.json([{
+          id: 7, title: "Borrador existente", academic_year: "2026-2027",
+          status: "DRAFT", professors_count: 1, students_count: 1, created_at: "2026-12-10T10:00:00",
+        }]);
+      }),
+      http.get(`${api}/api/reports/drafts/7`, async () => {
+        await delay(100);
+        return HttpResponse.json(makePreview());
+      }),
+    );
+
+    render(<ReportImport />);
+    expect(screen.getByRole("status").textContent).toContain("Cargando borradores");
+    const openButton = await screen.findByRole("button", { name: "Abrir y editar: Borrador existente" });
+    expect(document.querySelector(".draft-created")?.textContent).toContain("Creado el");
+    await user.click(openButton);
+    expect(screen.getByRole("button", { name: "Abriendo Borrador existente" }).hasAttribute("disabled")).toBe(true);
+    expect(await screen.findByRole("heading", { name: "Datos extraídos del CR-03" })).toBeTruthy();
+  });
   it("recupera un borrador guardado, permite corregirlo y actualiza sus datos", async () => {
     const user = userEvent.setup();
     const updatedPayload: { value: Record<string, unknown> | null } = { value: null };
@@ -178,7 +218,7 @@ describe("Importación CR-03 (INF-01)", () => {
     );
 
     render(<ReportImport />);
-    await user.click(await screen.findByRole("button", { name: "Abrir y editar" }));
+    await user.click(await screen.findByRole("button", { name: "Abrir y editar: Borrador existente" }));
     expect(await screen.findByRole("heading", { name: "Datos extraídos del CR-03" })).toBeTruthy();
 
     await user.clear(screen.getByLabelText("Título"));

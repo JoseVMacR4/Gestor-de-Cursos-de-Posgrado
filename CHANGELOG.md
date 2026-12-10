@@ -5,6 +5,16 @@ Todos los cambios relevantes de este proyecto se documentan en este archivo sigu
 ## [Unreleased]
 
 ### Added
+- Sistema visual compartido de animaciones, transiciones y microinteracciones en la rama `feature/ui-modern-fluid`.
+- Resumen visual del registro físico con métricas calculadas de libros, tomos, folios y ocupación porcentual, sin modificar datos.
+- Indicador de ocupación del folio seleccionado con cantidad, total y barra de progreso accesible; el recorrido E2E verifica su representación.
+- Fecha y hora de creación visibles en el listado de borradores CR-03.
+- Acciones de borrador con nombres accesibles que identifican el informe y anuncian la apertura en curso.
+- Anuncio accesible del archivo seleccionado y ajuste del encabezado de folio para pantallas estrechas.
+- Estados de carga visibles al consultar y abrir borradores CR-03, con bloqueo de acciones duplicadas.
+- Enlace de salto al contenido principal, focos de teclado reforzados y ajustes responsive para navegación, cabecera y formularios.
+- Validación en GitHub Actions: 29 pruebas Vitest, 5 recorridos E2E (incluido móvil a 360 px) y compilación aprobados en la ejecución `48617356182`; la última mejora de accesibilidad está pendiente de CI.
+- Zona de arrastre y selección local de archivos DOCX en la importación CR-03.
 - Importación local del informe oficial CR-03 en formato DOCX con vista previa editable.
 - Guardado, listado, recuperación y actualización de borradores sin asignación física.
 - Pruebas backend/frontend y recorrido E2E para el flujo de importación CR-03.
@@ -12,7 +22,10 @@ Todos los cambios relevantes de este proyecto se documentan en este archivo sigu
 - Estrategia de pruebas frontend con niveles unitario, componentes, integración y E2E.
 
 ### Changed
+- INF-01 se integró en `main` mediante el PR #20; la pantalla Inicio refleja ahora la disponibilidad de la importación CR-03.
+- El workflow de pruebas frontend también valida las ramas `feature/ui-*`.
 - La interfaz incorpora la sección Informes CR-03 y la revisión de profesores/cursistas; las 30 filas impresas en el modelo oficial no son un límite.
+- Se mejora la claridad del porcentaje de ocupación del registro físico y de los estados de espera en la gestión de borradores.
 - La documentación de API, manual de usuario, contexto, decisiones y trazabilidad refleja INF-01 en su rama de trabajo.
 - Sincronización del README y del contexto del proyecto con el estado real de SYS-01, SYS-02, SYS-03, MAE-01 y MAE-02.
 - Actualización de la especificación MAE-02 para reflejar su implementación e integración.
