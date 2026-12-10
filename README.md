@@ -4,7 +4,7 @@ Aplicación local para consultar el registro físico de actividades de posgrado 
 
 ## Estado actual
 
-El proyecto está en desarrollo. La interfaz permite autenticarse, consultar el registro físico mediante la jerarquía Libro → Tomo → Folio → Posición e importar/revisar documentos CR-03 para guardarlos como borradores. INF-01 está implementado, validado e integrado en `main` mediante el PR #20.
+El proyecto está en desarrollo. La interfaz permite autenticarse, consultar el registro físico mediante la jerarquía Libro → Tomo → Folio → Posición e importar/revisar documentos CR-03 para guardarlos como borradores. INF-01 está implementado, validado e integrado en `main` mediante el PR #20. La rama `feature/ui-modern-fluid` contiene mejoras visuales en desarrollo, sin PR ni merge todavía.
 
 | Requerimiento | Estado |
 |---|---|
@@ -111,7 +111,7 @@ cd frontend
 npm run build
 ~~~
 
-Las pruebas frontend se ejecutan mediante Vitest, React Testing Library, MSW y Playwright. La rama `feature/ui-modern-fluid` amplía el workflow para validar sus cambios; consulta [docs/PRUEBAS-FRONTEND.md](docs/PRUEBAS-FRONTEND.md) para la cobertura y los resultados más recientes.
+Las pruebas frontend se ejecutan mediante Vitest, React Testing Library, MSW y Playwright. La rama `feature/ui-modern-fluid` amplía el workflow para validar sus cambios; las mejoras incluyen transiciones accesibles, métricas de ocupación y estados de carga en borradores CR-03. Consulta [docs/PRUEBAS-FRONTEND.md](docs/PRUEBAS-FRONTEND.md) para la cobertura y los resultados más recientes.
 
 ## Documentación del proyecto
 
