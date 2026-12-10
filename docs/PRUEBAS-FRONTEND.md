@@ -44,7 +44,7 @@ La suite `frontend/src/test/app.test.tsx` cubre los flujos siguientes mediante R
 - Ausencia de acciones de modificación en la consulta física.
 - Validación y cambio correcto de contraseña.
 
-La prueba `smoke.test.tsx` verifica además que la infraestructura renderiza un componente y simula una interacción. En `feature/inf-01-cr03-docx-import`, la suite contiene 24 casos: 18 pruebas de los flujos anteriores, 1 prueba de humo y 5 pruebas de importación/revisión CR-03.
+La prueba `smoke.test.tsx` verifica además que la infraestructura renderiza un componente y simula una interacción. En `feature/inf-01-cr03-docx-import`, la suite contiene 25 casos: 18 pruebas de los flujos anteriores, 1 prueba de humo y 6 pruebas de importación/revisión CR-03.
 
 Los casos de esta suite son pruebas de interfaz con API simulada; no equivalen a pruebas E2E en navegador ni validan el backend real.
 
@@ -66,6 +66,7 @@ Los handlers son datos ficticios de prueba. MSW y sus dependencias permanecen en
 
 El archivo `frontend/src/test/report-import.test.tsx` cubre:
 - Selección del DOCX y presentación de los datos extraídos.
+- Carga del documento mediante arrastre, con estado visual activo y selección del archivo.
 - Corrección de los datos generales antes de guardar.
 - Guardado como borrador y verificación de que la solicitud no incluye asignación física.
 - Presentación de más de 30 profesores y más de 30 cursistas.
@@ -135,6 +136,7 @@ Recorridos automatizados actualmente:
 5. Consultar una posición libre y verificar que no aparecen datos de persona o informe ni acciones de modificación.
 6. Cambiar la contraseña desde Configuración.
 7. Importar un CR-03, revisar y corregir los campos, guardar un borrador, recuperarlo y actualizarlo.
+8. Comprobar el estado activo de la navegación y la clase de entrada animada de la pantalla del registro físico.
 
 Validación CI INF-01: ejecución [47892584396](https://github.com/JoseVMacR4/Gestor-de-Cursos-de-Posgrado/actions/runs/47892584396) — SUCCESS. Se aprobaron 4 recorridos E2E, 24 pruebas Vitest, instalación reproducible y compilación TypeScript/Vite. El informe Playwright se conserva como artefacto de GitHub Actions.
 
@@ -144,7 +146,7 @@ Los E2E actuales no utilizan base de datos: simulan la API en el navegador con `
 
 ## 6. Integración con GitHub Actions
 
-El workflow frontend ejecuta actualmente en las ramas `feature/frontend-*` y `feature/inf-01-cr03-docx-import`, además de los PR hacia `main`:
+El workflow frontend ejecuta actualmente en las ramas `feature/frontend-*`, `feature/inf-01-cr03-docx-import` y `feature/ui-*`, además de los PR hacia `main`:
 
 1. Instalación reproducible desde package-lock.json.
 2. Pruebas unitarias y de componentes.
