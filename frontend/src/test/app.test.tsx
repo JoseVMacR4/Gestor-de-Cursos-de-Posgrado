@@ -280,6 +280,13 @@ describe("Navegación y consulta del registro físico (MAE-02)", () => {
     expect(await screen.findByRole("heading", { name: "Registro físico" })).toBeTruthy();
   });
 
+  it("ofrece un enlace para saltar al contenido principal", async () => {
+    await openAuthenticatedApp();
+    const skipLink = screen.getByRole("link", { name: "Saltar a contenido principal" });
+    expect(skipLink.getAttribute("href")).toBe("#page-title");
+    expect(document.getElementById("page-title")).toBeTruthy();
+  });
+
   it("muestra en Inicio la descripción actualizada del registro físico", async () => {
     await openAuthenticatedApp();
     expect(screen.getByText("Explora los libros, tomos, folios y sus 25 posiciones. Consulta la ocupación y el detalle permitido de cada posición.")).toBeTruthy();
