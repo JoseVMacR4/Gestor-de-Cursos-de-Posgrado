@@ -1,6 +1,6 @@
 # Mejoras visuales: interfaz moderna y fluida
 
-**Estado:** mejoras iterativas en desarrollo en `feature/ui-modern-fluid`; la primera iteración y el resumen visual del registro físico están implementados. La validación del último bloque está pendiente de CI.  
+**Estado:** mejoras iterativas en desarrollo en `feature/ui-modern-fluid`; la primera iteración y el resumen visual del registro físico están implementados. Se está ampliando la revisión visual de estados de espera y accesibilidad.  
 **Fecha:** 10 de diciembre de 2026.
 
 ## Objetivo
@@ -38,7 +38,7 @@ Mejorar la fluidez, claridad y respuesta visual de la interfaz existente sin cam
 ### Registro físico
 
 - Resumen visual calculado desde los datos recibidos: libros, tomos, folios, posiciones totales y posiciones ocupadas.
-- Indicador de ocupación del registro sin alterar ni persistir datos.
+- Indicador de ocupación del registro con porcentaje calculado, sin alterar ni persistir datos.
 - Entrada escalonada de las posiciones del folio.
 - Realce de selección, estados ocupados/libres y microinteracciones al seleccionar.
 - No se altera la jerarquía Libro → Tomo → Folio → 25 posiciones.
@@ -49,6 +49,7 @@ Mejorar la fluidez, claridad y respuesta visual de la interfaz existente sin cam
 - Zona de carga con selección convencional y arrastre de archivos DOCX.
 - Realce visual mientras se arrastra un archivo sobre la zona.
 - Se conserva el procesamiento local, la vista previa, las correcciones y el guardado como borrador.
+- Estados visibles de carga al consultar y abrir borradores, con controles deshabilitados durante la operación para evitar solicitudes duplicadas.
 - No se modifica el analizador DOCX ni se asignan posiciones físicas durante la vista previa o el guardado de borradores.
 
 ### Accesibilidad y responsive
@@ -59,7 +60,7 @@ Mejorar la fluidez, claridad y respuesta visual de la interfaz existente sin cam
 
 ## Validaciones
 
-El workflow `Validación de pruebas frontend` se amplió para ejecutarse también en ramas `feature/ui-*`. La rama ya cuenta con una ejecución satisfactoria anterior (25 pruebas Vitest, 4 E2E y build); cada nuevo bloque visual debe esperar su propia ejecución de CI. El resumen visual del registro incorpora una prueba específica de métricas derivadas.
+El workflow `Validación de pruebas frontend` se amplió para ejecutarse también en ramas `feature/ui-*`. La rama ya cuenta con una ejecución satisfactoria anterior (25 pruebas Vitest, 4 E2E y build); cada nuevo bloque visual debe esperar su propia ejecución de CI. El resumen visual del registro incorpora pruebas específicas de métricas derivadas. La interfaz de borradores incorpora cobertura de los estados de espera al consultar y abrir registros.
 
 ## Límites explícitos
 
