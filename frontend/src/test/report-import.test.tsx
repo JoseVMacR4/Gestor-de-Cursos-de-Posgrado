@@ -3,7 +3,7 @@
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it } from "vitest";
-import { http, HttpResponse } from "msw";
+import { delay, http, HttpResponse } from "msw";
 
 import ReportImport from "../components/ReportImport";
 import { server } from "./setup";
@@ -169,6 +169,29 @@ describe("Importación CR-03 (INF-01)", () => {
     );
   });
 
+  it("muestra estados de espera al cargar y abrir borradores", async () => {
+    const user = userEvent.setup();
+    server.use(
+      http.get(`${api}/api/reports/drafts`, async () => {
+        await delay(100);
+        return HttpResponse.json([{
+          id: 7, title: "Borrador existente", academic_year: "2026-2027",
+          status: "DRAFT", professors_count: 1, students_count: 1, created_at: "2026-12-10T10:00:00",
+        }]);
+      }),
+      http.get(`${api}/api/reports/drafts/7`, async () => {
+        await delay(100);
+        return HttpResponse.json(makePreview());
+      }),
+    );
+
+    render(<ReportImport />);
+    expect(screen.getByRole("status").textContent).toContain("Cargando borradores");
+    const openButton = await screen.findByRole("button", { name: "Abrir y editar" });
+    await user.click(openButton);
+    expect(screen.getByRole("button", { name: "Abriendo..." }).hasAttribute("disabled")).toBe(true);
+    expect(await screen.findByRole("heading", { name: "Datos extraídos del CR-03" })).toBeTruthy();
+  });
   it("recupera un borrador guardado, permite corregirlo y actualiza sus datos", async () => {
     const user = userEvent.setup();
     const updatedPayload: { value: Record<string, unknown> | null } = { value: null };
