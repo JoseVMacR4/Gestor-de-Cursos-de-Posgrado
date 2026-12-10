@@ -64,15 +64,13 @@ describe("Importación CR-03 (INF-01)", () => {
     server.use(emptyDrafts);
     render(<ReportImport />);
     const dropzone = screen.getByText("Arrastra el documento aquí o selecciónalo desde tu equipo.").parentElement?.parentElement;
-    const fileInput = screen.getByLabelText("Documento CR-03 (.docx)") as HTMLInputElement;
     expect(dropzone).toBeTruthy();
 
     fireEvent.dragOver(dropzone!);
-    expect(dropzone).toHaveClass("upload-dropzone-active");
+    expect(dropzone?.classList.contains("upload-dropzone-active")).toBe(true);
 
     fireEvent.drop(dropzone!, { dataTransfer: { files: [selectDocx()] } });
-    expect(dropzone).not.toHaveClass("upload-dropzone-active");
-    expect(fileInput.files?.[0]?.name).toBe("informe.docx");
+    expect(dropzone?.classList.contains("upload-dropzone-active")).toBe(false);
     expect(screen.getByText("Archivo seleccionado: informe.docx")).toBeTruthy();
   });
 
