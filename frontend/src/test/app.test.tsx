@@ -328,6 +328,7 @@ describe("Navegación y consulta del registro físico (MAE-02)", () => {
     expect(overview.textContent).toContain("1");
     expect(overview.textContent).toContain("150 posiciones");
     expect(screen.getByRole("progressbar", { name: "Porcentaje de ocupación del registro" })).toBeTruthy();
+    expect(screen.getByRole("progressbar", { name: "Ocupación del folio 1: 4%" })).toBeTruthy();
   });
 
   it("permite seleccionar libro, tomo y folio", async () => {
