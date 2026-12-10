@@ -1,0 +1,66 @@
+# Mejoras visuales: interfaz moderna y fluida
+
+**Estado:** primera iteración implementada en `feature/ui-modern-fluid`; validación CI en curso.  
+**Fecha:** 10 de diciembre de 2026.
+
+## Objetivo
+
+Mejorar la fluidez, claridad y respuesta visual de la interfaz existente sin cambiar las reglas de negocio, el alcance funcional ni la arquitectura offline aprobada.
+
+## Principios de diseño
+
+- Mantener la estructura de navegación actual y mejorar su respuesta visual antes de considerar cambios estructurales mayores.
+- Priorizar animaciones de opacidad y transformación para evitar saltos de distribución.
+- Mantener tiempos breves: microinteracciones alrededor de 160 ms, controles y superficies alrededor de 200 ms, y entrada de páginas alrededor de 260 ms.
+- Respetar `prefers-reduced-motion` en todos los elementos animados.
+- No añadir fuentes, iconos, bibliotecas, recursos remotos ni CDN.
+- Mantener accesibilidad por teclado, estados de foco y semántica de controles.
+- Conservar la consulta del registro físico en modo estrictamente de solo lectura.
+
+## Primera iteración implementada
+
+### Navegación y pantallas
+
+- Indicador inferior animado para la sección activa.
+- Barra de navegación adhesiva con sombra discreta.
+- Entrada suave de las pantallas principales.
+- Conservación de los nombres y destinos de navegación existentes.
+
+### Superficies, controles y formularios
+
+- Tokens CSS compartidos para duraciones, curva de movimiento y sombras.
+- Elevación discreta de tarjetas y paneles al pasar el puntero.
+- Respuesta de presión en botones y posiciones.
+- Transiciones de borde y foco en campos y selectores.
+- Entrada visual de mensajes de estado y paneles de detalle.
+
+### Registro físico
+
+- Entrada escalonada de las posiciones del folio.
+- Realce de selección y estados ocupados/libres.
+- No se altera la jerarquía Libro → Tomo → Folio → 25 posiciones.
+- No se añaden acciones de edición, eliminación o reasignación.
+
+### Informes CR-03
+
+- Zona de carga con selección convencional y arrastre de archivos DOCX.
+- Realce visual mientras se arrastra un archivo sobre la zona.
+- Se conserva el procesamiento local, la vista previa, las correcciones y el guardado como borrador.
+- No se modifica el analizador DOCX ni se asignan posiciones físicas durante la vista previa o el guardado de borradores.
+
+### Accesibilidad y responsive
+
+- Regla global para reducir animaciones cuando el sistema operativo solicita movimiento reducido.
+- Ajustes de navegación y carga DOCX en pantallas estrechas.
+- Se conservan los indicadores de foco visibles.
+
+## Validaciones
+
+El workflow `Validación de pruebas frontend` se amplió para ejecutarse también en ramas `feature/ui-*`. La iteración añade una prueba de interacción para la zona de arrastre. Los resultados de Vitest, Playwright y compilación deben actualizarse aquí después de concluir CI; no se considera validada la rama hasta que todas las comprobaciones terminen correctamente.
+
+## Límites explícitos
+
+- No se incorporan módulos nuevos ni funcionalidades de certificados que todavía no estén implementadas.
+- No se cambia la lógica de autenticación, persistencia, importación, registro físico ni asignación de posiciones.
+- No se introducen dependencias de ejecución adicionales.
+- Las animaciones deben permanecer discretas y no retrasar operaciones ni bloquear controles.
