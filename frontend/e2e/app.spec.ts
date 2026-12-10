@@ -196,7 +196,8 @@ test("permite iniciar sesión y consultar el registro físico sin modificarlo", 
   await expect(page.getByRole("button", { name: "Registro físico" })).toHaveAttribute("aria-current", "page");
   await expect(page.locator(".physical-page")).toHaveClass(/page-transition/);
   await expect(page.getByRole("heading", { name: "Folio 1" })).toBeVisible();
-  await expect(page.locator(".position-count")).toBeVisible();
+  await expect(page.locator(".folio-occupancy")).toBeVisible();
+  await expect(page.getByRole("progressbar", { name: "Ocupación del folio 1: 4%" })).toBeVisible();
 
   await page.getByRole("button", { name: /1 Ocupada/ }).click();
   await expect(page.getByRole("heading", { name: "Ana Pérez" })).toBeVisible();
