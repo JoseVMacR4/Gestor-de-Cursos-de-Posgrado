@@ -348,7 +348,7 @@ export default function ReportImport() {
             </div>
             <input id="cr03-file" type="file" accept=".docx,application/vnd.openxmlformats-officedocument.wordprocessingml.document" onChange={selectFile} />
           </div>
-          {selectedFile && <p className="field-hint">Archivo seleccionado: {selectedFile.name}</p>}
+          {selectedFile && <p className="field-hint selected-file-status" role="status" aria-live="polite">Archivo seleccionado: {selectedFile.name}</p>}
           <button className="primary-button" type="submit" disabled={loadingPreview}>
             {loadingPreview ? "Analizando documento..." : "Analizar documento"}
           </button>
@@ -474,7 +474,7 @@ export default function ReportImport() {
                 </div>
                 <div className="draft-actions">
                   <span className="draft-status">Borrador</span>
-                  <button className="text-button" type="button" onClick={() => void openDraft(draft.id)} disabled={openingDraftId !== null || savingDraft}>
+                  <button className="text-button" type="button" aria-label={`Abrir y editar: ${draft.title || `informe ${draft.id}`}`} onClick={() => void openDraft(draft.id)} disabled={openingDraftId !== null || savingDraft}>
                     {openingDraftId === draft.id ? "Abriendo..." : "Abrir y editar"}
                   </button>
                 </div>
