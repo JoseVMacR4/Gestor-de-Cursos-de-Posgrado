@@ -343,7 +343,7 @@ describe("Navegación y consulta del registro físico (MAE-02)", () => {
     await user.selectOptions(screen.getByLabelText("Tomo"), "22");
     await user.selectOptions(screen.getByLabelText("Folio"), "1");
     expect(screen.getByRole("heading", { name: "Folio 1" })).toBeTruthy();
-    expect(screen.getByText("25 posiciones")).toBeTruthy();
+    expect(screen.getByRole("progressbar", { name: "Ocupación del folio 1: 0%" })).toBeTruthy();
   });
 
   it("consulta el detalle permitido de una posición ocupada", async () => {
