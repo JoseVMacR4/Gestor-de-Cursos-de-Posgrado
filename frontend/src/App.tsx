@@ -725,7 +725,7 @@ export default function App() {
                 Consulta visual del registro físico. La información se mostrará
                 cuando esté disponible en el sistema.
               </p>
-              <span className="card-note">Consulta del registro</span>
+              <button className="card-action-link" type="button" onClick={() => setActiveSection("Registro físico")}>Abrir registro físico</button>
             </article>
             <article className="action-card">
               <span className="card-kicker">Certificados</span>
@@ -747,7 +747,7 @@ export default function App() {
                 antes de realizar el registro definitivo.
               </p>
             </div>
-            <span className="planned-label">Previsto</span>
+            <button className="card-action-link" type="button" onClick={() => setActiveSection("Informes")}>Abrir informes CR-03</button>
           </section>
         </section>
       )}
