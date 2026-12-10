@@ -408,6 +408,6 @@ La estrategia y cobertura se describen en [`docs/PRUEBAS-FRONTEND.md`](docs/PRUE
 - El workflow frontend se amplió para ejecutar en ramas `feature/ui-*`.
 - CI de la rama: ejecución `48610868957` — SUCCESS, incluyendo pruebas Vitest, Playwright E2E y compilación. La corrección del selector de navegación quedó validada en ese run.
 - Iteración adicional implementada: resumen visual con porcentaje de ocupación; estados de carga en el listado y apertura de borradores CR-03, controles deshabilitados durante operaciones y pruebas automatizadas específicas.
-- La suite Vitest queda ampliada a 29 casos en el árbol actual. CI `48613077094` validó 27 casos, 4 recorridos E2E y la compilación; las pruebas y cambios responsive/accesibles posteriores están pendientes de nueva ejecución CI.
+- La suite Vitest queda ampliada a 29 casos en el árbol actual. CI `48613077094` validó 27 casos, 4 recorridos E2E y la compilación; las pruebas y cambios responsive/accesibles posteriores, incluido un nuevo recorrido E2E en viewport móvil de 360 px, están pendientes de nueva ejecución CI.
 - No se ha creado PR ni se ha integrado la rama visual en `main`.
 - Reglas de negocio, lectura exclusiva del registro físico y funcionamiento offline no se modifican.
