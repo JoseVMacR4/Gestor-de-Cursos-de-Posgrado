@@ -1,4 +1,4 @@
-import { useEffect, useState, type ChangeEvent, type FormEvent } from "react";
+import { useEffect, useState, type ChangeEvent, type DragEvent, type FormEvent } from "react";
 
 type GeneralFields = {
   academic_year: string | null;
@@ -92,6 +92,7 @@ export default function ReportImport() {
   const [feedback, setFeedback] = useState("");
   const [draftsError, setDraftsError] = useState("");
   const [editingDraftId, setEditingDraftId] = useState<number | null>(null);
+  const [isDraggingFile, setIsDraggingFile] = useState(false);
 
   async function loadDrafts() {
     setDraftsError("");
@@ -306,8 +307,30 @@ export default function ReportImport() {
           <p>Selecciona un archivo DOCX. El análisis se realiza localmente y no modifica el registro físico.</p>
         </div>
         <form className="report-upload-form" onSubmit={handlePreview}>
-          <label className="field-label" htmlFor="cr03-file">Documento CR-03 (.docx)</label>
-          <input id="cr03-file" type="file" accept=".docx,application/vnd.openxmlformats-officedocument.wordprocessingml.document" onChange={selectFile} />
+          <div
+            className={`upload-dropzone${isDraggingFile ? " upload-dropzone-active" : ""}`}
+            onDragOver={(event: DragEvent<HTMLDivElement>) => { event.preventDefault(); setIsDraggingFile(true); }}
+            onDragLeave={() => setIsDraggingFile(false)}
+            onDrop={(event: DragEvent<HTMLDivElement>) => {
+              event.preventDefault();
+              setIsDraggingFile(false);
+              const file = event.dataTransfer.files[0] ?? null;
+              if (file) {
+                setSelectedFile(file);
+                setPreview(null);
+                setEditingDraftId(null);
+                setError("");
+                setFeedback("");
+              }
+            }}
+          >
+            <span className="upload-dropzone-icon" aria-hidden="true">DOCX</span>
+            <div className="upload-dropzone-copy">
+              <label className="field-label" htmlFor="cr03-file">Documento CR-03 (.docx)</label>
+              <p>Arrastra el documento aquí o selecciónalo desde tu equipo.</p>
+            </div>
+            <input id="cr03-file" type="file" accept=".docx,application/vnd.openxmlformats-officedocument.wordprocessingml.document" onChange={selectFile} />
+          </div>
           {selectedFile && <p className="field-hint">Archivo seleccionado: {selectedFile.name}</p>}
           <button className="primary-button" type="submit" disabled={loadingPreview}>
             {loadingPreview ? "Analizando documento..." : "Analizar documento"}
