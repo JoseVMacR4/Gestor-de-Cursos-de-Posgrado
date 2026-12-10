@@ -1267,3 +1267,43 @@ button:disabled {
     max-width: none;
   }
 }
+
+
+/* Accesos directos desde Inicio a las áreas que ya están disponibles. */
+.card-action-link {
+  display: inline-flex;
+  width: fit-content;
+  align-items: center;
+  gap: 0.45rem;
+  margin-top: auto;
+  padding: 0.45rem 0;
+  color: #13524c;
+  background: transparent;
+  border: 0;
+  font: inherit;
+  font-size: 0.86rem;
+  font-weight: 800;
+  cursor: pointer;
+  transition: color var(--motion-fast) ease,
+    gap var(--motion-fast) var(--motion-ease);
+}
+
+.card-action-link::after {
+  content: "→";
+  transition: transform var(--motion-fast) var(--motion-ease);
+}
+
+.card-action-link:hover {
+  color: #0d3d39;
+  gap: 0.7rem;
+}
+
+.card-action-link:hover::after {
+  transform: translateX(2px);
+}
+
+.card-action-link:focus-visible {
+  outline: 3px solid #d5a84d;
+  outline-offset: 4px;
+  border-radius: 0.2rem;
+}
