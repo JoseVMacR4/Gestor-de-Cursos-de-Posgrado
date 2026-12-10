@@ -559,6 +559,7 @@ export default function App() {
 
   return (
     <main className="app-shell">
+      <a className="skip-link" href="#page-title">Saltar a contenido principal</a>
       <header className="topbar">
         <div className="brand">
           <span className="brand-mark" aria-hidden="true">GP</span>
@@ -603,7 +604,7 @@ export default function App() {
       {activeSection === "Informes" ? (
         <ReportImport key={activeSection} />
       ) : activeSection === "Registro físico" ? (
-        <section className="page-content physical-page page-transition" aria-labelledby="page-title">
+        <section className="page-content physical-page page-transition" aria-labelledby="page-title" aria-busy={physicalLoading}>
           <div className="page-heading">
             <p className="eyebrow">Consulta de solo lectura</p>
             <h1 id="page-title">Registro físico</h1>
