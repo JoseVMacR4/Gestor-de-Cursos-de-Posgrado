@@ -244,14 +244,14 @@ test("permite importar, revisar y guardar un informe CR-03 como borrador", async
   await page.getByLabel("Título").fill("Informe revisado desde E2E");
   await page.getByRole("button", { name: "Guardar como borrador" }).click();
 
-  await expect(page.getByRole("status")).toContainText("borrador N.º 9");
+  await expect(page.locator(".form-feedback-success")).toContainText("borrador N.º 9");
   await expect(page.getByText("Informe E2E")).toBeVisible();
 
   await page.getByRole("button", { name: "Abrir y editar: Informe E2E" }).click();
   await expect(page.getByRole("heading", { name: "Datos extraídos del CR-03" })).toBeVisible();
   await page.getByLabel("Título").fill("Informe E2E corregido");
   await page.getByRole("button", { name: "Actualizar borrador" }).click();
-  await expect(page.getByRole("status")).toContainText("borrador N.º 9 se actualizó");
+  await expect(page.locator(".form-feedback-success")).toContainText("borrador N.º 9 se actualizó");
 });
 
 
