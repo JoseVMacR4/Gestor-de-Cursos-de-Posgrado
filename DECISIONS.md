@@ -1,3 +1,20 @@
+### [2026-12-07] INF-01 — Importación del Informe Final CR-03
+
+- **Contexto:** se revisó el modelo oficial `Modelo Informe Final CR-03 OFICIAL.docx`, de dos páginas, con una tabla de datos generales/profesores y otra de cursistas con evaluación satisfactoria. El modelo muestra 30 filas por relación.
+- **Decisión aprobada:** implementar importación local DOCX con vista previa editable y guardado de borradores. Las 30 filas son únicamente una representación del formulario oficial y no constituyen un límite de profesores o cursistas. El parser debe leer todas las filas pobladas, incluidas las añadidas en páginas/filas adicionales.
+- **Reglas de datos:** separar profesores y cursistas; conservar el orden; el primer profesor es el principal; el número de participantes se calcula a partir de los cursistas; Libro No. y Folio No. del documento no se importan como asignaciones físicas.
+- **Visto bueno y certificación:** el Vice Director Docente y el coordinador/profesor principal son datos distintos. El coordinador se deriva del primer profesor. Las imágenes de firmas no se aceptan automáticamente como referencias de firma válidas.
+- **Flujo:** analizar DOCX sin persistencia; revisar/corregir; guardar como `DRAFT`; recuperar y actualizar borradores; mantenerlos sin libro asociado ni asignaciones físicas. El registro definitivo corresponde a INF-02 y reutilizará el servicio transaccional existente.
+- **Dependencias aprobadas:** `python-docx>=1.1,<2` para interpretar tablas/celdas combinadas localmente y `python-multipart>=0.0.20,<1` para recibir el DOCX mediante FastAPI. Se consideró lectura XML/ZIP manual; se eligió python-docx para evitar duplicar el análisis de estructura Word. No se utilizan servicios OCR/cloud ni servicios externos en runtime.
+- **Pruebas:** backend incluye parser, validación DOCX, autenticación, vista previa sin persistencia, guardado, recuperación, actualización y protección de informes registrados. Frontend cubre importación, corrección, borradores y validaciones; Playwright recorre el flujo con API simulada.
+- **Rama:** `feature/inf-01-cr03-docx-import`; no se crea PR ni se integra a `main` sin aprobación explícita.
+- **Validación:** GitHub Actions backend [47892584440](https://github.com/JoseVMacR4/Gestor-de-Cursos-de-Posgrado/actions/runs/47892584440) — SUCCESS, 125 pruebas aprobadas. GitHub Actions frontend [47892584396](https://github.com/JoseVMacR4/Gestor-de-Cursos-de-Posgrado/actions/runs/47892584396) — SUCCESS, 24 pruebas Vitest, 4 recorridos E2E, instalación reproducible y build completados.
+- **Estado:** IMPLEMENTADO Y VALIDADO EN RAMA; pendiente de revisión del usuario y aprobación para PR. No integrado en `main`.
+- **Aprobada por:** Usuario.
+- **Fecha de aprobación:** 2026-12-07.
+
+---
+
 ### [2026-12-07] Pruebas E2E frontend con Playwright
 
 - **Contexto:** las pruebas de componentes e integración con MSW no ejecutan la aplicación en un navegador real ni recorren el ciclo completo de interfaz.
@@ -20,7 +37,8 @@
 - **Cobertura:** respuestas correctas de autenticación y consulta física, errores HTTP 401, 404 y 500, respuesta 503 con reintento, datos vacíos, error de red, respuesta demorada y rechazo de solicitudes no declaradas.
 - **Restricciones:** no importar MSW desde código de producción, no modificar rutas ni reglas de negocio, no depender de backend o servicios remotos durante pruebas y conservar la ejecución 100 % offline del producto distribuido. Playwright queda fuera de este bloque.
 - **Lockfile:** el workflow de GitHub Actions sincroniza el lockfile de npm en la rama de trabajo antes de ejecutar `npm ci`; el cambio se conserva como commit automatizado.
-- **Validación:** GitHub Actions [47877604461](https://github.com/JoseVMacR4/Gestor-de-Cursos-de-Posgrado/actions/runs/47877604461) — SUCCESS. `npm ci`, 19 pruebas (18 de interfaz/API y 1 de humo) y `npm run build` completados correctamente.\n- **Estado:** IMPLEMENTADO Y VALIDADO EN LA RAMA `feature/frontend-api-integration-tests`; pendiente de revisión y PR.
+- **Validación:** GitHub Actions [47877604461](https://github.com/JoseVMacR4/Gestor-de-Cursos-de-Posgrado/actions/runs/47877604461) — SUCCESS. `npm ci`, 19 pruebas (18 de interfaz/API y 1 de humo) y `npm run build` completados correctamente.
+- **Estado:** IMPLEMENTADO Y VALIDADO EN LA RAMA `feature/frontend-api-integration-tests`; pendiente de revisión y PR.
 - **Aprobada por:** Usuario.
 - **Fecha de aprobación:** 2026-12-07.
 

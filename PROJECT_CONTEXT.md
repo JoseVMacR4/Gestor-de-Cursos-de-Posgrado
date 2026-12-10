@@ -4,7 +4,7 @@
 >
 > Propósito: permitir que cualquier modelo o desarrollador retome el proyecto conociendo qué se decidió, qué se implementó, qué está pendiente y cuáles son las reglas que no deben alterarse.
 >
-> **Nota sobre el estado (2026-12-07):** SYS-01, SYS-03, MAE-01 y MAE-02 están implementados, validados en el alcance documentado e integrados en `main`. SYS-02 cuenta con infraestructura de arquitectura local implementada; la aceptación integral de escritorio/producción/empaquetado offline sigue pendiente de evidencias específicas. La aplicación dispone de autenticación local y consulta del registro físico; las funcionalidades de informes, respaldos, certificados y distribución final continúan pendientes o parciales según la matriz de trazabilidad.
+> **Nota sobre el estado (2026-12-07):** SYS-01, SYS-03, MAE-01 y MAE-02 están implementados, validados e integrados en `main`. SYS-02 cuenta con infraestructura local; la aceptación integral de escritorio/producción/empaquetado offline sigue pendiente. INF-01 está implementado en `feature/inf-01-cr03-docx-import`: importación CR-03, revisión, guardado, recuperación y actualización de borradores. La suite backend aprobó 125 pruebas; frontend aprobó 24 pruebas Vitest, 4 recorridos E2E y build TypeScript/Vite. Evidencias: CI backend `47892584440` y frontend `47892584396`. La validación se ejecutó sobre el último commit con cambios de código; los commits posteriores actualizan únicamente documentación. INF-01 todavía no tiene PR ni está integrado en `main`. INF-02, INF-03, INF-04, respaldos, certificados y distribución final siguen pendientes o parciales según la matriz.
 
 ---
 
@@ -360,7 +360,7 @@ Cualquier cambio en estos elementos requiere seguir el protocolo de aprobación 
 
 ### Próxima acción conocida
 
-Siguiente requerimiento funcional pendiente: `INF-01 — Importar Informe Final`, previa revisión de la muestra CR-03 y de los criterios del presupuesto. Antes de implementarlo, verificar los avances parciales existentes en `report_service.py` y modelos de informes; no asumir que el flujo de importación está implementado.
+Siguiente requerimiento funcional pendiente: `INF-02 — Registrar Informe Final`, después de cerrar la revisión, PR e integración de `feature/inf-01-cr03-docx-import`. Reutilizar `report_service.py` y las reglas de asignación física existentes; no duplicar el servicio transaccional.
 
 ---
 
@@ -373,4 +373,18 @@ La matriz detallada se mantiene en [`docs/MATRIZ-TRAZABILIDAD.md`](docs/MATRIZ-T
 
 ## 8. Estrategia de pruebas frontend
 
-La estrategia aprobada para planificar pruebas se describe en [`docs/PRUEBAS-FRONTEND.md`](docs/PRUEBAS-FRONTEND.md). En el estado actual, `frontend/package.json` solo declara scripts `dev`, `build` y `preview`; no contiene Vitest, React Testing Library, MSW ni Playwright. Por tanto, no se deben afirmar pruebas automatizadas de componentes, integración o E2E hasta incorporarlas y ejecutarlas.
+La estrategia y cobertura se describen en [`docs/PRUEBAS-FRONTEND.md`](docs/PRUEBAS-FRONTEND.md). El frontend dispone de Vitest, React Testing Library, MSW y Playwright como dependencias de desarrollo. Los comandos son `npm test`, `npm run test:e2e` y `npm run build`. La rama INF-01 añade pruebas de importación, revisión, guardado y recuperación de borradores; consultar los runs de GitHub Actions antes de declarar una validación completa.
+
+
+## 9. Estado de INF-01 en la rama de trabajo
+
+- **Rama:** `feature/inf-01-cr03-docx-import`.
+- **Base:** `main` en el commit `3d9cf88df6a8067b477becb943e1b4fd4870108d`.
+- **Alcance:** lectura local de CR-03 DOCX, vista previa editable, creación de borradores, listado, recuperación y actualización de borradores.
+- **Regla del formato:** las 30 filas del modelo oficial son solo espacios ilustrativos; no limitan el número de profesores o cursistas. El parser procesa todas las filas pobladas.
+- **Regla física:** la vista previa y los borradores no asignan libro, tomo, folio ni posición. INF-02 conserva el registro definitivo.
+- **Dependencias runtime añadidas:** `python-docx` y `python-multipart`; ambas se ejecutan localmente y no requieren servicios externos.
+- **Pruebas backend:** 125 aprobadas en el run `47890537646`; comprobar la validación del commit más reciente antes de PR.
+- **Pruebas frontend:** cobertura INF-01 añadida con MSW y Playwright; build/E2E pendientes de confirmación final.
+- **Documentación:** `docs/INF-01-IMPORTACION-CR03.md`, `docs/api.md`, `docs/PRUEBAS-FRONTEND.md`, `docs/MATRIZ-TRAZABILIDAD.md`, `MANUAL_USUARIO.md` y `README.md`.
+- **Estado de integración:** no crear PR ni mergear sin aprobación explícita del usuario.

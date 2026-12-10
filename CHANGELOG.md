@@ -5,10 +5,15 @@ Todos los cambios relevantes de este proyecto se documentan en este archivo sigu
 ## [Unreleased]
 
 ### Added
+- Importación local del informe oficial CR-03 en formato DOCX con vista previa editable.
+- Guardado, listado, recuperación y actualización de borradores sin asignación física.
+- Pruebas backend/frontend y recorrido E2E para el flujo de importación CR-03.
 - Matriz de trazabilidad entre partidas del presupuesto, requerimientos, código, pruebas y documentación.
 - Estrategia de pruebas frontend con niveles unitario, componentes, integración y E2E.
 
 ### Changed
+- La interfaz incorpora la sección Informes CR-03 y la revisión de profesores/cursistas; las 30 filas impresas en el modelo oficial no son un límite.
+- La documentación de API, manual de usuario, contexto, decisiones y trazabilidad refleja INF-01 en su rama de trabajo.
 - Sincronización del README y del contexto del proyecto con el estado real de SYS-01, SYS-02, SYS-03, MAE-01 y MAE-02.
 - Actualización de la especificación MAE-02 para reflejar su implementación e integración.
 - Aclaración de que SYS-02 cuenta con infraestructura implementada, pero la aceptación integral del escritorio y empaquetado sigue pendiente.
@@ -23,5 +28,8 @@ Todos los cambios relevantes de este proyecto se documentan en este archivo sigu
 - No aplica.
 
 ### Security
-- No se modificaron mecanismos de seguridad ni credenciales.
+- El análisis DOCX se realiza localmente; no se envían documentos a servicios externos.
+- Las rutas de importación y borradores requieren autenticación local.
+- La vista previa no persiste información ni crea asignaciones físicas.
+- No se modificaron credenciales ni mecanismos existentes de hash de contraseñas.
 - Se mantienen las reglas de autenticación local y protección de datos documentadas en SYS-03.

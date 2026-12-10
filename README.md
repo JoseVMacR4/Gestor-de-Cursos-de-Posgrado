@@ -1,10 +1,10 @@
 # Gestor de Cursos de Posgrado
 
-Aplicación local para la consulta del registro físico de actividades de posgrado y, en fases posteriores, la gestión de informes finales y la generación de certificados.
+Aplicación local para consultar el registro físico de actividades de posgrado e importar informes finales CR-03 como borradores. El registro definitivo y los certificados se desarrollan en fases posteriores.
 
 ## Estado actual
 
-El proyecto está en desarrollo. La interfaz disponible permite autenticarse y consultar el registro físico mediante la jerarquía Libro → Tomo → Folio → Posición.
+El proyecto está en desarrollo. La interfaz permite autenticarse, consultar el registro físico mediante la jerarquía Libro → Tomo → Folio → Posición e importar/revisar documentos CR-03 para guardarlos como borradores. INF-01 está implementado y validado en su rama de trabajo; está pendiente de revisión y PR, por lo que todavía no está integrado en `main`.
 
 | Requerimiento | Estado |
 |---|---|
@@ -12,8 +12,8 @@ El proyecto está en desarrollo. La interfaz disponible permite autenticarse y c
 | SYS-02 — Arquitectura | Infraestructura implementada; aceptación integral de escritorio/producción pendiente |
 | SYS-03 — Seguridad y login local | Implementado, probado e integrado |
 | MAE-01 — Inicialización del registro físico | Implementado, probado e integrado |
-| MAE-02 — Consulta de folios y posiciones | Implementado, probado e integrado; pruebas automatizadas de interacción frontend pendientes |
-| INF-01 — Importar Informe Final | Pendiente |
+| MAE-02 — Consulta de folios y posiciones | Implementado, probado e integrado; pruebas automatizadas de interacción frontend incorporadas |
+| INF-01 — Importar Informe Final | Implementado y validado en `feature/inf-01-cr03-docx-import`; pendiente de revisión/PR e integración |
 | INF-02 — Registrar Informe Final | Parcialmente preparado en backend; flujo completo pendiente |
 | INF-03 — Mostrar/consultar Informe Final | Pendiente |
 | INF-04 — Editar Informe Final | Pendiente |
@@ -47,14 +47,14 @@ La matriz completa y sus evidencias están en [docs/MATRIZ-TRAZABILIDAD.md](docs
 | Persistencia | SQLite 3 + SQLAlchemy |
 | Escritorio | pywebview |
 | Empaquetado previsto | PyInstaller |
-| Procesamiento DOCX previsto | python-docx |
+| Procesamiento DOCX | python-docx + python-multipart |
 | PDF previsto | ReportLab |
 | Seguridad | Argon2id (argon2-cffi) |
 | Pruebas backend | pytest |
-| Pruebas frontend previstas | Vitest y React Testing Library |
+| Pruebas frontend | Vitest, React Testing Library, MSW y Playwright |
 | Calidad Python | Ruff |
 
-El stack aprobado no implica que todos los módulos o paquetes estén instalados o terminados. El empaquetado final y la ejecución offline en un equipo limpio siguen pendientes de aceptación.
+El procesamiento DOCX se realiza localmente con python-docx. Las dependencias de frontend para pruebas son exclusivas de desarrollo. El empaquetado final y la ejecución offline en un equipo limpio siguen pendientes de aceptación.
 
 ## Requisitos para desarrollo
 
@@ -122,6 +122,7 @@ En el estado actual no están configurados scripts de test frontend. No ejecutar
 - [docs/MATRIZ-TRAZABILIDAD.md](docs/MATRIZ-TRAZABILIDAD.md): presupuesto, requisitos, código, pruebas y documentación.
 - [docs/PRUEBAS-FRONTEND.md](docs/PRUEBAS-FRONTEND.md): estrategia de pruebas frontend.
 - [docs/api.md](docs/api.md): endpoints locales documentados.
+- [docs/INF-01-IMPORTACION-CR03.md](docs/INF-01-IMPORTACION-CR03.md): especificación y comportamiento de importación CR-03.
 - [docs/SYS-01-MODELO-DATOS.md](docs/SYS-01-MODELO-DATOS.md): modelo de datos y reglas de persistencia.
 - [docs/SYS-02-ARQUITECTURA.md](docs/SYS-02-ARQUITECTURA.md): arquitectura local y criterios de aceptación.
 - [docs/SYS-03-SEGURIDAD.md](docs/SYS-03-SEGURIDAD.md): autenticación y seguridad local.

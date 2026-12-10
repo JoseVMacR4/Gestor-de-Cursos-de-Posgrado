@@ -5,6 +5,7 @@ on:
   push:
     branches:
       - "feature/frontend-*"
+      - "feature/inf-01-cr03-docx-import"
   pull_request:
     branches:
       - main

@@ -1,0 +1,194 @@
+// Pruebo la interfaz de importación y revisión del CR-03.
+
+import { render, screen, waitFor } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
+import { describe, expect, it } from "vitest";
+import { http, HttpResponse } from "msw";
+
+import ReportImport from "../components/ReportImport";
+import { server } from "./setup";
+
+const api = "http://localhost";
+const emptyDrafts = http.get(`${api}/api/reports/drafts`, () => HttpResponse.json([]));
+
+function makePreview(professorCount = 1, studentCount = 1) {
+  return {
+    format: "CR-03",
+    data: {
+      report: {
+        academic_year: "2026-2027",
+        activity_type: "Curso",
+        title: "Actividad inicial",
+        executing_cems: "Facultad",
+        venue: "Hospital",
+        execution_level: "Provincial",
+        teaching_hours: "40",
+        start_date: "2026-02-01",
+        end_date: "2026-02-10",
+        student_credits: "2",
+        ruling: "Aprobado",
+        participants_count: studentCount,
+      },
+      professors: Array.from({ length: professorCount }, (_, index) => ({
+        table_number: index + 1,
+        full_name: `Profesor ${index + 1}`,
+        identity_card: `ID-P${index + 1}`,
+        teaching_hours: "40",
+        credits_awarded: "2",
+      })),
+      students: Array.from({ length: studentCount }, (_, index) => ({
+        table_number: index + 1,
+        full_name: `Cursista ${index + 1}`,
+        identity_card: `ID-C${index + 1}`,
+        origin: "Hospital",
+        grade: "5",
+        specialty: "Medicina",
+      })),
+      approval: {
+        vice_director_name: "Dra. Directora",
+        coordinator_name: "Profesor 1",
+      },
+    },
+    warnings: [],
+  };
+}
+
+function selectDocx() {
+  return new File(["contenido docx simulado"], "informe.docx", {
+    type: "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+  });
+}
+
+describe("Importación CR-03 (INF-01)", () => {
+  it("permite analizar, corregir y guardar un borrador sin registro físico", async () => {
+    const user = userEvent.setup();
+    const savedPayload: { value: Record<string, unknown> | null } = { value: null };
+
+    server.use(
+      emptyDrafts,
+      http.post(`${api}/api/reports/import/preview`, () =>
+        HttpResponse.json(makePreview()),
+      ),
+      http.post(`${api}/api/reports/drafts`, async ({ request }) => {
+        savedPayload.value = await request.json() as Record<string, unknown>;
+        return HttpResponse.json(
+          { id: 7, status: "DRAFT", physical_assignments_created: 0 },
+          { status: 201 },
+        );
+      }),
+    );
+
+    render(<ReportImport />);
+    await user.upload(screen.getByLabelText("Documento CR-03 (.docx)"), selectDocx());
+    await user.click(screen.getByRole("button", { name: "Analizar documento" }));
+
+    expect(await screen.findByRole("heading", { name: "Datos extraídos del CR-03" })).toBeTruthy();
+    await user.clear(screen.getByLabelText("Título"));
+    await user.type(screen.getByLabelText("Título"), "Título corregido");
+    await user.click(screen.getByRole("button", { name: "Guardar como borrador" }));
+
+    expect(await screen.findByRole("status")).toBeTruthy();
+    expect((await screen.findByRole("status")).textContent).toContain("borrador N.º 7");
+    await waitFor(() => expect(savedPayload).not.toBeNull());
+    expect(savedPayload.value?.title).toBe("Título corregido");
+    expect(savedPayload.value?.book_id).toBeUndefined();
+    expect(savedPayload.value?.professors).toHaveLength(1);
+    expect(savedPayload.value?.students).toHaveLength(1);
+  });
+
+  it("permite revisar más de 30 profesores y cursistas", async () => {
+    const user = userEvent.setup();
+    server.use(
+      emptyDrafts,
+      http.post(`${api}/api/reports/import/preview`, () =>
+        HttpResponse.json(makePreview(32, 31)),
+      ),
+    );
+
+    render(<ReportImport />);
+    await user.upload(screen.getByLabelText("Documento CR-03 (.docx)"), selectDocx());
+    await user.click(screen.getByRole("button", { name: "Analizar documento" }));
+
+    expect(await screen.findByText("31 cursistas")).toBeTruthy();
+    expect(screen.getByText("Profesores que impartieron la actividad (32)")).toBeTruthy();
+    expect(screen.getByText("Relación de cursistas con evaluación satisfactoria (31)")).toBeTruthy();
+    expect(screen.getAllByLabelText("Nombres y apellidos")).toHaveLength(63);
+  });
+
+  it("impide guardar si faltan datos obligatorios de una persona", async () => {
+    const user = userEvent.setup();
+    const preview = makePreview();
+    preview.data.professors[0].identity_card = "";
+    server.use(
+      emptyDrafts,
+      http.post(`${api}/api/reports/import/preview`, () => HttpResponse.json(preview)),
+    );
+
+    render(<ReportImport />);
+    await user.upload(screen.getByLabelText("Documento CR-03 (.docx)"), selectDocx());
+    await user.click(screen.getByRole("button", { name: "Analizar documento" }));
+    await screen.findByRole("heading", { name: "Datos extraídos del CR-03" });
+    await user.click(screen.getByRole("button", { name: "Guardar como borrador" }));
+
+    expect((await screen.findByRole("alert")).textContent).toContain(
+      "Completa nombre, carné, horas y créditos del profesor 1.",
+    );
+  });
+
+  it("muestra el error devuelto por la API cuando el DOCX no es compatible", async () => {
+    const user = userEvent.setup();
+    server.use(
+      emptyDrafts,
+      http.post(`${api}/api/reports/import/preview`, () =>
+        HttpResponse.json({ detail: "No se reconoce el formato CR-03." }, { status: 422 }),
+      ),
+    );
+
+    render(<ReportImport />);
+    await user.upload(screen.getByLabelText("Documento CR-03 (.docx)"), selectDocx());
+    await user.click(screen.getByRole("button", { name: "Analizar documento" }));
+
+    expect((await screen.findByRole("alert")).textContent).toContain(
+      "No se reconoce el formato CR-03.",
+    );
+  });
+
+  it("recupera un borrador guardado, permite corregirlo y actualiza sus datos", async () => {
+    const user = userEvent.setup();
+    const updatedPayload: { value: Record<string, unknown> | null } = { value: null };
+    server.use(
+      http.get(`${api}/api/reports/drafts`, () => HttpResponse.json([{
+        id: 7,
+        title: "Borrador existente",
+        academic_year: "2026-2027",
+        status: "DRAFT",
+        professors_count: 1,
+        students_count: 1,
+        created_at: "2026-12-07T10:00:00",
+      }])),
+      http.get(`${api}/api/reports/drafts/7`, () => HttpResponse.json(makePreview())),
+      http.put(`${api}/api/reports/drafts/7`, async ({ request }) => {
+        updatedPayload.value = await request.json() as Record<string, unknown>;
+        return HttpResponse.json({
+          id: 7,
+          status: "DRAFT",
+          physical_assignments_created: 0,
+        });
+      }),
+    );
+
+    render(<ReportImport />);
+    await user.click(await screen.findByRole("button", { name: "Abrir y editar" }));
+    expect(await screen.findByRole("heading", { name: "Datos extraídos del CR-03" })).toBeTruthy();
+
+    await user.clear(screen.getByLabelText("Título"));
+    await user.type(screen.getByLabelText("Título"), "Borrador corregido");
+    await user.click(screen.getByRole("button", { name: "Actualizar borrador" }));
+
+    expect(await screen.findByRole("status")).toBeTruthy();
+    expect((await screen.findByRole("status")).textContent).toContain("borrador N.º 7 se actualizó");
+    await waitFor(() => expect(updatedPayload).not.toBeNull());
+    expect(updatedPayload.value?.title).toBe("Borrador corregido");
+  });
+
+});

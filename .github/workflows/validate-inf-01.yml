@@ -1,0 +1,38 @@
+# Valido el importador CR-03 y el guardado de borradores INF-01.
+name: Validación INF-01
+
+on:
+  push:
+    branches:
+      - feature/inf-01-cr03-docx-import
+  pull_request:
+    branches:
+      - main
+
+permissions:
+  contents: read
+
+jobs:
+  backend:
+    name: Comprobar importación DOCX y API de informes
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Obtener código del repositorio
+        uses: actions/checkout@v7.0.1
+
+      - name: Configurar Python
+        uses: actions/setup-python@v7.1.0
+        with:
+          python-version: "3.12"
+
+      - name: Instalar dependencias
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -r backend/requirements-dev.txt
+
+      - name: Comprobar sintaxis Python
+        run: python -m compileall -q backend tests
+
+      - name: Ejecutar suite backend
+        run: python -m pytest tests/backend -v
