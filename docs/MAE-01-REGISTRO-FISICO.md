@@ -10,7 +10,7 @@ El registro físico es de consulta, no de mantenimiento manual. La aplicación c
 - Al cambiar el año, se crea el Libro correspondiente al nuevo año.
 - La creación automática de tomos adicionales al agotarse el actual permanece en el servicio de informes existente.
 
-## Implementación
+## Regla de numeración para impresión\n\nCada Folio contiene exactamente 25 posiciones físicas, numeradas del 1 al 25. Al imprimir un libro/folio o un informe distribuido en varios folios, la numeración visible se reinicia en cada folio: 1..25, 1..25, etc. Nunca se imprime 26 o un valor superior. Esta regla solo define la representación impresa; no altera la asignación ni la secuencia interna de personas almacenada. La futura maquetación PDF deberá tomar el número de posición del folio, no el correlativo interno del informe.\n\n## Implementación
 
 - Servicio: `backend/src/services/physical_registry.py`.
 - Arranque: la inicialización se ejecuta después de aplicar migraciones y preparar la fábrica de sesiones.
