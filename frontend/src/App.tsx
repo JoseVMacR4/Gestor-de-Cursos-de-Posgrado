@@ -35,6 +35,18 @@ async function readApiError(response: Response, fallback: string) {
   return result.detail ?? fallback;
 }
 
+function InstitutionalHeader() {
+  return (
+    <div className="auth-brand">
+      <span className="brand-mark" aria-hidden="true">FCM</span>
+      <div className="auth-institutional">
+        <span className="institution-name">Facultad de Ciencias Médicas "Mariana Grajales Cuello"</span>
+        <span className="institution-department">Departamento de Investigación y Posgrado</span>
+      </div>
+    </div>
+  );
+}
+
 // Componente raíz: compruebo la sesión antes de mostrar las áreas de trabajo.
 export default function App() {
   const [authStatus, setAuthStatus] = useState<AuthStatus | null>(null);
@@ -392,8 +404,7 @@ export default function App() {
     return (
       <main className="auth-shell">
         <section className="auth-card">
-          <span className="brand-mark" aria-hidden="true">FCM</span>
-          <div className="auth-institutional"><span className="institution-name">Facultad de Ciencias Médicas "Mariana Grajales Cuello"</span><span className="institution-department">Departamento de Investigación y Posgrado</span></div>
+          <InstitutionalHeader />
           <p className="auth-error" role="alert">{authError}</p>
           <button className="primary-button" type="button" onClick={() => void refreshAuthStatus()}>
             Reintentar conexión
@@ -408,13 +419,7 @@ export default function App() {
     return (
       <main className="auth-shell">
         <section className="auth-card" key={isSetup ? "setup" : recoveryMode ? "recovery" : "login"}>
-          <div className="auth-brand">
-            <span className="brand-mark" aria-hidden="true">FCM</span>
-            <div className="auth-institutional">
-              <span className="institution-name">Facultad de Ciencias Médicas "Mariana Grajales Cuello"</span>
-              <span className="institution-department">Departamento de Investigación y Posgrado</span>
-            </div>
-          </div>
+          <InstitutionalHeader />
           <p className="eyebrow">{isSetup ? "Primera configuración" : recoveryMode ? "Recuperación de acceso" : "Acceso local"}</p>
           <h1>{isSetup ? "Crear cuenta administradora" : recoveryMode ? "Restablecer contraseña" : "Iniciar sesión"}</h1>
           <p className="auth-description">
