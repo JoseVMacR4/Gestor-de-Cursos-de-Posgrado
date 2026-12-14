@@ -181,11 +181,14 @@ describe("Acceso y autenticación local (SYS-03)", () => {
     render(<App />);
 
     await screen.findByRole("heading", { name: "Iniciar sesión" });
+    expect(screen.getByText("Facultad de Ciencias Médicas «Mariana Grajales Cuello»")).toBeTruthy();
+    expect(screen.getByText("Departamento de Investigación y Posgrado")).toBeTruthy();
     await user.type(screen.getByLabelText("Usuario"), "admin");
     await user.type(screen.getByLabelText("Contraseña"), "ClaveSegura123");
     await user.click(screen.getByRole("button", { name: "Entrar" }));
 
     expect(await screen.findByText("Sesión: admin")).toBeTruthy();
+    expect(screen.getByText("Gestor de Actividades de Superación Profesional")).toBeTruthy();
     expect(fetchMock).toHaveBeenCalledWith(
       "/api/auth/login",
       expect.objectContaining({ method: "POST" }),
