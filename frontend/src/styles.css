@@ -302,7 +302,7 @@ h1 {
   margin-top: 0.5rem;
   padding: 0.7rem 1.15rem;
   color: #ffffff;
-  background: linear-gradient(110deg, #0097E6 0%, #291673 100%);
+  background: #0097E6;
   border: 0;
   border-radius: 0.55rem;
   font: inherit;
@@ -350,7 +350,7 @@ h1 {
 }
 
 .auth-card {
-  width: min(100%, 460px);
+  width: min(100%, 520px);
   padding: clamp(1.5rem, 5vw, 2.5rem);
   background: #ffffff;
   border: 1px solid #dce8f2;
@@ -361,7 +361,9 @@ h1 {
 .auth-brand {
   display: flex;
   align-items: center;
-  gap: 0.9rem;
+  flex-direction: column;
+  gap: 1rem;
+  width: 100%;
   margin-bottom: 2rem;
   color: #26343a;
 }
@@ -369,12 +371,14 @@ h1 {
 .auth-institutional {
   display: grid;
   gap: 0.3rem;
+  width: 100%;
   min-width: 0;
+  text-align: center;
 }
 
 .institution-name {
   color: #291673;
-  font-size: clamp(0.92rem, 2.8vw, 1.08rem);
+  font-size: clamp(1rem, 3vw, 1.2rem);
   font-weight: 800;
   line-height: 1.35;
 }
@@ -1055,18 +1059,15 @@ html {
 .text-button,
 .position-cell,
 .registry-selectors select {
-  transition: transform var(--motion-fast) var(--motion-ease),
-    box-shadow var(--motion-fast) ease,
-    background-color var(--motion-fast) ease,
-    border-color var(--motion-fast) ease,
-    color var(--motion-fast) ease,
-    filter var(--motion-fast) ease;
+  transition: background-color 180ms ease,
+    border-color 180ms ease,
+    color 180ms ease,
+    box-shadow 180ms ease;
 }
 
 .primary-button:hover:not(:disabled) {
-  background: #1d1056;
-  box-shadow: 0 6px 16px rgb(19 82 76 / 20%);
-  transform: translateY(-1px);
+  background: #0086cc;
+  box-shadow: 0 3px 9px rgb(0 92 150 / 14%);
 }
 
 .primary-button:active:not(:disabled),
@@ -1125,7 +1126,7 @@ button:disabled {
 }
 
 .position-occupied {
-  background: linear-gradient(145deg, #0097E6, #291673);
+  background: #291673;
 }
 
 .position-free {
@@ -1351,7 +1352,7 @@ button:disabled {
   gap: 0.35rem;
   overflow: hidden;
   padding: 1.1rem 1.2rem;
-  background: linear-gradient(145deg, #ffffff 0%, #f7fbff 100%);
+  background: #ffffff;
   border: 1px solid #e2eff8;
   border-radius: 0.9rem;
   box-shadow: 0 5px 18px rgb(22 45 48 / 4%);
@@ -1384,7 +1385,7 @@ button:disabled {
   font-size: 0.76rem;
 }
 .registry-stat-highlight {
-  background: linear-gradient(145deg, #eaf5fc 0%, #ffffff 100%);
+  background: #eaf5fc;
   border-color: #d9effc;
 }
 .registry-occupancy {
@@ -1499,7 +1500,7 @@ button:disabled {
   border-top: 0;
 }
 .report-person-card {
-  background: linear-gradient(145deg, #ffffff 0%, #fbfdfc 100%);
+  background: #ffffff;
 }
 .report-person-card legend {
   padding: 0.15rem 0.45rem;
@@ -1524,7 +1525,7 @@ button:disabled {
 .action-card {
   position: relative;
   overflow: hidden;
-  background: linear-gradient(150deg, #ffffff 0%, #f9fcfb 100%);
+  background: #ffffff;
   transition: transform var(--motion-control) var(--motion-ease),
     box-shadow var(--motion-control) var(--motion-ease),
     border-color var(--motion-control) ease;
@@ -1538,7 +1539,7 @@ button:disabled {
   height: 4px;
   margin-bottom: 0.85rem;
   content: "";
-  background: linear-gradient(90deg, #291673, #8bc9f2);
+  background: #0097E6;
   border-radius: 999px;
 }
 .action-card:focus-within {
@@ -1548,7 +1549,7 @@ button:disabled {
 .info-panel {
   position: relative;
   overflow: hidden;
-  background: linear-gradient(110deg, #eaf5fc 0%, #ffffff 72%);
+  background: #f7fbff;
   border-color: #d9effc;
   animation: page-enter var(--motion-page) var(--motion-ease) 90ms both;
 }
@@ -1562,7 +1563,7 @@ button:disabled {
   background: #0097E6;
 }
 .settings-panel {
-  background: linear-gradient(145deg, #ffffff 0%, #fbfdfc 100%);
+  background: #ffffff;
   border-color: #dce8f2;
 }
 .settings-heading {
@@ -1587,12 +1588,15 @@ button:disabled {
   left: 0;
   height: 5px;
   content: "";
-  background: linear-gradient(90deg, #291673, #4aaeea, #0097E6);
+  background: #0097E6;
 }
 .auth-card .brand-mark {
+  width: 3.1rem;
+  height: 3.1rem;
   color: #ffffff;
-  background: linear-gradient(145deg, #0097E6, #291673);
+  background: #291673;
   border-color: transparent;
+  font-size: 0.95rem;
 }
 .local-status {
   display: inline-flex;
@@ -1633,7 +1637,7 @@ button:disabled {
 .settings-panel { position: relative; overflow: hidden; }
 .settings-panel::before {
   position: absolute; top: 0; bottom: 0; left: 0; width: 4px;
-  content: ""; background: linear-gradient(180deg, #0097E6, #8bc9f2);
+  content: ""; background: #0097E6;
 }
 .settings-heading { align-self: start; }
 .settings-heading h2 { color: #291673; }
