@@ -393,7 +393,7 @@ export default function App() {
       <main className="auth-shell">
         <section className="auth-card">
           <span className="brand-mark" aria-hidden="true">FCM</span>
-          <div className="auth-institutional"><span className="institution-name">Facultad de Ciencias Médicas «Mariana Grajales Cuello»</span><span className="institution-department">Departamento de Investigación y Posgrado</span></div>
+          <div className="auth-institutional"><span className="institution-name">Facultad de Ciencias Médicas "Mariana Grajales Cuello"</span><span className="institution-department">Departamento de Investigación y Posgrado</span></div>
           <p className="auth-error" role="alert">{authError}</p>
           <button className="primary-button" type="button" onClick={() => void refreshAuthStatus()}>
             Reintentar conexión
@@ -407,11 +407,11 @@ export default function App() {
     const isSetup = authStatus?.setup_required ?? false;
     return (
       <main className="auth-shell">
-        <section className="auth-card">
+        <section className="auth-card" key={isSetup ? "setup" : recoveryMode ? "recovery" : "login"}>
           <div className="auth-brand">
             <span className="brand-mark" aria-hidden="true">FCM</span>
             <div className="auth-institutional">
-              <span className="institution-name">Facultad de Ciencias Médicas «Mariana Grajales Cuello»</span>
+              <span className="institution-name">Facultad de Ciencias Médicas "Mariana Grajales Cuello"</span>
               <span className="institution-department">Departamento de Investigación y Posgrado</span>
             </div>
           </div>
