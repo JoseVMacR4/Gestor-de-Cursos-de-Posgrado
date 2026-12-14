@@ -4,7 +4,7 @@
 **Versión de especificación:** 1.0  
 **Fecha:** 2026-12-07  
 **Estado:** IMPLEMENTADO, VALIDADO E INTEGRADO EN `main` (PR #14; merge commit `21ff61fa0a96725774521b612e7cd77d4accd06e`).
-**Última actualización:** 2026-12-07.
+**Última actualización:** 2026-12-14.
 
 ## 1. Objetivo
 
@@ -49,14 +49,14 @@ No se mostrarán el carné de identidad ni otros datos personales que no sean ne
 
 - Los datos deben reflejar la ocupación real almacenada en SQLite; no se mantendrán estados de ocupación duplicados o calculados de forma independiente.
 - Se respetan los 200 folios por tomo y las 25 posiciones por folio.
-- La numeración correlativa de la persona pertenece al informe y es independiente del número físico de posición.
+- La secuencia interna de personas pertenece al informe y se conserva para identificación/orden interno. No es un número impreso. La numeración visible en cada folio corresponde exclusivamente a la posición física del 1 al 25 y se reinicia en cada folio.
 - Los folios y posiciones se muestran en su orden físico.
 - La consulta no modifica libros, tomos, folios, posiciones, informes, personas ni asignaciones.
 - No se permiten altas, ediciones, eliminaciones, anulaciones, reasignaciones ni reutilización de posiciones.
 - El acceso estará protegido por la autenticación local existente.
 - Toda la funcionalidad debe operar 100 % offline.
 
-## 5. Comportamiento de navegación
+## 5. Regla de representación e impresión\n\nLa posición física de cada folio se numera del 1 al 25. Al imprimir folios consecutivos, cada folio comienza nuevamente por 1; no se genera una secuencia impresa 26, 27 o superior. El correlativo interno de la persona, si se consulta en el detalle, es un dato distinto y nunca sustituye al número físico impreso. La futura salida impresa/PDF debe obtener el número desde la posición física del folio.\n\n## 6. Comportamiento de navegación
 
 1. La pantalla inicial de MAE-02 presenta los libros disponibles.
 2. Al seleccionar un libro se muestran sus tomos.
@@ -68,7 +68,7 @@ No se mostrarán el carné de identidad ni otros datos personales que no sean ne
 
 La presentación visual concreta (tabla, cuadrícula, panel lateral o modal) se resolverá durante el diseño de interfaz, sin alterar el contenido ni las restricciones de esta especificación.
 
-## 6. Criterios de aceptación
+## 7. Criterios de aceptación
 
 - [x] Se listan los libros disponibles y se puede seleccionar cada uno.
 - [x] Se muestran los tomos correspondientes al libro seleccionado.
@@ -83,7 +83,7 @@ La presentación visual concreta (tabla, cuadrícula, panel lateral o modal) se 
 - [x] Ninguna operación de MAE-02 altera los datos persistidos.
 - [x] La funcionalidad funciona sin conexión a Internet.
 
-## 7. Pruebas previstas
+## 8. Pruebas previstas
 
 ### Backend
 - Consultar libros, tomos, folios y posiciones con estructura completa.
@@ -99,7 +99,7 @@ La presentación visual concreta (tabla, cuadrícula, panel lateral o modal) se 
 - No existen todavía pruebas automatizadas de interacción/componentes frontend; la compilación de Vite/TypeScript no sustituye esas pruebas.
 - Se propone cubrir navegación Libro → Tomo → Folio → Posición, estados ocupado/libre, detalle, carga, vacío y errores con la estrategia de `docs/PRUEBAS-FRONTEND.md`.
 
-## 8. Archivos implementados
+## 9. Archivos implementados
 
 La implementación integrada utiliza los siguientes archivos y áreas:
 
@@ -112,7 +112,7 @@ La implementación integrada utiliza los siguientes archivos y áreas:
 
 Los archivos indicados fueron contrastados con el árbol de `main` durante la actualización documental.
 
-## 9. Fuera del alcance
+## 10. Fuera del alcance
 
 - Crear, editar o eliminar libros, tomos, folios o posiciones.
 - Registrar o editar informes, profesores o cursistas.
@@ -123,7 +123,7 @@ Los archivos indicados fueron contrastados con el árbol de `main` durante la ac
 - Incorporar el módulo de Cursos como área independiente.
 - Crear módulos independientes de Profesores o Cursistas.
 
-## 10. Implementación, pruebas e integración
+## 11. Implementación, pruebas e integración
 
 - Backend: `backend/src/services/physical_registry.py` y `backend/src/api/routes/physical_registry.py`.
 - API: `GET /api/physical-registry/books` y `GET /api/physical-registry/positions/{position_id}`; ambas requieren autenticación.
