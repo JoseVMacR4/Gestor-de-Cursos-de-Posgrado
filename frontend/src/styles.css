@@ -1914,3 +1914,52 @@ button:disabled {
     text-wrap: balance;
   }
 }
+
+
+/* Control de visibilidad de contraseñas integrado en el propio campo. */
+.password-input-wrapper {
+  position: relative;
+  display: flex;
+  width: 100%;
+  align-items: center;
+}
+.password-input-wrapper .password-input {
+  width: 100%;
+  min-width: 0;
+  padding-right: 3rem;
+}
+.password-visibility-button {
+  position: absolute;
+  right: 0.45rem;
+  display: inline-grid;
+  width: 2.25rem;
+  height: 2.25rem;
+  place-items: center;
+  padding: 0;
+  color: #65737a;
+  background: transparent;
+  border: 0;
+  border-radius: 0.45rem;
+  cursor: pointer;
+  transition: color 180ms ease, background-color 180ms ease;
+}
+.password-visibility-button:hover {
+  color: #291673;
+  background: #eaf5fc;
+}
+.password-visibility-button:focus-visible {
+  outline: 2px solid #0097E6;
+  outline-offset: 1px;
+}
+.password-visibility-button svg {
+  width: 1.2rem;
+  height: 1.2rem;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.7;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+@media (prefers-reduced-motion: reduce) {
+  .password-visibility-button { transition: none; }
+}
