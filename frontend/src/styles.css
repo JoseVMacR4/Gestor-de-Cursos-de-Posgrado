@@ -1869,3 +1869,33 @@ button:disabled {
     animation: none;
   }
 }
+
+
+/* Recupero degradados suaves únicamente en superficies y detalles decorativos estáticos. */
+.registry-stat {
+  background: linear-gradient(145deg, #ffffff 0%, #f7fbff 100%);
+}
+.registry-stat-highlight {
+  background: linear-gradient(145deg, #eaf5fc 0%, #ffffff 100%);
+}
+.report-person-card {
+  background: linear-gradient(145deg, #ffffff 0%, #fbfdfc 100%);
+}
+.action-card {
+  background: linear-gradient(150deg, #ffffff 0%, #f9fcfb 100%);
+}
+.action-card::before {
+  background: linear-gradient(90deg, #291673, #8bc9f2);
+}
+.info-panel {
+  background: linear-gradient(110deg, #eaf5fc 0%, #ffffff 72%);
+}
+.settings-panel {
+  background: linear-gradient(145deg, #ffffff 0%, #fbfdfc 100%);
+}
+.auth-card::before {
+  background: linear-gradient(90deg, #291673, #4aaeea, #0097E6);
+}
+.settings-panel::before {
+  background: linear-gradient(180deg, #0097E6, #8bc9f2);
+}
