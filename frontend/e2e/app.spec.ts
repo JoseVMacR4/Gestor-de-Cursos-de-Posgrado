@@ -187,7 +187,8 @@ test("permite iniciar sesión y consultar el registro físico sin modificarlo", 
   await page.goto("/");
 
   await expect(page.getByRole("heading", { name: "Iniciar sesión" })).toBeVisible();
-  await expect(page.getByText("Facultad de Ciencias Médicas «Mariana Grajales Cuello»")).toBeVisible();
+  await expect(page.getByText("Facultad de Ciencias Médicas")).toBeVisible();
+  await expect(page.getByText("“Mariana Grajales Cuello”")).toBeVisible();
   await expect(page.getByText("Departamento de Investigación y Posgrado")).toBeVisible();
   await page.getByLabel("Usuario").fill("admin");
   await page.getByLabel("Contraseña").fill("ClaveSegura123");
