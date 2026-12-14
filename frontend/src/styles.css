@@ -946,10 +946,10 @@ h1 {
 
 /* Sistema de movimiento compartido: transiciones breves, sin desplazar el diseño. */
 :root {
-  --motion-fast: 160ms;
-  --motion-control: 200ms;
-  --motion-page: 260ms;
-  --motion-ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --motion-fast: 190ms;
+  --motion-control: 260ms;
+  --motion-page: 360ms;
+  --motion-ease: cubic-bezier(0.2, 0.75, 0.25, 1);
   --surface-shadow: 0 10px 28px rgb(22 45 48 / 6%);
   --surface-shadow-hover: 0 16px 34px rgb(22 45 48 / 11%);
 }
@@ -1795,5 +1795,77 @@ button:disabled {
     align-items: center;
     justify-content: space-between;
     flex-wrap: wrap;
+  }
+}
+
+
+/* Transiciones de navegación y acceso: entradas suaves sin saltos bruscos. */
+.page-transition {
+  animation-duration: var(--motion-page);
+}
+.auth-card {
+  animation: page-enter 360ms var(--motion-ease) both;
+}
+.auth-brand,
+.auth-description,
+.auth-form,
+.auth-secondary-actions {
+  animation: detail-enter 360ms var(--motion-ease) both;
+}
+.auth-description { animation-delay: 35ms; }
+.auth-form { animation-delay: 65ms; }
+.auth-secondary-actions { animation-delay: 90ms; }
+
+/* Botones con respuesta táctil discreta: color, elevación y sombra muy sutiles. */
+.primary-button,
+.logout-button,
+.text-button,
+.card-action-link {
+  transition:
+    color 240ms ease,
+    background-color 240ms ease,
+    border-color 240ms ease,
+    box-shadow 240ms ease,
+    transform 240ms var(--motion-ease);
+}
+.primary-button {
+  box-shadow: 0 2px 5px rgb(0 92 150 / 10%);
+}
+.primary-button:hover:not(:disabled) {
+  background: #078bd0;
+  box-shadow: 0 5px 12px rgb(0 92 150 / 16%);
+  transform: translateY(-1px);
+}
+.primary-button:active:not(:disabled),
+.logout-button:active:not(:disabled) {
+  box-shadow: 0 1px 3px rgb(0 92 150 / 12%);
+  transform: translateY(0) scale(0.985);
+}
+.text-button:hover:not(:disabled) {
+  color: #0097E6;
+  transform: translateY(-1px);
+}
+.logout-button:hover:not(:disabled) {
+  box-shadow: 0 3px 9px rgb(0 92 150 / 9%);
+  transform: translateY(-1px);
+}
+.auth-brand {
+  margin-bottom: 1.7rem;
+}
+.auth-institutional {
+  width: 100%;
+  max-width: 100%;
+}
+.institution-name {
+  display: block;
+  width: 100%;
+  overflow-wrap: anywhere;
+}
+@media (prefers-reduced-motion: reduce) {
+  .auth-brand,
+  .auth-description,
+  .auth-form,
+  .auth-secondary-actions {
+    animation: none;
   }
 }
