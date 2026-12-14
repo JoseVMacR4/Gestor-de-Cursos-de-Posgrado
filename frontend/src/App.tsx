@@ -40,7 +40,8 @@ function InstitutionalHeader() {
     <div className="auth-brand">
       <span className="brand-mark" aria-hidden="true">FCM</span>
       <div className="auth-institutional">
-        <span className="institution-name">Facultad de Ciencias Médicas "Mariana Grajales Cuello"</span>
+        <span className="institution-faculty">Facultad de Ciencias Médicas</span>
+        <span className="institution-name">“Mariana Grajales Cuello”</span>
         <span className="institution-department">Departamento de Investigación y Posgrado</span>
       </div>
     </div>
