@@ -3,7 +3,7 @@
 En el acceso se identifica la Facultad de Ciencias Médicas «Mariana Grajales Cuello» y el Departamento de Investigación y Posgrado.
 
 **Versión del documento:** 0.3  
-**Fecha:** 7 de diciembre de 2026  
+**Fecha:** 14 de diciembre de 2026  
 **Funcionalidad documentada:** Consulta MAE-02 e importación de borradores CR-03 (INF-01)
 
 ## Índice
