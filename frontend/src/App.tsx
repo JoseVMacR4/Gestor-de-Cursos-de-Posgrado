@@ -381,7 +381,7 @@ export default function App() {
     return (
       <main className="auth-shell">
         <section className="auth-card">
-          <span className="brand-mark" aria-hidden="true">GP</span>
+          <span className="brand-mark" aria-hidden="true">FCM</span>
           <p>Comprobando la sesión local...</p>
         </section>
       </main>
@@ -392,8 +392,8 @@ export default function App() {
     return (
       <main className="auth-shell">
         <section className="auth-card">
-          <span className="brand-mark" aria-hidden="true">GP</span>
-          <h1>Gestor de Cursos de Posgrado</h1>
+          <span className="brand-mark" aria-hidden="true">FCM</span>
+          <div className="auth-institutional"><span className="institution-name">Facultad de Ciencias Médicas «Mariana Grajales Cuello»</span><span className="institution-department">Departamento de Investigación y Posgrado</span></div>
           <p className="auth-error" role="alert">{authError}</p>
           <button className="primary-button" type="button" onClick={() => void refreshAuthStatus()}>
             Reintentar conexión
@@ -409,8 +409,11 @@ export default function App() {
       <main className="auth-shell">
         <section className="auth-card">
           <div className="auth-brand">
-            <span className="brand-mark" aria-hidden="true">GP</span>
-            <span>Gestor de Cursos de Posgrado</span>
+            <span className="brand-mark" aria-hidden="true">FCM</span>
+            <div className="auth-institutional">
+              <span className="institution-name">Facultad de Ciencias Médicas «Mariana Grajales Cuello»</span>
+              <span className="institution-department">Departamento de Investigación y Posgrado</span>
+            </div>
           </div>
           <p className="eyebrow">{isSetup ? "Primera configuración" : recoveryMode ? "Recuperación de acceso" : "Acceso local"}</p>
           <h1>{isSetup ? "Crear cuenta administradora" : recoveryMode ? "Restablecer contraseña" : "Iniciar sesión"}</h1>
@@ -567,8 +570,8 @@ export default function App() {
       <a className="skip-link" href="#page-title">Saltar a contenido principal</a>
       <header className="topbar">
         <div className="brand">
-          <span className="brand-mark" aria-hidden="true">GP</span>
-          <span className="brand-name">Gestor de Cursos de Posgrado</span>
+          <span className="brand-mark" aria-hidden="true">ASP</span>
+          <span className="brand-name">Gestor de Actividades de Superación Profesional</span>
         </div>
         <div className="account-actions">
           <span className="local-status">Sesión: {authenticatedUser}</span>

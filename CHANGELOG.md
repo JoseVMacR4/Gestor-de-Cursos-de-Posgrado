@@ -4,8 +4,13 @@ Todos los cambios relevantes de este proyecto se documentan en este archivo sigu
 
 ## [Unreleased]
 
+### Changed
+- Identidad de acceso: Facultad de Ciencias Médicas «Mariana Grajales Cuello» y Departamento de Investigación y Posgrado; nombre de la aplicación autenticada: Gestor de Actividades de Superación Profesional.
+- Paleta visual institucional actualizada a azul `#0097E6` y morado `#291673`, con degradados entre ambos.
+- Regla de impresión documentada: numeración física de 1 a 25 que se reinicia en cada folio; no se imprimen números 26 o superiores. La asignación y el correlativo interno permanecen intactos.
+
 ### Added
-- Sistema visual compartido de animaciones, transiciones y microinteracciones en la rama `feature/ui-modern-fluid`.
+- Sistema visual compartido de animaciones, transiciones y microinteracciones.
 - Resumen visual del registro físico con métricas calculadas de libros, tomos, folios y ocupación porcentual, sin modificar datos.
 - Indicador de ocupación del folio seleccionado con cantidad, total y barra de progreso accesible; el recorrido E2E verifica su representación.
 - Fecha y hora de creación visibles en el listado de borradores CR-03.

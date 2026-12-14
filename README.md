@@ -1,10 +1,14 @@
-# Gestor de Cursos de Posgrado
+# Gestor de Actividades de Superación Profesional
 
 Aplicación local para consultar el registro físico de actividades de posgrado e importar informes finales CR-03 como borradores. El registro definitivo y los certificados se desarrollan en fases posteriores.
 
+## Identidad institucional
+
+En la pantalla de acceso se muestra la Facultad de Ciencias Médicas «Mariana Grajales Cuello» y el Departamento de Investigación y Posgrado. Después de iniciar sesión, la aplicación se identifica como **Gestor de Actividades de Superación Profesional**. La interfaz utiliza azul `#0097E6` y morado `#291673`.
+
 ## Estado actual
 
-El proyecto está en desarrollo. La interfaz permite autenticarse, consultar el registro físico mediante la jerarquía Libro → Tomo → Folio → Posición e importar/revisar documentos CR-03 para guardarlos como borradores. INF-01 está implementado, validado e integrado en `main` mediante el PR #20. La rama `feature/ui-modern-fluid` contiene mejoras visuales en desarrollo, sin PR ni merge todavía.
+El proyecto está en desarrollo. La interfaz permite autenticarse, consultar el registro físico mediante la jerarquía Libro → Tomo → Folio → Posición e importar/revisar documentos CR-03 para guardarlos como borradores. INF-01 está implementado, validado e integrado en `main` mediante el PR #20. La rama `feature/brand-colors-and-folio-print-numbering` actualiza la identidad institucional, la paleta cromática y documenta la numeración impresa por folio; está pendiente de validación y revisión, sin PR ni merge.
 
 | Requerimiento | Estado |
 |---|---|
@@ -32,7 +36,8 @@ La matriz completa y sus evidencias están en [docs/MATRIZ-TRAZABILIDAD.md](docs
 - API local limitada a 127.0.0.1.
 - Un Libro corresponde a un año.
 - Cada Tomo contiene exactamente 200 Folios.
-- Cada Folio contiene 25 posiciones.
+- Cada Folio contiene 25 posiciones físicas, numeradas del 1 al 25. Al imprimir varios folios, cada uno reinicia su numeración en 1; nunca se imprime 26 o más.
+- En el acceso se identifica la Facultad de Ciencias Médicas «Mariana Grajales Cuello» y el Departamento de Investigación y Posgrado.
 - El registro físico se inicializa automáticamente; MAE-01/MAE-02 no ofrecen CRUD manual.
 - La consulta MAE-02 es autenticada y de solo lectura.
 - No se incorporan módulos independientes de Cursos, Profesores o Cursistas en el alcance actual.

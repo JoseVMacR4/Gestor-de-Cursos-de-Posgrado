@@ -1,7 +1,9 @@
-# Manual de usuario — Gestor de Cursos de Posgrado
+# Manual de usuario — Gestor de Actividades de Superación Profesional
+
+En el acceso se identifica la Facultad de Ciencias Médicas «Mariana Grajales Cuello» y el Departamento de Investigación y Posgrado.
 
 **Versión del documento:** 0.3  
-**Fecha:** 7 de diciembre de 2026  
+**Fecha:** 14 de diciembre de 2026  
 **Funcionalidad documentada:** Consulta MAE-02 e importación de borradores CR-03 (INF-01)
 
 ## Índice
@@ -19,7 +21,7 @@
 
 ## 1. Introducción
 
-El Gestor de Cursos de Posgrado permite consultar la organización física de los registros académicos. La consulta MAE-02 sigue la jerarquía **Libro → Tomo → Folio → Posición**.
+El Gestor de Actividades de Superación Profesional permite consultar la organización física de los registros académicos. La consulta MAE-02 sigue la jerarquía **Libro → Tomo → Folio → Posición**.
 
 Esta funcionalidad es de solo lectura. No permite crear, modificar, eliminar, anular, reasignar ni reutilizar posiciones.
 
