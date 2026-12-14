@@ -56,7 +56,11 @@ No se mostrarán el carné de identidad ni otros datos personales que no sean ne
 - El acceso estará protegido por la autenticación local existente.
 - Toda la funcionalidad debe operar 100 % offline.
 
-## 5. Regla de representación e impresión\n\nLa posición física de cada folio se numera del 1 al 25. Al imprimir folios consecutivos, cada folio comienza nuevamente por 1; no se genera una secuencia impresa 26, 27 o superior. El correlativo interno de la persona, si se consulta en el detalle, es un dato distinto y nunca sustituye al número físico impreso. La futura salida impresa/PDF debe obtener el número desde la posición física del folio.\n\n## 6. Comportamiento de navegación
+## 5. Regla de representación e impresión
+
+La posición física de cada folio se numera del 1 al 25. Al imprimir folios consecutivos, cada folio comienza nuevamente por 1; no se genera una secuencia impresa 26, 27 o superior. El correlativo interno de la persona, si se consulta en el detalle, es un dato distinto y nunca sustituye al número físico impreso. La futura salida impresa/PDF debe obtener el número desde la posición física del folio.
+
+## 6. Comportamiento de navegación
 
 1. La pantalla inicial de MAE-02 presenta los libros disponibles.
 2. Al seleccionar un libro se muestran sus tomos.
