@@ -351,7 +351,7 @@ La secuencia interna vuelve a 1 para el nuevo informe. La numeración impresa ta
 - Posición única dentro de cada folio.
 - Una posición física no puede asignarse dos veces.
 - Una persona no puede tener dos asignaciones.
-- El correlativo no puede repetirse dentro del mismo informe.
+- La secuencia interna no puede repetirse dentro del mismo informe.
 - Tipo de persona limitado a `PROFESSOR` o `STUDENT`.
 - Estado del informe limitado a `DRAFT` o `REGISTERED`.
 - Números de folio entre 1 y 200.
