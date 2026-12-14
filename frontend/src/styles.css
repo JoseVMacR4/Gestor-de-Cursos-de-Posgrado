@@ -1899,3 +1899,18 @@ button:disabled {
 .settings-panel::before {
   background: linear-gradient(180deg, #0097E6, #8bc9f2);
 }
+
+/* El nombre institucional utiliza el ancho completo del encabezado sin duplicarse. */
+.auth-card {
+  width: min(100%, 600px);
+}
+.institution-name {
+  font-size: clamp(0.9rem, 2.2vw, 1.08rem);
+  white-space: nowrap;
+}
+@media (max-width: 560px) {
+  .institution-name {
+    white-space: normal;
+    text-wrap: balance;
+  }
+}
