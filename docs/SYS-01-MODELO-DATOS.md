@@ -3,14 +3,14 @@
 **Proyecto:** Gestor de Cursos de Posgrado  
 **Requerimiento:** SYS-01 — Database Modeling  
 **Versión del diseño:** 1.0  
-**Fecha:** 2026-11-30  
+**Fecha:** 2026-12-14  
 **Estado:** Implementado y validado mediante CI; documentación técnica actualizada el 2026-11-30.
 
 ## 1. Objetivo
 
 Definir el modelo de persistencia de la aplicación utilizando SQLite 3 y SQLAlchemy 2.0+, garantizando la integridad de los registros académicos y su correspondencia con los libros físicos.
 
-El modelo contempla:
+La regla de numeración impresa fue actualizada el 2026-12-14: el número visible junto a cada persona es su posición física 1..25 dentro del folio y se reinicia en cada folio. `sequence_number` permanece como secuencia interna del informe y no cambia.\n\nEl modelo contempla:
 - Usuarios locales.
 - Libros, tomos, folios y posiciones físicas.
 - Informes finales CR-03.
@@ -38,7 +38,7 @@ El modelo contempla:
 - Las personas de un mismo informe ocupan posiciones consecutivas.
 - Al completar las 25 posiciones de un folio, el informe continúa en el siguiente folio.
 - Al cambiar de folio, la posición física vuelve a 1.
-- La numeración correlativa del informe continúa sin reiniciarse.
+- La secuencia interna del informe continúa sin reiniciarse al pasar de folio; es un dato de orden y no se imprime como número de posición.
 - El siguiente informe comienza en el folio posterior al último folio utilizado por el informe anterior.
 - Los espacios sobrantes del último folio de un informe quedan vacíos y nunca se reutilizan.
 - Si se agota un tomo, se genera el siguiente tomo del mismo libro.
@@ -48,22 +48,22 @@ El modelo contempla:
 
 Existen tres referencias distintas:
 
-1. **Número correlativo del informe:** número impreso junto a cada persona. Comienza en 1 y continúa hasta el total de profesores y cursistas.
+1. **Secuencia interna del informe:** orden de cada profesor/cursista dentro del informe. Comienza en 1 y continúa entre folios; se conserva en `report_persons.sequence_number` y no es el número impreso.
 2. **Número de folio:** número del folio dentro del tomo, del 1 al 200.
-3. **Posición física:** número de la posición dentro del folio, del 1 al 25.
+3. **Posición física / número impreso:** número de la posición dentro del folio, del 1 al 25. Es el único número de posición que se imprime junto a cada persona.
 
-La numeración correlativa se reinicia para cada informe.  
-La posición física se reinicia en cada folio.  
+La secuencia interna se reinicia para cada informe.  
+La posición física y su número impreso se reinician en cada folio (1..25).  
 El número de folio se reinicia en cada tomo.
 
-Ejemplo: la persona 26 de un informe puede estar en el folio 2, posición física 1, y debe aparecer impresa con el número 26.
+Ejemplo: la persona con secuencia interna 26 puede estar en el folio 2, posición física 1; en la impresión debe aparecer con el número **1**, nunca con el número 26.
 
 ### 2.4 Orden de personas
 
 - Primero se registran los profesores.
 - El primer profesor es el profesor principal.
 - Después se registran los cursistas.
-- La numeración correlativa abarca a todas las personas.
+- La secuencia interna abarca a todas las personas y mantiene su orden dentro del informe; no determina el número impreso.
 - La cantidad de profesores y cursistas no tiene un límite fijo.
 - El número de participantes del CR-03 cuenta exclusivamente a los cursistas.
 
@@ -198,7 +198,7 @@ El campo `academic_year` representa el curso académico del CR-03 y no debe conf
 
 El número de participantes no se almacena como dato independiente: se calcula contando las personas de tipo `STUDENT` asociadas al informe.
 
-El folio inicial y la posición inicial se obtienen de la asignación física de la persona con número correlativo 1.
+El folio inicial y la posición inicial se obtienen de la asignación física de la primera persona del informe (`sequence_number = 1`).
 
 Valores permitidos para `status`:
 - `DRAFT`
@@ -230,7 +230,7 @@ Valores permitidos para `person_type`:
 
 Restricción única: `(report_id, sequence_number)`.
 
-`sequence_number` representa el número correlativo impreso del informe. Comienza en 1 y continúa entre folios.
+`sequence_number` representa la secuencia interna de orden de la persona dentro del informe. Comienza en 1 y continúa entre folios. No se imprime como número de posición; para imprimir se utiliza `folio_slots.slot_number` (1..25).
 
 Para profesores se utilizan `teaching_hours` y `credits_awarded`.  
 Para cursistas se utilizan `origin`, `grade` y `specialty`.
@@ -258,7 +258,7 @@ Restricciones únicas:
 
 Cada persona registrada ocupa exactamente una posición física. Una posición física no puede asignarse a más de una persona.
 
-El número correlativo impreso se obtiene de `report_persons.sequence_number`. El número de folio y la posición física se obtienen de las relaciones con `folios` y `folio_slots`.
+La secuencia interna se obtiene de `report_persons.sequence_number`. El número de posición impreso se obtiene exclusivamente de `folio_slots.slot_number` (1..25), y el folio de `folios.folio_number`.
 
 La relación debe comprobar que la persona y la asignación pertenecen al mismo informe.
 
@@ -305,7 +305,7 @@ El registro definitivo de un informe debe ejecutarse en una única transacción.
 7. Comenzar en la posición física 1 de ese folio.
 8. Crear una asignación para cada persona.
 9. Al completar 25 posiciones, continuar en el siguiente folio.
-10. Al cambiar de folio, reiniciar la posición física en 1 y continuar el número correlativo del informe.
+10. Al cambiar de folio, reiniciar la posición física y el número impreso en 1..25; la secuencia interna del informe continúa sin reiniciarse.
 11. Si se agotan los folios del tomo, generar el siguiente tomo y continuar.
 12. Marcar el informe como `REGISTERED` y guardar la fecha de registro.
 
@@ -319,7 +319,7 @@ La operación debe protegerse frente a registros simultáneos para evitar asigna
 
 Informe A: 48 personas.
 
-| Correlativo impreso | Folio | Posición física |
+| Secuencia interna | Folio | Número impreso (posición física) |
 |---:|---:|---:|
 | 1 | 1 | 1 |
 | 25 | 1 | 25 |
@@ -335,7 +335,7 @@ Informe B: 10 personas.
 | 1 | 3 | 1 |
 | 10 | 3 | 10 |
 
-El correlativo vuelve a 1 para el nuevo informe. Las posiciones físicas sobrantes del folio 2 no se reutilizan.
+La secuencia interna vuelve a 1 para el nuevo informe. La numeración impresa también comienza en 1 en cada folio, sin superar 25. Las posiciones físicas sobrantes del folio 2 no se reutilizan.
 
 ## 7. Restricciones e integridad
 
@@ -354,7 +354,7 @@ El correlativo vuelve a 1 para el nuevo informe. Las posiciones físicas sobrant
 - Estado del informe limitado a `DRAFT` o `REGISTERED`.
 - Números de folio entre 1 y 200.
 - Posiciones físicas entre 1 y 25.
-- Correlativos mayores que cero.
+- Secuencias internas mayores que cero.
 
 ### 7.2 Validaciones de servicio
 
@@ -400,10 +400,10 @@ Contar `report_persons` donde:
 ### Ubicación de una persona
 
 Obtener:
-- Número impreso: `report_persons.sequence_number`.
+- Secuencia interna: `report_persons.sequence_number`.
+- Número impreso (1..25): `folio_slots.slot_number`.
 - Folio: `folios.folio_number`.
 - Tomo: `volumes.volume_number`.
-- Posición física: `folio_slots.slot_number`.
 
 ### Ubicación inicial del informe
 
@@ -417,7 +417,8 @@ La exportación de un tomo deberá:
 - Generar una cuartilla por folio.
 - Representar 25 posiciones por cuartilla.
 - Imprimir el encabezado solamente en el primer folio de cada informe.
-- Continuar la numeración correlativa en los folios siguientes.
+- Imprimir en cada folio las posiciones 1..25; reiniciar en 1 al comenzar el folio siguiente y nunca imprimir 26 o un valor superior.
+- Mantener la secuencia interna de las personas únicamente como referencia de orden; no utilizarla como número impreso.
 - Mantener en blanco las posiciones no utilizadas.
 - Conservar los folios vacíos.
 - Mantener el orden físico de los tomos y folios.
