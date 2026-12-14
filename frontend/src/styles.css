@@ -242,7 +242,7 @@ h1 {
 .nav-button:focus-visible,
 .primary-button:focus-visible,
 .password-form input:focus-visible {
-  outline: 3px solid #d5a84d;
+  outline: 3px solid #0097E6;
   outline-offset: 3px;
 }
 
@@ -358,7 +358,7 @@ h1 {
   box-shadow: 0 18px 50px rgb(22 27 32 / 7%);
 }
 
- .auth-brand {
+.auth-brand {
   display: flex;
   align-items: center;
   gap: 0.9rem;
@@ -427,7 +427,7 @@ h1 {
 }
 
 .auth-form input:focus-visible {
-  outline: 3px solid #d5a84d;
+  outline: 3px solid #0097E6;
   outline-offset: 2px;
 }
 
@@ -504,7 +504,7 @@ h1 {
 }
 
 .logout-button:focus-visible {
-  outline: 3px solid #d5a84d;
+  outline: 3px solid #0097E6;
   outline-offset: 3px;
 }
 
@@ -542,7 +542,7 @@ h1 {
 }
 
 .text-button:focus-visible {
-  outline: 3px solid #d5a84d;
+  outline: 3px solid #0097E6;
   outline-offset: 3px;
   border-radius: 0.25rem;
 }
@@ -579,7 +579,7 @@ h1 {
 }
 .registry-selectors select:focus-visible,
 .position-cell:focus-visible {
-  outline: 3px solid #d5a84d;
+  outline: 3px solid #0097E6;
   outline-offset: 3px;
 }
 .registry-layout {
@@ -667,7 +667,7 @@ h1 {
 }
 .position-cell:hover { filter: brightness(0.96); }
 .position-selected {
-  outline: 3px solid #d5a84d;
+  outline: 3px solid #0097E6;
   outline-offset: 2px;
 }
 .position-detail-panel {
@@ -851,7 +851,7 @@ h1 {
 }
 .report-field input:focus-visible,
 .report-upload-form input:focus-visible {
-  outline: 3px solid #d5a84d;
+  outline: 3px solid #0097E6;
   outline-offset: 2px;
 }
 .report-person-card {
@@ -1327,7 +1327,7 @@ button:disabled {
 }
 
 .card-action-link:focus-visible {
-  outline: 3px solid #d5a84d;
+  outline: 3px solid #0097E6;
   outline-offset: 4px;
   border-radius: 0.2rem;
 }
@@ -1587,7 +1587,7 @@ button:disabled {
   left: 0;
   height: 5px;
   content: "";
-  background: linear-gradient(90deg, #291673, #4aaeea, #d5a84d);
+  background: linear-gradient(90deg, #291673, #4aaeea, #0097E6);
 }
 .auth-card .brand-mark {
   color: #ffffff;
@@ -1660,14 +1660,14 @@ button:disabled {
   font-weight: 700; text-decoration: none;
   transform: translateY(-160%); transition: transform var(--motion-fast) ease;
 }
-.skip-link:focus { transform: translateY(0); outline: 3px solid #d5a84d; outline-offset: 3px; }
+.skip-link:focus { transform: translateY(0); outline: 3px solid #0097E6; outline-offset: 3px; }
 .nav-button { min-width: 44px; min-height: 44px; }
 .nav-button:focus-visible, .card-action-link:focus-visible,
 .primary-button:focus-visible, .logout-button:focus-visible,
 .text-button:focus-visible, .position-cell:focus-visible,
 .registry-selectors select:focus-visible, .report-field input:focus-visible,
 .report-upload-form input:focus-visible {
-  outline: 3px solid #d5a84d; outline-offset: 3px;
+  outline: 3px solid #0097E6; outline-offset: 3px;
 }
 .card-action-link { min-height: 44px; display: inline-flex; align-items: center; }
 .main-nav { scrollbar-width: thin; scrollbar-color: #b5d9f0 #f5f8f7; overscroll-behavior-x: contain; }
