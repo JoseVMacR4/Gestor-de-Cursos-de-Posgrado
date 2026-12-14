@@ -946,10 +946,10 @@ h1 {
 
 /* Sistema de movimiento compartido: transiciones breves, sin desplazar el diseño. */
 :root {
-  --motion-fast: 160ms;
-  --motion-control: 200ms;
-  --motion-page: 260ms;
-  --motion-ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --motion-fast: 190ms;
+  --motion-control: 260ms;
+  --motion-page: 360ms;
+  --motion-ease: cubic-bezier(0.2, 0.75, 0.25, 1);
   --surface-shadow: 0 10px 28px rgb(22 45 48 / 6%);
   --surface-shadow-hover: 0 16px 34px rgb(22 45 48 / 11%);
 }
@@ -1795,5 +1795,262 @@ button:disabled {
     align-items: center;
     justify-content: space-between;
     flex-wrap: wrap;
+  }
+}
+
+
+/* Transiciones de navegación y acceso: entradas suaves sin saltos bruscos. */
+.page-transition {
+  animation-duration: var(--motion-page);
+}
+.auth-card {
+  animation: page-enter 360ms var(--motion-ease) both;
+}
+.auth-brand,
+.auth-description,
+.auth-form,
+.auth-secondary-actions {
+  animation: detail-enter 360ms var(--motion-ease) both;
+}
+.auth-description { animation-delay: 35ms; }
+.auth-form { animation-delay: 65ms; }
+.auth-secondary-actions { animation-delay: 90ms; }
+
+/* Botones con respuesta táctil discreta: color, elevación y sombra muy sutiles. */
+.primary-button,
+.logout-button,
+.text-button,
+.card-action-link {
+  transition:
+    color 240ms ease,
+    background-color 240ms ease,
+    border-color 240ms ease,
+    box-shadow 240ms ease,
+    transform 240ms var(--motion-ease);
+}
+.primary-button {
+  box-shadow: 0 2px 5px rgb(0 92 150 / 10%);
+}
+.primary-button:hover:not(:disabled) {
+  background: #078bd0;
+  box-shadow: 0 5px 12px rgb(0 92 150 / 16%);
+  transform: translateY(-1px);
+}
+.primary-button:active:not(:disabled),
+.logout-button:active:not(:disabled) {
+  box-shadow: 0 1px 3px rgb(0 92 150 / 12%);
+  transform: translateY(0) scale(0.985);
+}
+.text-button:hover:not(:disabled) {
+  color: #0097E6;
+  transform: translateY(-1px);
+}
+.logout-button:hover:not(:disabled) {
+  box-shadow: 0 3px 9px rgb(0 92 150 / 9%);
+  transform: translateY(-1px);
+}
+.auth-brand {
+  margin-bottom: 1.7rem;
+}
+.auth-institutional {
+  width: 100%;
+  max-width: 100%;
+}
+.institution-name {
+  display: block;
+  width: 100%;
+  overflow-wrap: anywhere;
+}
+@media (prefers-reduced-motion: reduce) {
+  .auth-brand,
+  .auth-description,
+  .auth-form,
+  .auth-secondary-actions {
+    animation: none;
+  }
+}
+
+
+/* Recupero degradados suaves únicamente en superficies y detalles decorativos estáticos. */
+.registry-stat {
+  background: linear-gradient(145deg, #ffffff 0%, #f7fbff 100%);
+}
+.registry-stat-highlight {
+  background: linear-gradient(145deg, #eaf5fc 0%, #ffffff 100%);
+}
+.report-person-card {
+  background: linear-gradient(145deg, #ffffff 0%, #fbfdfc 100%);
+}
+.action-card {
+  background: linear-gradient(150deg, #ffffff 0%, #f9fcfb 100%);
+}
+.action-card::before {
+  background: linear-gradient(90deg, #291673, #8bc9f2);
+}
+.info-panel {
+  background: linear-gradient(110deg, #eaf5fc 0%, #ffffff 72%);
+}
+.settings-panel {
+  background: linear-gradient(145deg, #ffffff 0%, #fbfdfc 100%);
+}
+.auth-card::before {
+  background: linear-gradient(90deg, #291673, #4aaeea, #0097E6);
+}
+.settings-panel::before {
+  background: linear-gradient(180deg, #0097E6, #8bc9f2);
+}
+
+/* El nombre institucional utiliza el ancho completo del encabezado sin duplicarse. */
+.auth-card {
+  width: min(100%, 600px);
+}
+.institution-name {
+  font-size: clamp(0.9rem, 2.2vw, 1.08rem);
+  white-space: nowrap;
+}
+@media (max-width: 560px) {
+  .institution-name {
+    white-space: normal;
+    text-wrap: balance;
+  }
+}
+
+
+/* Campo de contraseña: el icono queda dentro del borde y centrado respecto al input. */
+.auth-form .password-input-wrapper,
+.password-form .password-input-wrapper {
+  position: relative;
+  display: block;
+  width: 100%;
+  min-width: 0;
+  height: 46px;
+  margin: 0 0 1.15rem;
+}
+.password-input-wrapper .password-input {
+  display: block;
+  width: 100%;
+  min-width: 0;
+  height: 46px;
+  min-height: 46px;
+  margin: 0;
+  padding: 0.7rem 3.15rem 0.7rem 0.85rem;
+  box-sizing: border-box;
+}
+.password-visibility-button {
+  position: absolute;
+  z-index: 1;
+  top: 50%;
+  right: 0.35rem;
+  display: inline-grid;
+  width: 2.25rem;
+  height: 2.25rem;
+  place-items: center;
+  padding: 0;
+  color: #65737a;
+  background: transparent;
+  border: 0;
+  border-radius: 0.45rem;
+  cursor: pointer;
+  transform: translateY(-50%);
+  transition: color 180ms ease, background-color 180ms ease;
+}
+.password-visibility-button:hover {
+  color: #291673;
+  background: #eaf5fc;
+}
+.password-visibility-button:focus-visible {
+  outline: 2px solid #0097E6;
+  outline-offset: -2px;
+}
+.password-visibility-button svg {
+  display: block;
+  width: 1.2rem;
+  height: 1.2rem;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.7;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  pointer-events: none;
+}
+@media (max-width: 420px) {
+  .password-visibility-button {
+    right: 0.25rem;
+  }
+  .password-input-wrapper .password-input {
+    padding-right: 2.9rem;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .password-visibility-button { transition: none; }
+}
+
+
+/* Encabezado institucional compacto: icono a la izquierda y tres líneas de texto a su lado. */
+.auth-card {
+  width: min(100%, 470px);
+}
+.auth-brand {
+  flex-direction: row;
+  align-items: center;
+  justify-content: center;
+  gap: 0.9rem;
+  text-align: left;
+}
+.auth-brand .brand-mark {
+  width: 3.25rem;
+  height: 3.25rem;
+  margin: 0;
+  flex: 0 0 3.25rem;
+  font-size: 0.92rem;
+}
+.auth-institutional {
+  display: flex;
+  min-width: 0;
+  flex: 1 1 auto;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.12rem;
+  text-align: center;
+}
+.institution-faculty {
+  color: #291673;
+  font-size: clamp(0.9rem, 2.5vw, 1.02rem);
+  font-weight: 800;
+  line-height: 1.3;
+}
+.institution-name {
+  width: auto;
+  color: #291673;
+  font-size: clamp(0.92rem, 2.5vw, 1.06rem);
+  font-weight: 800;
+  line-height: 1.3;
+  white-space: normal;
+  overflow-wrap: normal;
+}
+.institution-department {
+  color: #3978a5;
+  font-size: clamp(0.72rem, 2vw, 0.8rem);
+  font-weight: 650;
+  line-height: 1.35;
+}
+@media (max-width: 380px) {
+  .auth-brand {
+    gap: 0.65rem;
+  }
+  .auth-brand .brand-mark {
+    width: 2.8rem;
+    height: 2.8rem;
+    flex-basis: 2.8rem;
+    font-size: 0.82rem;
+  }
+  .institution-faculty {
+    font-size: 0.88rem;
+  }
+  .institution-name {
+    font-size: 0.9rem;
+  }
+  .institution-department {
+    font-size: 0.7rem;
   }
 }

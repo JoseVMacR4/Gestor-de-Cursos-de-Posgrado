@@ -35,6 +35,69 @@ async function readApiError(response: Response, fallback: string) {
   return result.detail ?? fallback;
 }
 
+function InstitutionalHeader() {
+  return (
+    <div className="auth-brand">
+      <span className="brand-mark" aria-hidden="true">FCM</span>
+      <div className="auth-institutional">
+        <span className="institution-faculty">Facultad de Ciencias Médicas</span>
+        <span className="institution-name">“Mariana Grajales Cuello”</span>
+        <span className="institution-department">Departamento de Investigación y Posgrado</span>
+      </div>
+    </div>
+  );
+}
+
+
+type PasswordInputProps = {
+  id: string;
+  autoComplete: string;
+  value: string;
+  onChange: (value: string) => void;
+  minLength?: number;
+  required?: boolean;
+};
+
+// Campo reutilizable: la contraseña permanece oculta hasta que se pulse el icono.
+function PasswordInput({ id, autoComplete, value, onChange, minLength, required = false }: PasswordInputProps) {
+  const [visible, setVisible] = useState(false);
+
+  return (
+    <div className="password-input-wrapper">
+      <input
+        className="password-input"
+        id={id}
+        type={visible ? "text" : "password"}
+        autoComplete={autoComplete}
+        minLength={minLength}
+        value={value}
+        onChange={(event) => onChange(event.target.value)}
+        required={required}
+      />
+      <button
+        className="password-visibility-button"
+        type="button"
+        aria-label={visible ? "Ocultar contraseña" : "Mostrar contraseña"}
+        aria-pressed={visible}
+        title={visible ? "Ocultar contraseña" : "Mostrar contraseña"}
+        onClick={() => setVisible((current) => !current)}
+      >
+        {visible ? (
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M3 3l18 18M10.6 10.6a2 2 0 002.8 2.8" />
+            <path d="M9.9 5.2A10.8 10.8 0 0112 5c5 0 8.5 4.5 9.5 7-.4 1-1.2 2.1-2.3 3.1M6.2 6.2C3.9 7.7 2.8 10 2.5 12c1 2.5 4.5 7 9.5 7 1.2 0 2.3-.2 3.3-.7" />
+          </svg>
+        ) : (
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M2.5 12S6 5 12 5s9.5 7 9.5 7-3.5 7-9.5 7-9.5-7-9.5-7z" />
+            <circle cx="12" cy="12" r="3" />
+          </svg>
+        )}
+      </button>
+    </div>
+  );
+}
+
 // Componente raíz: compruebo la sesión antes de mostrar las áreas de trabajo.
 export default function App() {
   const [authStatus, setAuthStatus] = useState<AuthStatus | null>(null);
@@ -392,8 +455,7 @@ export default function App() {
     return (
       <main className="auth-shell">
         <section className="auth-card">
-          <span className="brand-mark" aria-hidden="true">FCM</span>
-          <div className="auth-institutional"><span className="institution-name">Facultad de Ciencias Médicas «Mariana Grajales Cuello»</span><span className="institution-department">Departamento de Investigación y Posgrado</span></div>
+          <InstitutionalHeader />
           <p className="auth-error" role="alert">{authError}</p>
           <button className="primary-button" type="button" onClick={() => void refreshAuthStatus()}>
             Reintentar conexión
@@ -407,14 +469,8 @@ export default function App() {
     const isSetup = authStatus?.setup_required ?? false;
     return (
       <main className="auth-shell">
-        <section className="auth-card">
-          <div className="auth-brand">
-            <span className="brand-mark" aria-hidden="true">FCM</span>
-            <div className="auth-institutional">
-              <span className="institution-name">Facultad de Ciencias Médicas «Mariana Grajales Cuello»</span>
-              <span className="institution-department">Departamento de Investigación y Posgrado</span>
-            </div>
-          </div>
+        <section className="auth-card" key={isSetup ? "setup" : recoveryMode ? "recovery" : "login"}>
+          <InstitutionalHeader />
           <p className="eyebrow">{isSetup ? "Primera configuración" : recoveryMode ? "Recuperación de acceso" : "Acceso local"}</p>
           <h1>{isSetup ? "Crear cuenta administradora" : recoveryMode ? "Restablecer contraseña" : "Iniciar sesión"}</h1>
           <p className="auth-description">
@@ -442,26 +498,10 @@ export default function App() {
                   required
                 />
                 <label className="field-label" htmlFor="recovery-new-password">Nueva contraseña</label>
-                <input
-                  id="recovery-new-password"
-                  type="password"
-                  autoComplete="new-password"
-                  minLength={8}
-                  value={recoveryPassword}
-                  onChange={(event) => setRecoveryPassword(event.target.value)}
-                  required
-                />
+                <PasswordInput id="recovery-new-password" autoComplete="new-password" minLength={8} value={recoveryPassword} onChange={setRecoveryPassword} required />
                 <p className="field-hint">Debe contener al menos 8 caracteres.</p>
                 <label className="field-label" htmlFor="recovery-confirm-password">Confirmar nueva contraseña</label>
-                <input
-                  id="recovery-confirm-password"
-                  type="password"
-                  autoComplete="new-password"
-                  minLength={8}
-                  value={confirmRecoveryPassword}
-                  onChange={(event) => setConfirmRecoveryPassword(event.target.value)}
-                  required
-                />
+                <PasswordInput id="recovery-confirm-password" autoComplete="new-password" minLength={8} value={confirmRecoveryPassword} onChange={setConfirmRecoveryPassword} required />
               </>
             ) : (
               <>
@@ -476,30 +516,14 @@ export default function App() {
                   required
                 />
                 <label className="field-label" htmlFor="auth-password">Contraseña</label>
-                <input
-                  id="auth-password"
-                  type="password"
-                  autoComplete={isSetup ? "new-password" : "current-password"}
-                  minLength={isSetup ? 8 : undefined}
-                  value={password}
-                  onChange={(event) => setPassword(event.target.value)}
-                  required
-                />
+                <PasswordInput id="auth-password" autoComplete={isSetup ? "new-password" : "current-password"} minLength={isSetup ? 8 : undefined} value={password} onChange={setPassword} required />
                 {isSetup && (
                   <>
                     <p className="field-hint">Debe contener al menos 8 caracteres.</p>
                     <label className="field-label" htmlFor="auth-confirm-password">
                       Confirmar contraseña
                     </label>
-                    <input
-                      id="auth-confirm-password"
-                      type="password"
-                      autoComplete="new-password"
-                      minLength={8}
-                      value={confirmPassword}
-                      onChange={(event) => setConfirmPassword(event.target.value)}
-                      required
-                    />
+                    <PasswordInput id="auth-confirm-password" autoComplete="new-password" minLength={8} value={confirmPassword} onChange={setConfirmPassword} required />
                   </>
                 )}
               </>
@@ -714,37 +738,14 @@ export default function App() {
 
             <form className="password-form" onSubmit={handlePasswordChange}>
               <label className="field-label" htmlFor="current-password">Contraseña actual</label>
-              <input
-                id="current-password"
-                type="password"
-                autoComplete="current-password"
-                value={currentPassword}
-                onChange={(event) => setCurrentPassword(event.target.value)}
-                required
-              />
+              <PasswordInput id="current-password" autoComplete="current-password" value={currentPassword} onChange={setCurrentPassword} required />
               <label className="field-label" htmlFor="new-password">Nueva contraseña</label>
-              <input
-                id="new-password"
-                type="password"
-                autoComplete="new-password"
-                minLength={8}
-                value={newPassword}
-                onChange={(event) => setNewPassword(event.target.value)}
-                required
-              />
+              <PasswordInput id="new-password" autoComplete="new-password" minLength={8} value={newPassword} onChange={setNewPassword} required />
               <p className="field-hint">Debe contener al menos 8 caracteres.</p>
               <label className="field-label" htmlFor="confirm-new-password">
                 Confirmar nueva contraseña
               </label>
-              <input
-                id="confirm-new-password"
-                type="password"
-                autoComplete="new-password"
-                minLength={8}
-                value={confirmNewPassword}
-                onChange={(event) => setConfirmNewPassword(event.target.value)}
-                required
-              />
+              <PasswordInput id="confirm-new-password" autoComplete="new-password" minLength={8} value={confirmNewPassword} onChange={setConfirmNewPassword} required />
               {feedback && (
                 <p className={`form-feedback form-feedback-${feedbackType}`} role="status">
                   {feedback}
