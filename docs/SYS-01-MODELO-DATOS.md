@@ -4,13 +4,15 @@
 **Requerimiento:** SYS-01 — Database Modeling  
 **Versión del diseño:** 1.0  
 **Fecha:** 2026-12-14  
-**Estado:** Implementado y validado mediante CI; documentación técnica actualizada el 2026-11-30.
+**Estado:** Implementado y validado mediante CI; regla de numeración impresa aclarada el 2026-12-14.
 
 ## 1. Objetivo
 
 Definir el modelo de persistencia de la aplicación utilizando SQLite 3 y SQLAlchemy 2.0+, garantizando la integridad de los registros académicos y su correspondencia con los libros físicos.
 
-La regla de numeración impresa fue actualizada el 2026-12-14: el número visible junto a cada persona es su posición física 1..25 dentro del folio y se reinicia en cada folio. `sequence_number` permanece como secuencia interna del informe y no cambia.\n\nEl modelo contempla:
+La regla de numeración impresa fue actualizada el 2026-12-14: el número visible junto a cada persona es su posición física 1..25 dentro del folio y se reinicia en cada folio. `sequence_number` permanece como secuencia interna del informe y no cambia.
+
+El modelo contempla:
 - Usuarios locales.
 - Libros, tomos, folios y posiciones físicas.
 - Informes finales CR-03.
@@ -330,7 +332,7 @@ Las posiciones 24 y 25 del folio 2 quedan vacías.
 
 Informe B: 10 personas.
 
-| Correlativo impreso | Folio | Posición física |
+| Secuencia interna | Folio | Número impreso (posición física) |
 |---:|---:|---:|
 | 1 | 3 | 1 |
 | 10 | 3 | 10 |
