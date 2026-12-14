@@ -1916,21 +1916,31 @@ button:disabled {
 }
 
 
-/* Control de visibilidad de contraseñas integrado en el propio campo. */
-.password-input-wrapper {
+/* Campo de contraseña: el icono queda dentro del borde y centrado respecto al input. */
+.auth-form .password-input-wrapper,
+.password-form .password-input-wrapper {
   position: relative;
-  display: flex;
-  width: 100%;
-  align-items: center;
-}
-.password-input-wrapper .password-input {
+  display: block;
   width: 100%;
   min-width: 0;
-  padding-right: 3rem;
+  height: 46px;
+  margin: 0 0 1.15rem;
+}
+.password-input-wrapper .password-input {
+  display: block;
+  width: 100%;
+  min-width: 0;
+  height: 46px;
+  min-height: 46px;
+  margin: 0;
+  padding: 0.7rem 3.15rem 0.7rem 0.85rem;
+  box-sizing: border-box;
 }
 .password-visibility-button {
   position: absolute;
-  right: 0.45rem;
+  z-index: 1;
+  top: 50%;
+  right: 0.35rem;
   display: inline-grid;
   width: 2.25rem;
   height: 2.25rem;
@@ -1941,6 +1951,7 @@ button:disabled {
   border: 0;
   border-radius: 0.45rem;
   cursor: pointer;
+  transform: translateY(-50%);
   transition: color 180ms ease, background-color 180ms ease;
 }
 .password-visibility-button:hover {
@@ -1949,9 +1960,10 @@ button:disabled {
 }
 .password-visibility-button:focus-visible {
   outline: 2px solid #0097E6;
-  outline-offset: 1px;
+  outline-offset: -2px;
 }
 .password-visibility-button svg {
+  display: block;
   width: 1.2rem;
   height: 1.2rem;
   fill: none;
@@ -1959,6 +1971,15 @@ button:disabled {
   stroke-width: 1.7;
   stroke-linecap: round;
   stroke-linejoin: round;
+  pointer-events: none;
+}
+@media (max-width: 420px) {
+  .password-visibility-button {
+    right: 0.25rem;
+  }
+  .password-input-wrapper .password-input {
+    padding-right: 2.9rem;
+  }
 }
 @media (prefers-reduced-motion: reduce) {
   .password-visibility-button { transition: none; }
