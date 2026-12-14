@@ -1,3 +1,16 @@
+### [2026-12-14] Identidad institucional, paleta cromática y numeración para impresión
+
+- **Contexto:** antes de INF-02 se actualizan la identidad visible de la aplicación y la regla de representación de números en documentos impresos. La asignación física existente ya identifica cada posición dentro de su folio.
+- **Decisiones aprobadas:** en el acceso se muestra «Facultad de Ciencias Médicas Mariana Grajales Cuello» y debajo «Departamento de Investigación y Posgrado». Tras autenticar, el nombre del producto es «Gestor de Actividades de Superación Profesional». La paleta institucional de interfaz utiliza azul `#0097E6` y morado `#291673`, con degradados entre ambos cuando corresponda.
+- **Regla de impresión:** los números impresos representan la posición física del folio y siempre van del 1 al 25. Cada folio reinicia la numeración en 1; no existe número impreso 26 o superior, aunque un informe ocupe varias hojas.
+- **Separación de conceptos:** se conserva intacta la asignación física, la secuencia interna de personas del informe y la persistencia existente. El correlativo interno no se utiliza como número impreso. La impresión/PDF aplicará `FolioSlot.slot_number` (posición 1..25) al maquetar cada folio.
+- **Restricciones:** no alterar modelos, datos, transacciones, asignaciones ni reglas de ocupación; mantener consulta física de solo lectura, accesibilidad y funcionamiento 100 % offline.
+- **Estado:** APROBADO PARA IMPLEMENTACIÓN EN LA RAMA `feature/brand-colors-and-folio-print-numbering`; pendiente de validación CI y revisión del usuario. Sin PR ni merge.
+- **Aprobada por:** Usuario.
+- **Fecha de aprobación:** 2026-12-14.
+
+---
+
 ### [2026-12-07] INF-01 — Importación del Informe Final CR-03
 
 - **Contexto:** se revisó el modelo oficial `Modelo Informe Final CR-03 OFICIAL.docx`, de dos páginas, con una tabla de datos generales/profesores y otra de cursistas con evaluación satisfactoria. El modelo muestra 30 filas por relación.
@@ -229,7 +242,7 @@
   - Cada informe comienza en la posición 1 del primer folio no utilizado.
   - Las personas se asignan consecutivamente: profesores primero y cursistas después.
   - El primer profesor es el profesor principal.
-  - El correlativo impreso comienza en 1 por informe y continúa entre folios.
+  - Regla histórica sustituida el 2026-12-14: el número impreso es la posición física 1..25 del folio y se reinicia al comenzar el siguiente folio.
   - La posición física vuelve a 1 al cambiar de folio.
   - Los espacios sobrantes del último folio de un informe no se reutilizan.
   - Al agotarse un tomo, la asignación continúa en el siguiente tomo del libro.
@@ -265,12 +278,7 @@
   reiniciada por informe con conteo de posiciones/huecos no reutilizables en los folios.
 
 - **Elegida y por qué:**
-  Cada informe numera correlativamente desde `1` hasta el total de personas
-  (`1` = profesor principal, luego demás profesores, luego cursistas), ocupando
-  posiciones consecutivas en folios de 25 espacios a partir del primer folio vacío;
-  los espacios sobrantes del último folio ocupado quedan vacíos/no ocupables para
-  otros informes, manteniendo el seguimiento de fondo de posiciones y cuartillas
-  para su posterior impresión física.
+  La asignación física de personas mantiene su orden interno, pero el número que se imprime es la posición física del folio (1..25), reiniciándose en cada folio. Los espacios sobrantes del último folio ocupado quedan vacíos/no ocupables para otros informes.
 
 - **Estado:** VIGENTE.
 - **Aprobada por:** Usuario.
