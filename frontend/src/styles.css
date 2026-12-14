@@ -2009,9 +2009,9 @@ button:disabled {
   min-width: 0;
   flex: 1 1 auto;
   flex-direction: column;
-  align-items: flex-start;
+  align-items: center;
   gap: 0.12rem;
-  text-align: left;
+  text-align: center;
 }
 .institution-faculty {
   color: #291673;
