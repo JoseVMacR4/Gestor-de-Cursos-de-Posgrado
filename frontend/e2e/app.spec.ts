@@ -187,11 +187,14 @@ test("permite iniciar sesión y consultar el registro físico sin modificarlo", 
   await page.goto("/");
 
   await expect(page.getByRole("heading", { name: "Iniciar sesión" })).toBeVisible();
+  await expect(page.getByText("Facultad de Ciencias Médicas «Mariana Grajales Cuello»")).toBeVisible();
+  await expect(page.getByText("Departamento de Investigación y Posgrado")).toBeVisible();
   await page.getByLabel("Usuario").fill("admin");
   await page.getByLabel("Contraseña").fill("ClaveSegura123");
   await page.getByRole("button", { name: "Entrar" }).click();
 
   await expect(page.getByText("Sesión: admin")).toBeVisible();
+  await expect(page.getByText("Gestor de Actividades de Superación Profesional")).toBeVisible();
   await page.getByRole("button", { name: "Abrir registro físico" }).click();
   await expect(page.getByRole("button", { name: "Registro físico" })).toHaveAttribute("aria-current", "page");
   await expect(page.locator(".physical-page")).toHaveClass(/page-transition/);
