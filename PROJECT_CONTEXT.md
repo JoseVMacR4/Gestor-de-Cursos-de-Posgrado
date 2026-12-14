@@ -193,16 +193,17 @@ Las decisiones se muestran de más reciente a más antigua. Las decisiones hist�
 - **Commit que incorpora el registro:** `81e3c27f9344ea26687ec7330198831e8f64de70`.
 - **Reversibilidad:** requiere nueva decisión aprobada, preferentemente antes de consolidar `SYS-02`.
 
-### [2026-11-24] Reglas de jerarquía de registro y numeración por informe
+### [2026-11-24] Reglas de jerarquía de registro y secuencia interna (impresión actualizada el 2026-12-14)
 
 - **Contexto:** cada libro corresponde a un año y se divide en tomos. Cada tomo contiene 200 folios por defecto; cada folio es una cuartilla física de 25 espacios, equivalente a 5.000 espacios por tomo. Cada informe debe iniciar en el primer folio vacío, sin reutilizar huecos sobrantes de folios de informes anteriores.
 - **Opciones consideradas:** numeración global continua sin reinicio frente a numeración correlativa (`1..N`) reiniciada por informe con conteo de posiciones/huecos no reutilizables.
-- **Elegida:** cada informe numera correlativamente desde `1` hasta el total de personas (`1` = profesor principal, luego demás profesores, luego cursistas), ocupando posiciones consecutivas en folios de 25 espacios a partir del primer folio vacío. Los espacios sobrantes del último folio ocupado quedan vacíos/no ocupables para otros informes, manteniendo el seguimiento de posiciones y cuartillas para su posterior impresión física.
+- **Regla interna que permanece vigente:** cada informe ordena correlativamente desde `1` hasta el total de personas (`1` = profesor principal, luego demás profesores, luego cursistas), ocupando posiciones físicas consecutivas a partir del primer folio vacío. Los espacios sobrantes del último folio ocupado quedan vacíos/no ocupables para otros informes.
+- **Regla de impresión sustituida el 2026-12-14:** el correlativo interno no se imprime. En cada folio se imprimen exclusivamente las posiciones físicas 1..25 y se reinicia en 1 al comenzar el siguiente folio; nunca se imprime 26 o un valor superior.
 - **Archivos afectados en el registro original:** `PROJECT_CONTEXT.md`, `DECISIONS.md`.
 - **Tests añadidos:** No; definición de reglas de dominio.
 - **Aprobada por:** Usuario.
 - **Commit:** pendiente en el registro original.
-- **Reversibilidad:** ajustar reglas del servicio de asignación antes de consolidar los módulos dependientes, mediante nueva aprobación.
+- **Reversibilidad:** cualquier cambio de la secuencia interna o de las reglas de asignación requiere nueva aprobación. La regla de impresión vigente se documenta en la decisión del 2026-12-14.
 
 ### [2026-11-24] Selección tecnológica anterior — sustituida por decisión del 2026-11-30
 
