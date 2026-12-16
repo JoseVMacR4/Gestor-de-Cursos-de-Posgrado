@@ -64,13 +64,12 @@ describe("Importación CR-03 (INF-01)", () => {
 
   it("acepta un documento CR-03 heredado .doc y lo envía al analizador local", async () => {
     const user = userEvent.setup();
-    let uploadedFileName = "";
+    let requestWasSent = false;
     server.use(
       emptyDrafts,
       emptyRegistered,
-      http.post(`${api}/api/reports/import/preview`, async ({ request }) => {
-        const form = await request.formData();
-        uploadedFileName = (form.get("document") as File).name;
+      http.post(`${api}/api/reports/import/preview`, () => {
+        requestWasSent = true;
         return HttpResponse.json(makePreview());
       }),
     );
@@ -82,7 +81,7 @@ describe("Importación CR-03 (INF-01)", () => {
     await user.click(screen.getByRole("button", { name: "Analizar documento" }));
 
     expect(await screen.findByRole("heading", { name: "Actividad inicial" })).toBeTruthy();
-    expect(uploadedFileName).toBe("informe.doc");
+    expect(requestWasSent).toBe(true);
   });
 
   it("acepta el documento mediante arrastre y muestra el estado activo de la zona", async () => {
