@@ -115,6 +115,8 @@ export default function App() {
   const [confirmRecoveryPassword, setConfirmRecoveryPassword] = useState("");
   const [newRecoveryCode, setNewRecoveryCode] = useState("");
   const [activeSection, setActiveSection] = useState<Section>("Inicio");
+  // Mantengo el aviso de revisión activa para proteger los datos antes de cambiar de sección.
+  const [reportWorkActive, setReportWorkActive] = useState(false);
   const [currentPassword, setCurrentPassword] = useState("");
   const [newPassword, setNewPassword] = useState("");
   const [confirmNewPassword, setConfirmNewPassword] = useState("");
@@ -620,6 +622,12 @@ export default function App() {
               key={item}
               aria-current={activeSection === item ? "page" : undefined}
               onClick={() => {
+                if (
+                  activeSection === "Informes"
+                  && item !== "Informes"
+                  && reportWorkActive
+                  && !window.confirm("Hay un informe abierto sin terminar. ¿Deseas salir de Informes y descartar la revisión actual?")
+                ) return;
                 setActiveSection(item);
                 setFeedback("");
                 setFeedbackType("");
@@ -634,7 +642,7 @@ export default function App() {
       </nav>
 
       {activeSection === "Informes" ? (
-        <ReportImport key={activeSection} />
+        <ReportImport key={activeSection} onWorkingChange={setReportWorkActive} />
       ) : activeSection === "Registro físico" ? (
         <section className="page-content physical-page page-transition" aria-labelledby="page-title" aria-busy={physicalLoading}>
           <div className="page-heading">
