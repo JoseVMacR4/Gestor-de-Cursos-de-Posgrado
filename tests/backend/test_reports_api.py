@@ -87,7 +87,7 @@ def test_preview_accepts_legacy_doc_and_returns_extracted_data(tmp_path):
             "/api/reports/import/preview",
             files={"document": ("cr03.doc", legacy_doc, "application/msword")},
         )
-        assert response.status_code == 200
+        assert response.status_code == 200, response.json()
         assert response.json()["format"] == "CR-03"
         assert response.json()["data"]["report"]["title"] == "Actualización médica"
         assert len(response.json()["data"]["professors"]) == 1
