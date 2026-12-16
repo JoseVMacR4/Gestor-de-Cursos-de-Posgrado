@@ -143,9 +143,9 @@ describe("Importación CR-03 (INF-01)", () => {
     const user = userEvent.setup();
     const preview = makePreview();
     preview.data.professors[0].identity_card = "";
-    preview.warnings = [
+    (preview.warnings as string[]).push(
       "El carné de identidad de la fila 1 de profesores debe contener exactamente 11 dígitos.",
-    ];
+    );
     server.use(
       emptyDrafts,
       emptyRegistered,
