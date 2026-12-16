@@ -186,6 +186,7 @@ describe("Importación CR-03 (INF-01)", () => {
           status: "DRAFT", professors_count: 1, students_count: 1, created_at: "2026-12-10T10:00:00",
         }]);
       }),
+      emptyRegistered,
       http.get(`${api}/api/reports/drafts/7`, async () => {
         await delay(100);
         return HttpResponse.json(makePreview());
@@ -204,6 +205,7 @@ describe("Importación CR-03 (INF-01)", () => {
     const user = userEvent.setup();
     const updatedPayload: { value: Record<string, unknown> | null } = { value: null };
     server.use(
+      emptyRegistered,
       http.get(`${api}/api/reports/drafts`, () => HttpResponse.json([{
         id: 7,
         title: "Borrador existente",
@@ -230,7 +232,7 @@ describe("Importación CR-03 (INF-01)", () => {
 
     await user.clear(screen.getByLabelText("Título"));
     await user.type(screen.getByLabelText("Título"), "Borrador corregido");
-    await user.click(screen.getByRole("button", { name: "Actualizar borrador" }));
+    await user.click(screen.getByRole("button", { name: "Actualizar informe pendiente" }));
 
     expect(await screen.findByRole("status")).toBeTruthy();
     expect((await screen.findByRole("status")).textContent).toContain("pendiente N.º 7 se actualizó");

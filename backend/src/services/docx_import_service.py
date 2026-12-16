@@ -322,11 +322,11 @@ def parse_cr03_document(content: bytes) -> dict:
     general, warnings = _extract_general_fields(general_text)
     professor_header = _find_header_row(
         general_table,
-        ("No.", ("Nombres y Apellidos", "Nombre y apellidos"), ("Carné", "Carnet", "Identidad"), "Horas"),
+        (("No.", "N.º", "Numero", "Número"), ("Nombres y Apellidos", "Nombre y apellidos", "Nombre completo"), ("Carné", "Carnet", "Identidad"), "Horas"),
     )
     student_header = _find_header_row(
         student_table,
-        ("No.", ("Nombres y Apellidos", "Nombre y apellidos"), ("Carné", "Carnet", "Identidad"),
+        (("No.", "N.º", "Numero", "Número"), ("Nombres y Apellidos", "Nombre y apellidos", "Nombre completo"), ("Carné", "Carnet", "Identidad"),
          ("Procedencia", "Centro de procedencia"), ("Nota", "Calificación")),
     )
     professors, professor_warnings = _read_people_rows(

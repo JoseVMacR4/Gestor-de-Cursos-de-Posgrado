@@ -824,7 +824,7 @@ export default function ReportImport({ onWorkingChange }: ReportImportProps) {
                   <span className={item.status === "REGISTERED" ? "draft-status report-status-registered" : "draft-status"}>{item.status === "REGISTERED" ? "Registrado" : "Pendiente"}</span>
                   {tab === "pending" ? (
                     <>
-                      <button className="text-button" type="button" aria-label={openingReportId === item.id ? "Abriendo informe" : `Abrir y editar: ${item.title || `informe ${item.id}`}`} onClick={() => void openDraft(item.id)} disabled={openingReportId !== null || deletingDraftId !== null || hasActiveReport}>
+                      <button className="text-button" type="button" aria-label={openingReportId === item.id ? `Abriendo ${item.title || `informe ${item.id}`}` : `Abrir y editar: ${item.title || `informe ${item.id}`}`} onClick={() => void openDraft(item.id)} disabled={openingReportId !== null || deletingDraftId !== null || hasActiveReport}>
                         {openingReportId === item.id ? "Abriendo..." : "Abrir y editar"}
                       </button>
                       <button className="text-button report-delete-button" type="button" onClick={() => void deleteDraft(item)} disabled={deletingDraftId !== null || openingReportId !== null || hasActiveReport} aria-label={`Eliminar informe pendiente: ${item.title || item.id}`}>

@@ -606,7 +606,15 @@ export default function App() {
               {authError}
             </p>
           )}
-          <button className="logout-button" type="button" onClick={() => void handleLogout()} disabled={authBusy}>
+          <button
+            className="logout-button"
+            type="button"
+            onClick={() => {
+              if (reportWorkActive && !window.confirm("Hay un informe abierto sin terminar. ¿Deseas cerrar la sesión y descartar la revisión actual?")) return;
+              void handleLogout();
+            }}
+            disabled={authBusy}
+          >
             Cerrar sesión
           </button>
         </div>
