@@ -1,9 +1,9 @@
 """Compruebo la importación CR-03 y el guardado seguro de borradores."""
 
-from datetime import date
-from decimal import Decimal
 import shutil
 import subprocess
+from datetime import date
+from decimal import Decimal
 
 from fastapi.testclient import TestClient
 from sqlalchemy import select
@@ -92,6 +92,23 @@ def test_preview_accepts_legacy_doc_and_returns_extracted_data(tmp_path):
         assert response.json()["data"]["report"]["title"] == "Actualización médica"
         assert len(response.json()["data"]["professors"]) == 1
         assert len(response.json()["data"]["students"]) == 1
+    finally:
+        client.__exit__(None, None, None)
+
+
+def test_preview_reports_missing_local_converter_for_legacy_doc(tmp_path, monkeypatch):
+    """Devuelvo un mensaje claro cuando el equipo no tiene LibreOffice instalado."""
+    from backend.src.services import legacy_doc_conversion
+
+    monkeypatch.setattr(legacy_doc_conversion, "find_libreoffice_executable", lambda: None)
+    _app, client = authenticated_client(tmp_path)
+    try:
+        response = client.post(
+            "/api/reports/import/preview",
+            files={"document": ("cr03.doc", b"contenido DOC", "application/msword")},
+        )
+        assert response.status_code == 503
+        assert "LibreOffice Writer" in response.json()["detail"]
     finally:
         client.__exit__(None, None, None)
 
