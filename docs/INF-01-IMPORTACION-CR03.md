@@ -1,17 +1,27 @@
-# INF-01 — Importación del Informe Final CR-03
+# INF-01 — Importación y gestión de informes CR-03
 
 ## Objetivo
 
-Permitir seleccionar un informe CR-03 en formato DOCX, extraer sus datos, revisarlos y corregirlos antes de guardarlos como borrador. La importación no registra el informe ni asigna posiciones físicas.
+Importar documentos CR-03 en formato DOCX, extraer sus datos, permitir su revisión y corrección, conservar informes pendientes, y consultar informes que ya estén registrados. INF-01 no ejecuta el registro físico definitivo.
 
-## Documento oficial
+## Estados de los informes
 
-La referencia es el archivo oficial CR-03 de dos páginas:
+| Estado interno | Estado visible | Operaciones disponibles |
+|---|---|---|
+| `DRAFT` | Pendiente | Abrir, editar, actualizar y eliminar si no tiene asignaciones físicas |
+| `REGISTERED` | Registrado | Consultar datos y ubicaciones físicas; no eliminar desde INF-01 |
 
-- Primera tabla: encabezado institucional, datos generales, profesores que impartieron la actividad y visto bueno del Vice Director Docente de la Institución Sede.
-- Segunda tabla: relación de cursistas con evaluación satisfactoria y certificación del coordinador o profesor principal.
-- El modelo muestra 30 filas en cada relación. Este número es una muestra visual y no limita la cantidad de profesores ni de cursistas que el sistema puede importar.
-- Las tablas contienen celdas combinadas. La extracción reconoce rótulos y encabezados, no depende exclusivamente de índices de celdas fijos.
+El modelo de datos utiliza los estados existentes. No se agrega un tercer estado para el flujo de revisión.
+
+## Documento CR-03
+
+La referencia es el documento oficial de dos tablas:
+
+- La primera tabla incluye los datos generales, la relación de profesores y el visto bueno.
+- La segunda tabla contiene la relación de cursistas con evaluación satisfactoria.
+- Las 30 filas del modelo son una referencia de impresión, no un límite de profesores o cursistas.
+- El parser identifica las tablas por sus rótulos de sección y busca sus encabezados sin depender exclusivamente de una posición fija.
+- Se reconocen variantes habituales de espacios, tildes, rótulos de fecha y nombres de columna. Las celdas combinadas se normalizan para evitar duplicar texto.
 
 ## Datos generales
 
@@ -27,76 +37,105 @@ La referencia es el archivo oficial CR-03 de dos páginas:
 | No. de horas impartidas | `Report.teaching_hours` |
 | Fecha inicio | `Report.start_date` |
 | Fecha terminación | `Report.end_date` |
-| No. créditos a otorgar a los cursistas | `Report.student_credits` |
-| No. participantes | Se calcula contando los cursistas importados |
+| No. créditos a otorgar a los cursistas | Calculado a partir de las horas totales |
+| No. participantes | Conteo real de cursistas |
 
-Los campos Libro No. y Folio No. impresos en el DOCX no se aceptan como asignación física. El libro se asociará durante el registro definitivo y las ubicaciones se generarán mediante el servicio físico existente.
+Los campos Libro No. y Folio No. impresos en el DOCX no se aceptan como asignaciones físicas. El libro y las ubicaciones se asocian durante el registro definitivo.
+
+## Créditos
+
+Cada bloque completo de 30 horas equivale a un crédito. No se redondea hacia arriba:
+
+`creditos = floor(horas / 30)`
+
+- Los créditos de los cursistas se calculan con las horas totales de la actividad.
+- Los créditos de cada profesor se calculan con sus horas impartidas.
+- Los créditos se derivan nuevamente en el backend al guardar el borrador; no se confía en el valor enviado por el cliente.
+- El parser compara el valor declarado en el DOCX con el cálculo y genera una observación cuando no coinciden.
+- Las horas se almacenan como valores numéricos y se muestran sin ceros decimales innecesarios.
 
 ## Profesores
 
-Se extraen número de fila, nombres y apellidos, carné de identidad, horas impartidas y créditos otorgados. Se conserva el orden de la tabla. El primer profesor es el profesor principal. Para persistir el borrador, cada profesor debe tener los datos exigidos por el modelo y el servicio de registro.
+Se extraen número de fila, nombres y apellidos, carné, horas impartidas y créditos calculados. El primer profesor es el principal. Se conserva el orden de profesores antes de los cursistas.
 
 ## Cursistas
 
-Se extraen número de fila, nombres y apellidos, carné de identidad, procedencia, nota y especialidad. El conteo de participantes se deriva de las filas de cursistas identificadas. El correlativo interno del informe se construye de forma continua: primero profesores y después cursistas. La numeración visual de cada tabla puede comenzar en 1 de forma independiente.
+Se extraen número de fila, nombres y apellidos, carné, procedencia, nota y especialidad. El número de participantes se deriva de las filas de cursistas identificadas. El correlativo interno de personas continúa entre profesores y cursistas; la posición impresa de cada folio sigue siendo independiente y corresponde a la regla de INF-01/MAE.
 
-## Visto bueno y certificación
+## Validaciones
 
-El nombre del Vice Director Docente se puede extraer del área de visto bueno cuando está escrito como texto. Las firmas no se consideran imágenes válidas ni se importan como referencias automáticamente. El coordinador o profesor principal se deriva del primer profesor, de acuerdo con el modelo de datos existente.
-
-## Flujo
-
-1. El usuario selecciona un DOCX.
-2. La API valida la extensión, el tamaño y la estructura del archivo.
-3. El analizador reconoce las dos tablas y devuelve los datos extraídos con advertencias.
-4. El usuario revisa y corrige los valores.
-5. El usuario guarda el resultado como borrador.
-6. El borrador queda en estado `DRAFT`, sin libro asociado y sin asignaciones físicas.
-7. El usuario puede recuperar un borrador guardado, corregirlo y actualizarlo mientras siga en estado `DRAFT`.
-8. El registro definitivo se realizará en INF-02 mediante el servicio transaccional existente.
-
-## Validaciones y límites
-
-- Solo DOCX; tamaño máximo inicial de 10 MB.
-- Se rechazan documentos dañados o que no correspondan a la estructura CR-03 reconocida.
-- No existe límite de 30 personas; se leen todas las filas pobladas de ambas tablas.
-- Las filas incompletas se devuelven con advertencias para su corrección antes de guardar.
+- Carné de identidad: exactamente 11 dígitos numéricos; se conserva como texto para mantener ceros iniciales.
+- Horas: valor numérico igual o mayor que cero.
+- Créditos: calculados automáticamente, enteros y no negativos.
+- Fechas: formato ISO interno y fecha de terminación no anterior a la de inicio.
 - Se exige al menos un profesor para guardar el borrador.
-- Se conservan los campos académicos obligatorios de cada tipo de persona.
-- Se verifica el orden de fechas cuando ambas están presentes.
-- No se confía en el número de participantes declarado: se utiliza el conteo real de cursistas.
-- No se importan Libro, Tomo, Folio ni Posición como valores asignables.
-- Las operaciones de importación y consulta requieren autenticación local.
-- El procesamiento se realiza localmente con python-docx; no se envían documentos a servicios externos.
+- Las filas de profesores y cursistas deben tener sus datos obligatorios completos.
+- Los errores asociados a campos se muestran en el resumen superior y los controles afectados se marcan en rojo. La marca se retira cuando el dato pasa la validación.
+- El parser conserva advertencias de extracción como observaciones separadas de la validación editable.
+
+## Flujo de trabajo
+
+1. El usuario selecciona un DOCX o lo arrastra hasta la zona de carga.
+2. La API valida extensión, tamaño y estructura del archivo.
+3. El parser localiza las tablas por sus secciones, extrae datos y devuelve advertencias.
+4. El usuario revisa y corrige el informe.
+5. El usuario guarda los datos como pendiente (`DRAFT`). No se reserva libro ni posición física.
+6. El usuario puede recuperar y actualizar el informe mientras siga pendiente.
+7. Solo puede existir un informe activo en la pantalla de revisión. No se inicia otra importación ni se abre otro informe hasta cerrar el actual.
+8. Las relaciones de profesores y cursistas se muestran en listas compactas de hasta 25 filas por página.
+9. El usuario puede eliminar un pendiente únicamente si no tiene asignaciones físicas.
+10. Los informes registrados se consultan desde la pestaña Registrados, en modo de solo lectura, incluyendo sus ubicaciones físicas.
+
+## Seguridad de eliminación
+
+El endpoint de eliminación comprueba el estado y la ausencia de asignaciones físicas en el backend. Personas, visto bueno e informe se eliminan dentro de una transacción. Cualquier fallo revierte la operación. Los informes `REGISTERED` continúan protegidos por las restricciones SQLite existentes.
 
 ## API
 
 | Método | Ruta | Función |
 |---|---|---|
-| POST | `/api/reports/import/preview` | Analizar un DOCX y devolver datos preliminares sin persistir |
-| POST | `/api/reports/drafts` | Guardar los datos revisados como borrador |
-| GET | `/api/reports/drafts` | Consultar los borradores existentes |
-| GET | `/api/reports/drafts/{report_id}` | Recuperar el contenido completo de un borrador |
-| PUT | `/api/reports/drafts/{report_id}` | Actualizar un borrador sin asignaciones físicas |
+| POST | `/api/reports/import/preview` | Analizar DOCX y devolver una vista previa sin persistir |
+| POST | `/api/reports/drafts` | Crear informe pendiente |
+| GET | `/api/reports/drafts` | Consultar informes pendientes |
+| GET | `/api/reports/drafts/{report_id}` | Recuperar un pendiente completo |
+| PUT | `/api/reports/drafts/{report_id}` | Actualizar un pendiente |
+| DELETE | `/api/reports/drafts/{report_id}` | Eliminar de forma segura un pendiente sin asignaciones |
+| GET | `/api/reports/registered` | Consultar resúmenes de informes registrados y sus ubicaciones inicial/final |
+| GET | `/api/reports/registered/{report_id}` | Consultar datos y asignaciones físicas de un informe registrado |
+
+Todas las rutas requieren autenticación local.
+
+## Límites y funcionamiento
+
+- Solo se admite DOCX.
+- Tamaño máximo inicial: 10 MB.
+- El parser utiliza python-docx y procesa el documento localmente.
+- No se envían documentos a servicios externos.
+- La importación no crea asignaciones físicas.
+- Los listados no exponen carnés de identidad ni otros datos personales.
+- La pantalla permite 25 filas por página y no limita el total de personas.
 
 ## Pruebas de aceptación
 
-- Reconocimiento de datos generales y encabezados de ambas tablas.
-- Extracción de profesores y cursistas.
-- Más de 30 profesores y más de 30 cursistas sin truncamiento.
-- Rechazo de archivos no DOCX, dañados o con estructura no reconocida.
-- Autenticación obligatoria en los endpoints.
-- La vista previa no crea registros ni asignaciones.
-- El borrador queda en estado DRAFT, sin libro ni asignaciones físicas.
-- Se conserva el orden global de profesores y cursistas.
-- El listado de borradores no expone datos personales.
-- Recuperación y actualización de borradores en estado DRAFT.
-- Un informe registrado no se puede recuperar ni actualizar como borrador.
-- Validación automática mediante GitHub Actions.
+- Extracción de datos generales, profesores y cursistas.
+- Reconocimiento de encabezados con variantes habituales.
+- Lectura de filas adicionales y de más de 30 personas.
+- Validación de estructura DOCX, tamaño y formato.
+- Cálculo de créditos en límites de 30 horas.
+- Validación del carné de 11 dígitos.
+- Creación y actualización de pendientes sin asignaciones físicas.
+- Listado separado de pendientes y registrados.
+- Consulta de un informe registrado con sus ubicaciones.
+- Eliminación de pendientes con dependencias dentro de una transacción.
+- Rechazo del borrado de informes registrados o con asignaciones.
+- Bloqueo de otra importación mientras existe una revisión activa.
+- Navegación paginada para relaciones extensas.
+- Validación automatizada con GitHub Actions.
 
 ## Fuera del alcance de INF-01
 
-- Registro definitivo y asignación física (INF-02).
+- Registro definitivo y asignación física de un pendiente (INF-02).
+- Edición de datos académicos de informes registrados.
 - Generación o edición de documentos PDF.
 - Gestión independiente de profesores o cursistas.
-- Incorporación de servicios cloud, OCR remoto o dependencias de Internet durante el uso.
+- Servicios cloud, OCR remoto o dependencias de Internet durante el uso.

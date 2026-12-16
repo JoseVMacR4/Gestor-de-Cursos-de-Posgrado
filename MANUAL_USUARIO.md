@@ -2,8 +2,8 @@
 
 En el acceso se identifica la Facultad de Ciencias Médicas «Mariana Grajales Cuello» y el Departamento de Investigación y Posgrado.
 
-**Versión del documento:** 0.3  
-**Fecha:** 14 de diciembre de 2026  
+**Versión del documento:** 0.4  
+**Fecha:** 16 de diciembre de 2026  
 **Funcionalidad documentada:** Consulta MAE-02 e importación de borradores CR-03 (INF-01)
 
 ## Índice
@@ -115,71 +115,83 @@ El procedimiento de mantenimiento para la pérdida simultánea de ambos elemento
 
 ## 9. Versión y alcance del manual
 
-- Versión del documento: 0.3.
-- Fecha: 10 de diciembre de 2026.
+- Versión del documento: 0.4.
+- Fecha: 16 de diciembre de 2026.
 - Funcionalidad documentada: autenticación local, consulta del registro físico MAE-02 e importación de borradores CR-03 (INF-01).
 - El registro definitivo de informes, los respaldos y los certificados se documentarán cuando sus respectivos flujos estén implementados y validados.
 - Las capturas de pantalla se añadirán cuando se disponga de capturas verificadas de la versión integrada. No se incluyen imágenes ilustrativas que puedan confundirse con la interfaz real.
 
 
-## 10. Importar un informe CR-03
+## 10. Importar y administrar informes CR-03
 
 ### Qué hace
 
-Permite cargar un documento CR-03 oficial en formato DOCX, revisar los datos que el sistema reconoce, corregirlos y guardarlos como borrador. La importación se procesa en el equipo local.
+Permite cargar un documento CR-03 oficial en formato DOCX, revisar los datos reconocidos, corregirlos y conservarlos como informe pendiente. La importación se procesa en el equipo local y no asigna posiciones físicas.
 
-### Cuándo usarlo
-
-Utiliza esta opción cuando tengas un informe final CR-03 y necesites preparar sus datos para el registro definitivo posterior.
-
-### Paso a paso
+### Importar un documento
 
 1. Inicia sesión en la aplicación.
-2. En la navegación superior, selecciona **Informes**.
-3. En **Documento CR-03 (.docx)**, selecciona el archivo oficial desde tu equipo o arrástralo hasta la zona de carga.
-4. Pulsa **Analizar documento**.
-5. Revisa los datos generales que aparecen en pantalla.
-6. Comprueba la relación de profesores y la relación de cursistas con evaluación satisfactoria.
-7. Revisa las advertencias y completa los campos que estén vacíos o no se hayan podido interpretar.
-8. Verifica el nombre del Vice Director Docente en el apartado de visto bueno.
-9. Pulsa **Guardar como borrador**.
-10. Comprueba que el borrador aparece en la lista **Borradores guardados**.
+2. En la navegación principal, selecciona **Informes**.
+3. En el panel **Importar informe CR-03**, selecciona el archivo DOCX o arrástralo al área de carga.
+4. Comprueba que el nombre completo del archivo aparezca en el selector.
+5. Pulsa **Analizar documento**.
+6. Revisa los datos generales, profesores y cursistas.
+7. Corrige los campos marcados en rojo y atiende las observaciones del análisis.
+8. Pulsa **Guardar como pendiente**.
 
-El sistema calcula el número de participantes a partir de la cantidad de cursistas identificados. Los números de Libro y Folio impresos en el documento no se importan como asignaciones físicas.
+La pantalla calcula el número de participantes a partir de los cursistas identificados. Los números de Libro y Folio que aparezcan impresos en el documento no se importan como asignaciones físicas.
 
-### Recuperar y corregir un borrador
+### Revisar y editar un pendiente
 
-1. En **Borradores guardados**, localiza el informe.
-2. Pulsa **Abrir y editar**.
-3. Corrige los datos que necesites.
-4. Pulsa **Actualizar borrador**.
+1. En **Listado de informes**, selecciona la pestaña **Pendientes**.
+2. Localiza el informe y pulsa **Abrir y editar**.
+3. Revisa los datos y corrige los campos necesarios.
+4. Las relaciones de profesores y cursistas se muestran en páginas de hasta 25 filas.
+5. Pulsa **Actualizar informe pendiente** para guardar los cambios.
 
-Los borradores pueden recuperarse y corregirse mientras no hayan sido registrados definitivamente.
+Solo puede existir un informe abierto para revisión a la vez. Para comenzar otra importación o consultar otro informe, cierra primero el informe actual. Si existen cambios sin guardar, la aplicación solicitará confirmación antes de descartarlos.
 
-### Resultado esperado
+### Eliminar un pendiente
 
-El informe queda guardado con estado de borrador. No se crea una asignación física, no se ocupa ninguna posición y no se reserva un folio. El registro definitivo se realizará en la funcionalidad INF-02 cuando esté disponible.
+1. Comprueba que el informe esté en la pestaña **Pendientes**.
+2. Pulsa **Eliminar** junto al informe.
+3. Confirma la operación.
+
+Solo se pueden eliminar informes que continúen en estado pendiente y no tengan asignaciones físicas. Los informes registrados no se pueden eliminar.
+
+### Consultar informes registrados
+
+1. En **Listado de informes**, selecciona la pestaña **Registrados**.
+2. Localiza el informe y pulsa **Consultar**.
+3. La consulta muestra sus datos, fecha de registro y asignaciones físicas.
+
+Los informes registrados se presentan en modo de solo lectura desde esta pantalla. La ubicación física incluye libro, tomo, folio y posición.
+
+### Créditos automáticos
+
+Cada 30 horas completas de actividad equivalen a un crédito. El sistema calcula los créditos de los cursistas a partir de las horas totales de la actividad y los de cada profesor a partir de sus horas impartidas. No redondea hacia arriba: 29 horas equivalen a 0 créditos, 30 a 1 y 59 a 1.
+
+Los carnés de identidad deben tener exactamente 11 dígitos. Se almacenan como texto para conservar posibles ceros al inicio.
 
 ### Reglas importantes
 
 - El archivo debe ser DOCX y corresponder al modelo CR-03 reconocido.
-- El modelo oficial muestra 30 espacios para profesores y 30 para cursistas, pero **30 no es un límite**. El sistema acepta todas las filas pobladas del documento.
-- Debe existir al menos un profesor. El primero se considera profesor principal.
-- Cada profesor debe tener nombre, carné de identidad, horas impartidas y créditos.
-- Cada cursista debe tener nombre, carné de identidad, procedencia, nota y especialidad.
+- Las 30 filas del documento modelo no constituyen un límite. Se aceptan más profesores y cursistas.
+- Debe existir al menos un profesor principal.
+- Cada profesor y cursista debe tener un carné válido de 11 dígitos.
 - El número de participantes se calcula contando los cursistas.
-- El nombre del coordinador o profesor principal se deriva del primer profesor.
-- Las firmas no se importan automáticamente como referencias válidas.
-- Los borradores no tienen libro, folio ni posiciones físicas asignadas.
+- Los créditos se calculan automáticamente a partir de las horas.
+- Los borradores no tienen libro, tomo, folio ni posiciones físicas asignadas.
+- Un informe registrado no se puede eliminar ni devolver al estado pendiente.
 
 ### Problemas frecuentes
 
 | Situación | Qué hacer |
 |---|---|
-| El archivo no se reconoce | Comprueba que sea DOCX y que corresponda al modelo oficial CR-03. |
-| Aparecen advertencias | Revisa los campos indicados y corrígelos antes de guardar. |
-| Falta un profesor | Añade o completa al menos un profesor y verifica que sea el principal. |
-| Falta información de un cursista | Completa nombre, carné, procedencia, nota y especialidad. |
-| El número de participantes no coincide | Comprueba las filas de cursistas; el sistema utiliza el conteo identificado. |
-| No se puede guardar | Completa los datos obligatorios de profesores y cursistas y revisa las fechas. |
-| El borrador no tiene posiciones físicas | Es el comportamiento esperado. Las posiciones se asignan durante el registro definitivo en INF-02. |
+| El archivo no se reconoce | Comprueba que sea DOCX y que corresponda al modelo CR-03. El parser reconoce variaciones de espacios, tildes y rótulos habituales, pero no sustituye la revisión del documento. |
+| Aparecen campos en rojo | Comprueba el mensaje del resumen superior y corrige el campo señalado. |
+| El carné no se acepta | Introduce exactamente 11 dígitos, sin espacios ni guiones. |
+| Los créditos no coinciden con el documento | Revisa las horas; el sistema calcula únicamente bloques completos de 30 horas. |
+| No puedes seleccionar otro archivo | Cierra primero el informe que está abierto. |
+| No puedes eliminar un informe | Comprueba que siga pendiente y no tenga asignaciones físicas. |
+| Un pendiente no muestra posiciones | Es el comportamiento esperado. Las posiciones se asignan en el registro definitivo. |

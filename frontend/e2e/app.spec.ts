@@ -68,21 +68,21 @@ const cr03Preview = {
       teaching_hours: "40",
       start_date: "2026-02-01",
       end_date: "2026-02-10",
-      student_credits: "2",
+      student_credits: "1",
       ruling: "Aprobado",
       participants_count: 1,
     },
     professors: [{
       table_number: 1,
       full_name: "Profesora Principal",
-      identity_card: "ID-P1",
+      identity_card: "00000000001",
       teaching_hours: "40",
-      credits_awarded: "2",
+      credits_awarded: "1",
     }],
     students: [{
       table_number: 1,
       full_name: "Cursista Uno",
-      identity_card: "ID-C1",
+      identity_card: "00000000002",
       origin: "Hospital",
       grade: "5",
       specialty: "Medicina",
@@ -127,6 +127,9 @@ async function mockApi(page: Page, status = authenticatedStatus) {
     }
     if (pathname === "/api/reports/drafts" && route.request().method() === "GET") {
       return route.fulfill({ json: savedDrafts });
+    }
+    if (pathname === "/api/reports/registered" && route.request().method() === "GET") {
+      return route.fulfill({ json: [] });
     }
     if (pathname === "/api/reports/drafts/9" && route.request().method() === "GET") {
       return route.fulfill({ json: cr03Preview });
@@ -235,7 +238,7 @@ test("permite importar, revisar y guardar un informe CR-03 como borrador", async
 
   await expect(page.getByRole("heading", { name: "Inicio" })).toBeVisible();
   await page.getByRole("navigation", { name: "Navegación principal" }).getByRole("button", { name: "Informes" }).click();
-  await expect(page.getByRole("heading", { name: "Informes CR-03" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Informes", exact: true })).toBeVisible();
 
   await page.getByLabel("Documento CR-03 (.docx)").setInputFiles({
     name: "informe.docx",
@@ -244,18 +247,18 @@ test("permite importar, revisar y guardar un informe CR-03 como borrador", async
   });
   await page.getByRole("button", { name: "Analizar documento" }).click();
 
-  await expect(page.getByRole("heading", { name: "Datos extraídos del CR-03" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Informe E2E", exact: true })).toBeVisible();
   await page.getByLabel("Título").fill("Informe revisado desde E2E");
-  await page.getByRole("button", { name: "Guardar como borrador" }).click();
+  await page.getByRole("button", { name: "Guardar como pendiente" }).click();
 
-  await expect(page.locator(".form-feedback-success")).toContainText("borrador N.º 9");
+  await expect(page.locator(".form-feedback-success")).toContainText("pendiente N.º 9");
   await expect(page.getByText("Informe E2E")).toBeVisible();
 
   await page.getByRole("button", { name: "Abrir y editar: Informe E2E" }).click();
-  await expect(page.getByRole("heading", { name: "Datos extraídos del CR-03" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Informe E2E", exact: true })).toBeVisible();
   await page.getByLabel("Título").fill("Informe E2E corregido");
-  await page.getByRole("button", { name: "Actualizar borrador" }).click();
-  await expect(page.locator(".form-feedback-success")).toContainText("borrador N.º 9 se actualizó");
+  await page.getByRole("button", { name: "Actualizar informe pendiente" }).click();
+  await expect(page.locator(".form-feedback-success")).toContainText("pendiente N.º 9 se actualizó");
 });
 
 

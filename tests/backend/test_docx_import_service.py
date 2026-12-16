@@ -7,7 +7,7 @@ from docx import Document
 from backend.src.services.docx_import_service import parse_cr03_document
 
 
-def build_cr03(professor_count: int = 1, student_count: int = 1) -> bytes:
+def build_cr03(professor_count: int = 1, student_count: int = 1, activity_hours: str = "40", professor_hours: str = "40", student_credits: str = "1", professor_credits: str = "1", professor_identity_card: str = "00000000001", header_variant: bool = False) -> bytes:
     """Construyo un DOCX sintético con la misma organización de las dos tablas CR-03."""
     document = Document()
 
@@ -20,17 +20,18 @@ def build_cr03(professor_count: int = 1, student_count: int = 1) -> bytes:
         "CURSO ACADEMICO: 2026-2027 Libro No: 4 Folio No: 1 Dictamen: APROBADO\n"
         "Tipo de Actividad: Curso Título: Actualización médica\n"
         "CEMS que ejecutó: Facultad de Ciencias Médicas Sede: Hospital\n"
-        "Nivel ejecución: Provincial No. De horas impartidas: 40\n"
+        f"Nivel ejecución: Provincial No. De horas impartidas: {activity_hours}\n"
         "No. Participantes: 31 Fecha inicio: 01/02/2026 "
         "Fecha terminación: 10/02/2026\n"
-        "No créditos a otorgar a los cursistas: 2"
+        f"No créditos a otorgar a los cursistas: {student_credits}"
     )
     general.cell(2, 0).merge(general.cell(2, 4)).text = (
         "PROFESORES QUE IMPARTIERON LA ACTIVIDAD"
     )
     for index, value in enumerate(
-        ("No.", "Nombres y Apellidos", "Carné Identidad",
-         "No. Horas Impartidas", "No. Créditos otorgados")
+        (("Número", "Nombre completo", "Carnet de identidad", "Horas impartidas", "Créditos") if header_variant
+         else ("No.", "Nombres y Apellidos", "Carné Identidad",
+               "No. Horas Impartidas", "No. Créditos otorgados"))
     ):
         general.cell(3, index).text = value
 
@@ -38,9 +39,9 @@ def build_cr03(professor_count: int = 1, student_count: int = 1) -> bytes:
         cells = general.add_row().cells
         cells[0].text = str(index + 1)
         cells[1].text = f"Profesor {index + 1}"
-        cells[2].text = f"ID-P{index + 1}"
-        cells[3].text = "40"
-        cells[4].text = "2"
+        cells[2].text = professor_identity_card if index == 0 else f"{index + 1:011d}"
+        cells[3].text = professor_hours
+        cells[4].text = professor_credits
 
     footer = general.add_row()
     footer.cells[0].merge(footer.cells[-1]).text = (
@@ -53,8 +54,9 @@ def build_cr03(professor_count: int = 1, student_count: int = 1) -> bytes:
         "RELACIÓN DE LOS CURSISTAS CON EVALUACIÓN SATISFACTORIA"
     )
     for index, value in enumerate(
-        ("No.", "Nombres y Apellidos", "Carné Identidad",
-         "Procedencia", "Nota", "Especialidad")
+        (("Número", "Nombre completo", "Carnet de identidad", "Centro de procedencia", "Calificación", "Especialidad") if header_variant
+         else ("No.", "Nombres y Apellidos", "Carné Identidad",
+               "Procedencia", "Nota", "Especialidad"))
     ):
         students.cell(1, index).text = value
 
@@ -62,7 +64,7 @@ def build_cr03(professor_count: int = 1, student_count: int = 1) -> bytes:
         cells = students.add_row().cells
         cells[0].text = str(index + 1)
         cells[1].text = f"Cursista {index + 1}"
-        cells[2].text = f"ID-C{index + 1}"
+        cells[2].text = f"{index + 100001:011d}"
         cells[3].text = "Hospital"
         cells[4].text = "5"
         cells[5].text = "Medicina"
@@ -86,7 +88,7 @@ def test_parser_extracts_general_data_and_both_people_tables():
     assert result["data"]["report"]["title"] == "Actualización médica"
     assert result["data"]["report"]["activity_type"] == "Curso"
     assert result["data"]["report"]["teaching_hours"] == "40"
-    assert result["data"]["report"]["student_credits"] == "2"
+    assert result["data"]["report"]["student_credits"] == "1"
     assert result["data"]["report"]["ruling"] == "APROBADO"
     assert "book_number" not in result["data"]["report"]
     assert "folio_number" not in result["data"]["report"]
@@ -115,3 +117,37 @@ def test_parser_rejects_non_docx_and_oversized_documents():
         parse_cr03_document(b"no es un docx")
     with pytest.raises(ValueError, match="10 MB"):
         parse_cr03_document(b"PK" + b"x" * (10 * 1024 * 1024))
+
+
+def test_parser_calculates_only_completed_credit_blocks():
+    """Compruebo que 29 horas no completen crédito y que las 30 horas sí."""
+    below = parse_cr03_document(build_cr03(activity_hours="29", professor_hours="29", student_credits="0", professor_credits="0"))
+    completed = parse_cr03_document(build_cr03(activity_hours="30", professor_hours="30", student_credits="1", professor_credits="1"))
+    assert below["data"]["report"]["student_credits"] == "0"
+    assert below["data"]["professors"][0]["credits_awarded"] == "0"
+    assert completed["data"]["report"]["student_credits"] == "1"
+    assert completed["data"]["professors"][0]["credits_awarded"] == "1"
+
+
+def test_parser_accepts_decimal_comma_and_reports_invalid_identity_card():
+    """Normalizo horas decimales y advierto cuando el carné no tiene once dígitos."""
+    result = parse_cr03_document(build_cr03(activity_hours="59,5", professor_hours="59,5"))
+    assert result["data"]["report"]["teaching_hours"] == "59.5"
+    assert result["data"]["report"]["student_credits"] == "1"
+
+    invalid_card = parse_cr03_document(build_cr03(professor_identity_card="1234567890"))
+    assert any("exactamente 11 dígitos" in warning for warning in invalid_card["warnings"])
+
+
+def test_parser_uses_sixty_hour_threshold_for_two_credits():
+    """Compruebo que el segundo crédito se complete exactamente a las sesenta horas."""
+    result = parse_cr03_document(build_cr03(activity_hours="60", professor_hours="60", student_credits="2", professor_credits="2"))
+    assert result["data"]["report"]["student_credits"] == "2"
+    assert result["data"]["professors"][0]["credits_awarded"] == "2"
+
+
+def test_parser_recognizes_header_name_and_number_variants():
+    """Reconozco columnas cuando el DOCX utiliza encabezados equivalentes."""
+    result = parse_cr03_document(build_cr03(header_variant=True))
+    assert result["data"]["professors"][0]["full_name"] == "Profesor 1"
+    assert result["data"]["students"][0]["full_name"] == "Cursista 1"

@@ -1,6 +1,7 @@
 """Compruebo la importación CR-03 y el guardado seguro de borradores."""
 
 from datetime import date
+from decimal import Decimal
 
 from fastapi.testclient import TestClient
 from sqlalchemy import select
@@ -80,13 +81,13 @@ def test_save_draft_does_not_create_physical_assignments(tmp_path):
                 "title": "Informe importado",
                 "professors": [{
                     "full_name": "Profesora Principal",
-                    "identity_card": "ID-P1",
+                    "identity_card": "00000000001",
                     "teaching_hours": "40",
                     "credits_awarded": "2",
                 }],
                 "students": [{
                     "full_name": "Cursista Uno",
-                    "identity_card": "ID-C1",
+                    "identity_card": "00000000002",
                     "origin": "Hospital",
                     "grade": "5",
                     "specialty": "Medicina",
@@ -136,7 +137,7 @@ def test_list_drafts_returns_only_unregistered_reports(tmp_path):
             json={
                 "professors": [{
                     "full_name": "Profesora Principal",
-                    "identity_card": "ID-P1",
+                    "identity_card": "00000000001",
                     "teaching_hours": "40",
                     "credits_awarded": "2",
                 }],
@@ -164,13 +165,13 @@ def test_read_draft_returns_complete_review_data(tmp_path):
                 "vice_director_name": "Dra. Directora",
                 "professors": [{
                     "full_name": "Profesora Principal",
-                    "identity_card": "ID-P1",
+                    "identity_card": "00000000001",
                     "teaching_hours": "40",
                     "credits_awarded": "2",
                 }],
                 "students": [{
                     "full_name": "Cursista Uno",
-                    "identity_card": "ID-C1",
+                    "identity_card": "00000000002",
                     "origin": "Hospital",
                     "grade": "5",
                     "specialty": "Medicina",
@@ -200,7 +201,7 @@ def test_update_draft_replaces_reviewed_data_without_assignments(tmp_path):
                 "title": "Título inicial",
                 "professors": [{
                     "full_name": "Profesora Inicial",
-                    "identity_card": "ID-P1",
+                    "identity_card": "00000000001",
                     "teaching_hours": "40",
                     "credits_awarded": "2",
                 }],
@@ -215,13 +216,13 @@ def test_update_draft_replaces_reviewed_data_without_assignments(tmp_path):
                 "vice_director_name": "Dra. Directora",
                 "professors": [{
                     "full_name": "Profesora Corregida",
-                    "identity_card": "ID-P2",
+                    "identity_card": "00000000003",
                     "teaching_hours": "32",
                     "credits_awarded": "1.5",
                 }],
                 "students": [{
                     "full_name": "Nuevo Cursista",
-                    "identity_card": "ID-C1",
+                    "identity_card": "00000000002",
                     "origin": "Hospital",
                     "grade": "4",
                     "specialty": "Pediatría",
@@ -279,7 +280,7 @@ def test_registered_report_cannot_be_reopened_as_a_draft(tmp_path):
                 person_type="PROFESSOR",
                 sequence_number=1,
                 full_name="Profesora Principal",
-                identity_card="ID-P1",
+                identity_card="00000000001",
                 teaching_hours=40,
                 credits_awarded=2,
             ))
@@ -289,5 +290,139 @@ def test_registered_report_cannot_be_reopened_as_a_draft(tmp_path):
 
         response = client.get(f"/api/reports/drafts/{report_id}")
         assert response.status_code == 404
+    finally:
+        client.__exit__(None, None, None)
+
+
+def _create_registered_report(app) -> int:
+    """Preparo un informe válido y lo registro con las asignaciones físicas reales."""
+    from backend.src.services.physical_registry import ensure_current_book
+    from backend.src.services.report_service import register_report
+
+    with app.state.session_factory() as session:
+        book = ensure_current_book(session, 2026)
+        report = Report(
+            book_id=book.id,
+            academic_year="2026-2027",
+            activity_type="Curso",
+            title="Informe registrado de prueba",
+            executing_cems="Facultad",
+            venue="Hospital",
+            execution_level="Provincial",
+            teaching_hours=40,
+            start_date=date(2026, 2, 1),
+            end_date=date(2026, 2, 2),
+            student_credits=1,
+            ruling="Aprobado",
+        )
+        session.add(report)
+        session.flush()
+        session.add(ReportPerson(
+            report_id=report.id,
+            person_type="PROFESSOR",
+            sequence_number=1,
+            full_name="Profesora Principal",
+            identity_card="00000000001",
+            teaching_hours=40,
+            credits_awarded=1,
+        ))
+        session.commit()
+        report_id = report.id
+        register_report(session, report_id)
+        return report_id
+
+
+def test_identity_card_requires_exactly_eleven_digits(tmp_path):
+    """Rechazo carnés que no cumplen el formato nacional de once dígitos."""
+    _app, client = authenticated_client(tmp_path)
+    try:
+        response = client.post("/api/reports/drafts", json={
+            "professors": [{
+                "full_name": "Profesora Principal",
+                "identity_card": "1234567890",
+                "teaching_hours": "40",
+            }],
+            "students": [],
+        })
+        assert response.status_code == 422
+    finally:
+        client.__exit__(None, None, None)
+
+
+def test_server_calculates_credits_from_completed_hours(tmp_path):
+    """Calculo créditos de actividad y profesor en el backend sin aceptar valores manuales."""
+    app, client = authenticated_client(tmp_path)
+    try:
+        response = client.post("/api/reports/drafts", json={
+            "teaching_hours": "59",
+            "student_credits": "9",
+            "professors": [{
+                "full_name": "Profesora Principal",
+                "identity_card": "00000000001",
+                "teaching_hours": "59",
+                "credits_awarded": "9",
+            }],
+            "students": [],
+        })
+        assert response.status_code == 201
+        with app.state.session_factory() as session:
+            report = session.get(Report, response.json()["id"])
+            person = session.scalar(select(ReportPerson).where(ReportPerson.report_id == report.id))
+            assert Decimal(str(report.student_credits)) == Decimal("1")
+            assert Decimal(str(person.credits_awarded)) == Decimal("1")
+    finally:
+        client.__exit__(None, None, None)
+
+
+def test_pending_report_can_be_deleted_with_its_dependent_data(tmp_path):
+    """Elimino un borrador y compruebo que no queden personas ni referencias huérfanas."""
+    app, client = authenticated_client(tmp_path)
+    try:
+        created = client.post("/api/reports/drafts", json={
+            "title": "Pendiente eliminable",
+            "vice_director_name": "Dra. Directora",
+            "professors": [{
+                "full_name": "Profesora Principal",
+                "identity_card": "00000000001",
+                "teaching_hours": "40",
+            }],
+            "students": [],
+        })
+        report_id = created.json()["id"]
+        response = client.delete(f"/api/reports/drafts/{report_id}")
+        assert response.status_code == 200
+        assert response.json() == {"id": report_id, "deleted": True}
+        with app.state.session_factory() as session:
+            assert session.get(Report, report_id) is None
+            assert session.scalars(select(ReportPerson).where(ReportPerson.report_id == report_id)).all() == []
+    finally:
+        client.__exit__(None, None, None)
+
+
+def test_registered_reports_have_a_read_only_list_and_detail(tmp_path):
+    """Expongo los informes registrados junto con su ubicación física."""
+    app, client = authenticated_client(tmp_path)
+    try:
+        report_id = _create_registered_report(app)
+        response = client.get("/api/reports/registered")
+        assert response.status_code == 200
+        item = next(row for row in response.json() if row["id"] == report_id)
+        assert item["status"] == "REGISTERED"
+        assert item["book_year"] == 2026
+        assert item["first_position"] == {"volume": 1, "folio": 1, "position": 1}
+        detail = client.get(f"/api/reports/registered/{report_id}")
+        assert detail.status_code == 200
+        assert detail.json()["physical_assignments"][0]["position_number"] == 1
+    finally:
+        client.__exit__(None, None, None)
+
+
+def test_registered_report_cannot_be_deleted_from_pending_endpoint(tmp_path):
+    """Rechazo el borrado de un informe que ya ocupa posiciones físicas."""
+    app, client = authenticated_client(tmp_path)
+    try:
+        report_id = _create_registered_report(app)
+        response = client.delete(f"/api/reports/drafts/{report_id}")
+        assert response.status_code == 409
     finally:
         client.__exit__(None, None, None)
