@@ -257,9 +257,26 @@ describe("Protección de la revisión activa", () => {
     render(<ReportImport />);
     const fileInput = screen.getByLabelText("Documento CR-03 (.docx)") as HTMLInputElement;
     await user.upload(fileInput, selectDocx());
+    expect(fileInput.disabled).toBe(true);
+    expect(screen.getByRole("button", { name: "Quitar archivo" })).toBeTruthy();
     await user.click(screen.getByRole("button", { name: "Analizar documento" }));
     expect(await screen.findByRole("heading", { name: "Actividad inicial" })).toBeTruthy();
     expect(fileInput.disabled).toBe(true);
     expect(screen.getByText(/Cierra la revisión actual/)).toBeTruthy();
+  });
+});
+
+
+describe("Selección de documento", () => {
+  it("exige quitar el archivo actual antes de seleccionar otro", async () => {
+    const user = userEvent.setup();
+    server.use(emptyDrafts, emptyRegistered);
+    render(<ReportImport />);
+    const fileInput = screen.getByLabelText("Documento CR-03 (.docx)") as HTMLInputElement;
+    await user.upload(fileInput, selectDocx());
+    expect(fileInput.disabled).toBe(true);
+    await user.click(screen.getByRole("button", { name: "Quitar archivo" }));
+    expect(fileInput.disabled).toBe(false);
+    expect(screen.getByText("Ningún archivo seleccionado")).toBeTruthy();
   });
 });

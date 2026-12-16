@@ -242,7 +242,7 @@ export default function ReportImport({ onWorkingChange }: ReportImportProps) {
   }
 
   function selectFile(event: ChangeEvent<HTMLInputElement>) {
-    if (preview) return;
+    if (hasActiveReport) return;
     setSelectedFile(event.target.files?.[0] ?? null);
     setError("");
     setFeedback("");
@@ -253,7 +253,7 @@ export default function ReportImport({ onWorkingChange }: ReportImportProps) {
   function dropFile(event: DragEvent<HTMLDivElement>) {
     event.preventDefault();
     setIsDraggingFile(false);
-    if (preview || event.dataTransfer.files.length === 0) return;
+    if (hasActiveReport || event.dataTransfer.files.length === 0) return;
     setSelectedFile(event.dataTransfer.files[0]);
     setError("");
     setFeedback("");
@@ -528,9 +528,9 @@ export default function ReportImport({ onWorkingChange }: ReportImportProps) {
         </div>
         <form className="report-upload-form report-upload-form-compact" onSubmit={handlePreview} aria-busy={loadingPreview}>
           <div
-            className={`upload-dropzone upload-dropzone-compact${isDraggingFile ? " upload-dropzone-active" : ""}${preview ? " upload-dropzone-locked" : ""}`}
+            className={`upload-dropzone upload-dropzone-compact${isDraggingFile ? " upload-dropzone-active" : ""}${hasActiveReport ? " upload-dropzone-locked" : ""}`}
             onDragOver={(event: DragEvent<HTMLDivElement>) => {
-              if (!preview) { event.preventDefault(); setIsDraggingFile(true); }
+              if (!hasActiveReport) { event.preventDefault(); setIsDraggingFile(true); }
             }}
             onDragLeave={(event: DragEvent<HTMLDivElement>) => {
               const nextTarget = event.relatedTarget as Node | null;
@@ -545,7 +545,7 @@ export default function ReportImport({ onWorkingChange }: ReportImportProps) {
                 <span className="report-file-name" title={selectedFile?.name ?? undefined}>
                   {selectedFile?.name ?? "Ningún archivo seleccionado"}
                 </span>
-                <label className={`report-file-button${preview ? " report-file-button-disabled" : ""}`} htmlFor="cr03-file" aria-disabled={preview !== null}>
+                <label className={`report-file-button${hasActiveReport ? " report-file-button-disabled" : ""}`} htmlFor="cr03-file" aria-disabled={hasActiveReport}>
                   Seleccionar archivo
                 </label>
                 <input
@@ -554,7 +554,7 @@ export default function ReportImport({ onWorkingChange }: ReportImportProps) {
                   type="file"
                   accept=".docx,application/vnd.openxmlformats-officedocument.wordprocessingml.document"
                   onChange={selectFile}
-                  disabled={preview !== null || loadingPreview}
+                  disabled={hasActiveReport || loadingPreview}
                   aria-label="Documento CR-03 (.docx)"
                 />
               </div>
