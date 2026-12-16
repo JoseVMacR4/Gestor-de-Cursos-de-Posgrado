@@ -381,8 +381,9 @@ export default function ReportImport({ onWorkingChange }: ReportImportProps) {
       setError("Selecciona el documento CR-03 en formato DOCX.");
       return;
     }
-    if (!selectedFile.name.toLowerCase().endsWith(".docx")) {
-      setError("Solo se admite un documento con extensión .docx.");
+    const extension = selectedFile.name.split(".").pop()?.toLowerCase();
+    if (extension !== "doc" && extension !== "docx") {
+      setError("Solo se admiten documentos con extensión .doc o .docx.");
       return;
     }
 
@@ -589,7 +590,7 @@ export default function ReportImport({ onWorkingChange }: ReportImportProps) {
         <div className="report-import-intro">
           <p className="card-kicker">Documento oficial</p>
           <h2 id="import-title">Importar informe CR-03</h2>
-          <p>Selecciona un archivo DOCX o arrástralo hasta esta área. El análisis se realiza localmente y no modifica el registro físico.</p>
+          <p>Selecciona un archivo .doc o .docx, o arrástralo hasta esta área. Ambos formatos se analizan localmente y no modifican el registro físico.</p>
         </div>
         <form className="report-upload-form report-upload-form-compact" onSubmit={handlePreview} aria-busy={loadingPreview}>
           <div
@@ -605,7 +606,7 @@ export default function ReportImport({ onWorkingChange }: ReportImportProps) {
           >
             <span className="upload-dropzone-icon" aria-hidden="true">DOCX</span>
             <div className="upload-dropzone-copy">
-              <label className="field-label" htmlFor="cr03-file">Documento CR-03 (.docx)</label>
+              <label className="field-label" htmlFor="cr03-file">Documento CR-03 (.doc o .docx)</label>
               <div className="report-file-picker">
                 <span className="report-file-name" title={selectedFile?.name ?? undefined}>
                   {selectedFile?.name ?? "Ningún archivo seleccionado"}
@@ -617,10 +618,10 @@ export default function ReportImport({ onWorkingChange }: ReportImportProps) {
                   id="cr03-file"
                   className="report-file-input"
                   type="file"
-                  accept=".docx,application/vnd.openxmlformats-officedocument.wordprocessingml.document"
+                  accept=".doc,.docx,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document"
                   onChange={selectFile}
                   disabled={hasActiveReport || loadingPreview}
-                  aria-label="Documento CR-03 (.docx)"
+                  aria-label="Documento CR-03 (.doc o .docx)"
                 />
               </div>
             </div>
