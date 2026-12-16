@@ -13,7 +13,7 @@
 ## 1. Resumen del proyecto
 
 - **Nombre:** Sistema de Gestión de Cursos de Posgrado (`Gestor-de-Cursos-de-Posgrado`).
-- **Objetivo:** Aplicación de escritorio local, construida con tecnologías web, para centralizar el registro de libros, tomos, folios y números operativos de cursos de posgrado; importar y gestionar informes finales `.docx`; y automatizar la generación y exportación masiva de certificados PDF.
+- **Objetivo:** Aplicación de escritorio local, construida con tecnologías web, para centralizar el registro de libros, tomos, folios y números operativos de cursos de posgrado; importar y gestionar informes finales `.doc` y `.docx`; y automatizar la generación y exportación masiva de certificados PDF.
 - **Modalidad de uso:** Aplicación web local dentro de una ventana nativa de Windows, distribuida como ejecutable/carpeta portable.
 - **Requisito de conectividad:** 100 % offline durante la ejecución. No debe depender de servicios remotos, cuentas externas, CDN, fuentes remotas ni APIs de Internet.
 - **Entorno objetivo:** Windows 10 de 64 bits / Windows 11, sujeto a validación de compatibilidad del runtime WebView2 y del empaquetado final.
@@ -34,7 +34,7 @@ La siguiente arquitectura fue aprobada por el usuario el **2026-11-30**. Las ver
 | Contenedor de escritorio | pywebview | Ventana nativa de Windows para mostrar la interfaz web local |
 | Base de datos | SQLite 3 | Persistencia local |
 | ORM | SQLAlchemy 2.0+ | Modelado y acceso a datos |
-| Procesamiento DOCX | python-docx 1.1+ | Lectura y análisis de informes finales para `INF-01` |
+| Procesamiento Word | python-docx 1.1+ y LibreOffice Writer local | Lectura DOCX y conversión local de DOC heredado para `INF-01` |
 | Generación PDF | ReportLab 4.2+ | Certificados, maquetación de impresión y exportación masiva |
 | Hash de contraseñas | Argon2id (`argon2-cffi`) | Hash de contraseñas y códigos de recuperación locales, sin almacenar valores en texto plano |
 | Configuración | python-dotenv | Carga de configuración local durante desarrollo; no almacenar secretos reales en el repositorio |
