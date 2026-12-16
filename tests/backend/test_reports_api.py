@@ -2,6 +2,8 @@
 
 from datetime import date
 from decimal import Decimal
+import shutil
+import subprocess
 
 from fastapi.testclient import TestClient
 from sqlalchemy import select
@@ -33,6 +35,79 @@ def test_preview_requires_authentication(tmp_path):
             files={"document": ("cr03.docx", build_cr03(), "application/vnd.openxmlformats-officedocument.wordprocessingml.document")},
         )
     assert response.status_code == 401
+
+
+def _create_legacy_doc_file(tmp_path):
+    """Genero un DOC binario auténtico a partir del CR-03 de prueba usando LibreOffice."""
+    import pytest
+
+    executable = shutil.which("soffice") or shutil.which("libreoffice")
+    if executable is None:
+        pytest.skip("LibreOffice Writer no está instalado en este entorno de pruebas.")
+
+    source_directory = tmp_path / "doc-source"
+    output_directory = tmp_path / "doc-output"
+    source_directory.mkdir()
+    output_directory.mkdir()
+    source_path = source_directory / "cr03.docx"
+    source_path.write_bytes(build_cr03())
+    profile_path = (tmp_path / "libreoffice-profile").resolve()
+    result = subprocess.run(
+        [
+            executable,
+            f"-env:UserInstallation={profile_path.as_uri()}",
+            "--headless",
+            "--nologo",
+            "--nodefault",
+            "--nolockcheck",
+            "--nofirststartwizard",
+            "--convert-to",
+            "doc:MS Word 97",
+            "--outdir",
+            str(output_directory),
+            str(source_path),
+        ],
+        capture_output=True,
+        text=True,
+        timeout=60,
+        check=False,
+    )
+    legacy_path = output_directory / "cr03.doc"
+    assert result.returncode == 0, result.stderr or result.stdout
+    assert legacy_path.is_file()
+    return legacy_path.read_bytes()
+
+
+def test_preview_accepts_legacy_doc_and_returns_extracted_data(tmp_path):
+    """Convierto un CR-03 a DOC binario y verifico su importación real mediante la API."""
+    _app, client = authenticated_client(tmp_path)
+    try:
+        legacy_doc = _create_legacy_doc_file(tmp_path)
+        response = client.post(
+            "/api/reports/import/preview",
+            files={"document": ("cr03.doc", legacy_doc, "application/msword")},
+        )
+        assert response.status_code == 200
+        assert response.json()["format"] == "CR-03"
+        assert response.json()["data"]["report"]["title"] == "Actualización médica"
+        assert len(response.json()["data"]["professors"]) == 1
+        assert len(response.json()["data"]["students"]) == 1
+    finally:
+        client.__exit__(None, None, None)
+
+
+def test_preview_rejects_unsupported_document_extension(tmp_path):
+    """Rechazo formatos que no forman parte de la importación CR-03."""
+    _app, client = authenticated_client(tmp_path)
+    try:
+        response = client.post(
+            "/api/reports/import/preview",
+            files={"document": ("cr03.pdf", b"%PDF-1.4", "application/pdf")},
+        )
+        assert response.status_code == 415
+        assert ".doc o .docx" in response.json()["detail"]
+    finally:
+        client.__exit__(None, None, None)
 
 
 def test_preview_returns_extracted_data_without_persisting(tmp_path):
