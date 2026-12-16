@@ -80,14 +80,13 @@ Se extraen número de fila, nombres y apellidos, carné, procedencia, nota y esp
 1. El usuario selecciona un archivo `.doc` o `.docx`, o lo arrastra hasta la zona de carga.
 2. La API valida extensión y tamaño (máximo 10 MB).
 3. Si el archivo es `.doc`, el backend lo convierte en un directorio temporal aislado, usando un perfil exclusivo y un tiempo máximo de conversión; después analiza el DOCX resultante. Si falta LibreOffice, la API informa que se necesita instalarlo localmente.
-4. El parser localiza las tablas por sus secciones, extrae datos y devuelve advertencias.
-4. El usuario revisa y corrige el informe.
-5. El usuario guarda los datos como pendiente (`DRAFT`). No se reserva libro ni posición física.
-6. El usuario puede recuperar y actualizar el informe mientras siga pendiente.
-7. Solo puede existir un informe activo en la pantalla de revisión. No se inicia otra importación ni se abre otro informe hasta cerrar el actual.
-8. Las relaciones de profesores y cursistas se muestran en listas compactas de hasta 25 filas por página.
-9. El usuario puede eliminar un pendiente únicamente si no tiene asignaciones físicas.
-10. Los informes registrados se consultan desde la pestaña Registrados, en modo de solo lectura, incluyendo sus ubicaciones físicas.
+5. El usuario revisa y corrige el informe.
+6. El usuario guarda los datos como pendiente (`DRAFT`). No se reserva libro ni posición física.
+7. El usuario puede recuperar y actualizar el informe mientras siga pendiente.
+8. Solo puede existir un informe activo en la pantalla de revisión. No se inicia otra importación ni se abre otro informe hasta cerrar el actual.
+9. Las relaciones de profesores y cursistas se muestran en listas compactas de hasta 25 filas por página.
+10. El usuario puede eliminar un pendiente únicamente si no tiene asignaciones físicas.
+11. Los informes registrados se consultan desde la pestaña Registrados, en modo de solo lectura, incluyendo sus ubicaciones físicas.
 
 ## Seguridad de eliminación
 
@@ -113,7 +112,7 @@ Todas las rutas requieren autenticación local.
 - Se admiten `.doc` y `.docx`; ambos deben corresponder al modelo CR-03 reconocido.
 - Tamaño máximo de archivo recibido: 10 MB.
 - El parser utiliza `python-docx`; los archivos `.doc` requieren LibreOffice Writer para la conversión local a DOCX.
-- Si no se encuentra LibreOffice, la vista previa `.doc` devuelve un error de servicio disponible y no guarda datos.
+- Si no se encuentra LibreOffice, la vista previa `.doc` devuelve un error que indica que el conversor local no está disponible y no guarda datos.
 - No se envían documentos a servicios externos.
 - Para el ejecutable final de Windows, SYS-05 deberá incluir una instalación local de LibreOffice junto a la aplicación o configurar `GESTOR_LIBREOFFICE_PATH`.
 - La importación no crea asignaciones físicas.
