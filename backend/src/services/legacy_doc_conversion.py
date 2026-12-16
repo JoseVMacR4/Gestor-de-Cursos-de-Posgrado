@@ -31,8 +31,10 @@ def _office_candidates(directory: Path) -> list[Path]:
         directory / "libreoffice" / "program" / "soffice",
         directory / "program" / "soffice.com",
         directory / "program" / "soffice.exe",
+        directory / "program" / "soffice",
         directory / "soffice.com",
         directory / "soffice.exe",
+        directory / "soffice",
     ]
 
 
