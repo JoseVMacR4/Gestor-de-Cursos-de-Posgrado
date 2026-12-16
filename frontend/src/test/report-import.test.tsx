@@ -63,8 +63,8 @@ function selectDocx() {
 describe("Importación CR-03 (INF-01)", () => {
   it("acepta el documento mediante arrastre y muestra el estado activo de la zona", async () => {
     server.use(emptyDrafts, emptyRegistered);
-    render(<ReportImport />);
-    const dropzone = screen.getByText("Arrastra el documento aquí o selecciónalo desde tu equipo.").parentElement?.parentElement;
+    const { container } = render(<ReportImport />);
+    const dropzone = container.querySelector(".upload-dropzone");
     expect(dropzone).toBeTruthy();
 
     fireEvent.dragOver(dropzone!);
@@ -131,9 +131,12 @@ describe("Importación CR-03 (INF-01)", () => {
     expect(screen.getByText("Validación correcta")).toBeTruthy();
     expect(screen.getByRole("heading", { name: "Profesores que impartieron la actividad" })).toBeTruthy();
     expect(screen.getByRole("heading", { name: "Relación de cursistas con evaluación satisfactoria" })).toBeTruthy();
-    expect(screen.getAllByLabelText(/Nombres y apellidos del (profesor|cursista)/)).toHaveLength(63);
-    await user.click(screen.getAllByRole("button", { name: "Siguiente" })[0]);
+    expect(screen.getAllByLabelText(/Nombres y apellidos del (profesor|cursista)/)).toHaveLength(50);
+    const nextButtons = screen.getAllByRole("button", { name: "Siguiente" });
+    await user.click(nextButtons[0]);
     expect(screen.getByLabelText("Nombres y apellidos del profesor 26")).toBeTruthy();
+    await user.click(nextButtons[1]);
+    expect(screen.getByLabelText("Nombres y apellidos del cursista 26")).toBeTruthy();
   });
 
   it("impide guardar si faltan datos obligatorios de una persona", async () => {
@@ -152,7 +155,7 @@ describe("Importación CR-03 (INF-01)", () => {
     await screen.findByRole("heading", { name: "Actividad inicial" });
     await user.click(screen.getByRole("button", { name: "Guardar como pendiente" }));
 
-    expect((await screen.findByRole("alert")).textContent).toContain(
+    expect(document.querySelector(".report-validation-summary")?.textContent).toContain(
       "El carné del profesor 1 debe contener exactamente 11 dígitos.",
     );
   });
@@ -196,7 +199,7 @@ describe("Importación CR-03 (INF-01)", () => {
     render(<ReportImport />);
     expect(screen.getByRole("status").textContent).toContain("Cargando informes");
     const openButton = await screen.findByRole("button", { name: "Abrir y editar: Borrador existente" });
-    expect(document.querySelector(".draft-created")?.textContent).toContain("Creado el");
+    expect(document.querySelector(".draft-created")?.textContent).toContain("Importado el");
     await user.click(openButton);
     expect(screen.getByRole("button", { name: "Abriendo Borrador existente" }).hasAttribute("disabled")).toBe(true);
     expect(await screen.findByRole("heading", { name: "Actividad inicial" })).toBeTruthy();
