@@ -72,7 +72,7 @@ def find_libreoffice_executable() -> str | None:
         for environment_key in ("PROGRAMFILES", "PROGRAMFILES(X86)"):
             program_files = os.environ.get(environment_key)
             if program_files:
-                candidates.extend(_office_candidates(Path(program_files) / "LibreOffice"))
+                candidates.extend(_office_candidates(Path(program_files)))
 
     for candidate in candidates:
         if candidate.is_file():
