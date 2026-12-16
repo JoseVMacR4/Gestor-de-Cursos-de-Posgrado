@@ -132,6 +132,8 @@ describe("Importación CR-03 (INF-01)", () => {
     expect(screen.getByRole("heading", { name: "Profesores que impartieron la actividad" })).toBeTruthy();
     expect(screen.getByRole("heading", { name: "Relación de cursistas con evaluación satisfactoria" })).toBeTruthy();
     expect(screen.getAllByLabelText(/Nombres y apellidos del (profesor|cursista)/)).toHaveLength(63);
+    await user.click(screen.getAllByRole("button", { name: "Siguiente" })[0]);
+    expect(screen.getByLabelText("Nombres y apellidos del profesor 26")).toBeTruthy();
   });
 
   it("impide guardar si faltan datos obligatorios de una persona", async () => {
@@ -191,7 +193,7 @@ describe("Importación CR-03 (INF-01)", () => {
     );
 
     render(<ReportImport />);
-    expect(screen.getByRole("status").textContent).toContain("Cargando borradores");
+    expect(screen.getByRole("status").textContent).toContain("Cargando informes");
     const openButton = await screen.findByRole("button", { name: "Abrir y editar: Borrador existente" });
     expect(document.querySelector(".draft-created")?.textContent).toContain("Creado el");
     await user.click(openButton);
@@ -236,4 +238,23 @@ describe("Importación CR-03 (INF-01)", () => {
     expect(updatedPayload.value?.title).toBe("Borrador corregido");
   });
 
+});
+
+
+describe("Protección de la revisión activa", () => {
+  it("impide seleccionar otro archivo mientras un informe está abierto", async () => {
+    const user = userEvent.setup();
+    server.use(
+      emptyDrafts,
+      emptyRegistered,
+      http.post(`${api}/api/reports/import/preview`, () => HttpResponse.json(makePreview())),
+    );
+    render(<ReportImport />);
+    const fileInput = screen.getByLabelText("Documento CR-03 (.docx)") as HTMLInputElement;
+    await user.upload(fileInput, selectDocx());
+    await user.click(screen.getByRole("button", { name: "Analizar documento" }));
+    expect(await screen.findByRole("heading", { name: "Actividad inicial" })).toBeTruthy();
+    expect(fileInput.disabled).toBe(true);
+    expect(screen.getByText(/Cierra la revisión actual/)).toBeTruthy();
+  });
 });

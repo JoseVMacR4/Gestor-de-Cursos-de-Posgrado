@@ -7,7 +7,7 @@ from docx import Document
 from backend.src.services.docx_import_service import parse_cr03_document
 
 
-def build_cr03(professor_count: int = 1, student_count: int = 1, activity_hours: str = "40", professor_hours: str = "40", student_credits: str = "1", professor_credits: str = "1") -> bytes:
+def build_cr03(professor_count: int = 1, student_count: int = 1, activity_hours: str = "40", professor_hours: str = "40", student_credits: str = "1", professor_credits: str = "1", professor_identity_card: str = "00000000001") -> bytes:
     """Construyo un DOCX sintético con la misma organización de las dos tablas CR-03."""
     document = Document()
 
@@ -38,7 +38,7 @@ def build_cr03(professor_count: int = 1, student_count: int = 1, activity_hours:
         cells = general.add_row().cells
         cells[0].text = str(index + 1)
         cells[1].text = f"Profesor {index + 1}"
-        cells[2].text = f"{index + 1:011d}"
+        cells[2].text = professor_identity_card if index == 0 else f"{index + 1:011d}"
         cells[3].text = professor_hours
         cells[4].text = professor_credits
 
@@ -132,3 +132,13 @@ def test_parser_accepts_decimal_comma_and_reports_invalid_identity_card():
     result = parse_cr03_document(build_cr03(activity_hours="59,5", professor_hours="59,5"))
     assert result["data"]["report"]["teaching_hours"] == "59.5"
     assert result["data"]["report"]["student_credits"] == "1"
+
+    invalid_card = parse_cr03_document(build_cr03(professor_identity_card="1234567890"))
+    assert any("exactamente 11 dígitos" in warning for warning in invalid_card["warnings"])
+
+
+def test_parser_uses_sixty_hour_threshold_for_two_credits():
+    """Compruebo que el segundo crédito se complete exactamente a las sesenta horas."""
+    result = parse_cr03_document(build_cr03(activity_hours="60", professor_hours="60", student_credits="2", professor_credits="2"))
+    assert result["data"]["report"]["student_credits"] == "2"
+    assert result["data"]["professors"][0]["credits_awarded"] == "2"

@@ -350,3 +350,25 @@ def test_registered_participant_count_is_only_students(prepared_session):
 
     assert student_count == 3
     assert len(get_assignments(prepared_session, report.id)) == 5
+
+
+def test_registration_calculates_credits_from_complete_thirty_hour_blocks(prepared_session):
+    """Recalculo créditos generales e individuales antes de confirmar el registro."""
+    book = create_book(prepared_session)
+    report = create_report(prepared_session, book)
+    professor = prepared_session.scalar(
+        select(ReportPerson).where(
+            ReportPerson.report_id == report.id,
+            ReportPerson.person_type == "PROFESSOR",
+        )
+    )
+    report.teaching_hours = Decimal("59")
+    professor.teaching_hours = Decimal("29")
+    prepared_session.commit()
+
+    register_report(prepared_session, report.id)
+
+    prepared_session.refresh(report)
+    prepared_session.refresh(professor)
+    assert report.student_credits == Decimal("1")
+    assert professor.credits_awarded == Decimal("0")
