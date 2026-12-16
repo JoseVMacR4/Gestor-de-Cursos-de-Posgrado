@@ -162,6 +162,70 @@ function getIssue(issues: ValidationIssue[], path: string): string | undefined {
   return issues.find((issue) => issue.path === path)?.message;
 }
 
+function getActiveImportWarnings(preview: ImportPreview): string[] {
+  return preview.warnings.filter((warning) => {
+    const generalMissing = warning.match(/^Falta completar el campo general: ([a-z_]+)\.$/);
+    if (generalMissing) {
+      const field = generalMissing[1] as keyof Omit<GeneralFields, "participants_count">;
+      return !preview.data.report[field]?.trim();
+    }
+
+    const identityIssue = warning.match(/El carné de identidad de la fila (\d+) de (profesores|cursistas) debe contener exactamente 11 dígitos/i);
+    if (identityIssue) {
+      const rowNumber = Number(identityIssue[1]);
+      const people = identityIssue[2].toLowerCase() === "profesores"
+        ? preview.data.professors
+        : preview.data.students;
+      const person = people.find((item) => item.table_number === rowNumber);
+      return !/^\d{11}$/.test(person?.identity_card ?? "");
+    }
+
+    const incompleteRow = warning.match(/^La fila (\d+) de (profesores|cursistas) necesita completar: (.+)\.$/i);
+    if (incompleteRow) {
+      const rowNumber = Number(incompleteRow[1]);
+      const fields = incompleteRow[3].split(",").map((field) => field.trim());
+      const people = incompleteRow[2].toLowerCase() === "profesores"
+        ? preview.data.professors
+        : preview.data.students;
+      const person = people.find((item) => item.table_number === rowNumber);
+      if (!person) return true;
+      return fields.some((field) => {
+        const value = person[field as keyof typeof person];
+        return typeof value !== "string" || !value.trim();
+      });
+    }
+
+    const invalidProfessorHours = warning.match(/^El profesor (\d+) tiene horas impartidas no válidas\.$/i);
+    if (invalidProfessorHours) {
+      const person = preview.data.professors.find((item) => item.table_number === Number(invalidProfessorHours[1]));
+      const hours = Number((person?.teaching_hours ?? "").replace(",", "."));
+      return !Number.isFinite(hours) || hours < 0;
+    }
+
+    const invalidGeneralNumber = warning.match(/^El valor de ([a-z_]+) no es un número válido:/);
+    if (invalidGeneralNumber && invalidGeneralNumber[1] !== "declared_participants") {
+      const field = invalidGeneralNumber[1] as keyof Omit<GeneralFields, "participants_count">;
+      const value = preview.data.report[field];
+      const number = Number((value ?? "").replace(",", "."));
+      return !Number.isFinite(number) || number < 0;
+    }
+
+    const invalidDate = warning.match(/^La fecha (start_date|end_date) no se pudo interpretar:/);
+    if (invalidDate) {
+      const value = preview.data.report[invalidDate[1] as "start_date" | "end_date"];
+      return !value || !/^\d{4}-\d{2}-\d{2}$/.test(value);
+    }
+
+    if (warning === "La fecha de terminación es anterior a la fecha de inicio.") {
+      const { start_date, end_date } = preview.data.report;
+      return Boolean(start_date && end_date && end_date < start_date);
+    }
+
+    return true;
+  });
+}
+
+
 function locationLabel(position: ReportSummary["first_position"]): string {
   return position
     ? `Tomo ${position.volume} · Folio ${position.folio} · Posición ${position.position}`
@@ -194,7 +258,8 @@ export default function ReportImport({ onWorkingChange }: ReportImportProps) {
   const hasActiveReport = selectedFile !== null || preview !== null;
   const activeList = tab === "pending" ? drafts : registered;
   const validationIssues = preview ? collectValidationIssues(preview) : [];
-  const visibleValidationIssues = validationAttempted ? validationIssues : validationIssues;
+  const activeImportWarnings = preview ? getActiveImportWarnings(preview) : [];
+  const visibleValidationIssues = validationIssues;
 
   useEffect(() => {
     onWorkingChange?.(hasActiveReport && !isReadOnly);
@@ -612,10 +677,10 @@ export default function ReportImport({ onWorkingChange }: ReportImportProps) {
               </ul>
             </div>
           )}
-          {preview.warnings.length > 0 && (
+          {activeImportWarnings.length > 0 && (
             <div className="report-warnings report-import-observations" role="status">
               <strong>Observaciones de la importación</strong>
-              <ul>{preview.warnings.map((warning, index) => <li key={index}>{warning}</li>)}</ul>
+              <ul>{activeImportWarnings.map((warning, index) => <li key={index}>{warning}</li>)}</ul>
             </div>
           )}
 
