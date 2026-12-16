@@ -402,21 +402,24 @@ def delete_report_draft(
 ) -> dict:
     """Elimino únicamente borradores sin asignaciones físicas ni datos registrados."""
     try:
-        with session.begin():
-            report = session.get(Report, report_id)
-            if report is None:
-                raise HTTPException(status_code=404, detail="No existe el informe pendiente indicado.")
-            if report.status != "DRAFT":
-                raise HTTPException(status_code=409, detail="No se puede eliminar un informe registrado.")
-            has_assignments = session.scalar(
-                select(FolioEntry.id).where(FolioEntry.report_id == report.id).limit(1)
-            )
-            if has_assignments is not None:
-                raise HTTPException(status_code=409, detail="El informe tiene asignaciones físicas y no se puede eliminar.")
-            session.execute(delete(ReportApproval).where(ReportApproval.report_id == report.id))
-            session.execute(delete(ReportPerson).where(ReportPerson.report_id == report.id))
-            session.delete(report)
+        report = session.get(Report, report_id)
+        if report is None:
+            raise HTTPException(status_code=404, detail="No existe el informe pendiente indicado.")
+        if report.status != "DRAFT":
+            raise HTTPException(status_code=409, detail="No se puede eliminar un informe registrado.")
+        has_assignments = session.scalar(
+            select(FolioEntry.id).where(FolioEntry.report_id == report.id).limit(1)
+        )
+        if has_assignments is not None:
+            raise HTTPException(status_code=409, detail="El informe tiene asignaciones físicas y no se puede eliminar.")
+
+        # Elimino todas las dependencias dentro de la transacción activa de la sesión.
+        session.execute(delete(ReportApproval).where(ReportApproval.report_id == report.id))
+        session.execute(delete(ReportPerson).where(ReportPerson.report_id == report.id))
+        session.delete(report)
+        session.commit()
     except HTTPException:
+        session.rollback()
         raise
     except Exception:
         session.rollback()

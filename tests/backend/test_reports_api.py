@@ -1,6 +1,7 @@
 """Compruebo la importación CR-03 y el guardado seguro de borradores."""
 
 from datetime import date
+from decimal import Decimal
 
 from fastapi.testclient import TestClient
 from sqlalchemy import select
@@ -367,8 +368,8 @@ def test_server_calculates_credits_from_completed_hours(tmp_path):
         with app.state.session_factory() as session:
             report = session.get(Report, response.json()["id"])
             person = session.scalar(select(ReportPerson).where(ReportPerson.report_id == report.id))
-            assert str(report.student_credits) == "1"
-            assert str(person.credits_awarded) == "1"
+            assert Decimal(str(report.student_credits)) == Decimal("1")
+            assert Decimal(str(person.credits_awarded)) == Decimal("1")
     finally:
         client.__exit__(None, None, None)
 

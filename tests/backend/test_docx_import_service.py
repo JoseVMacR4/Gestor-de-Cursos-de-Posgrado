@@ -20,7 +20,7 @@ def build_cr03(professor_count: int = 1, student_count: int = 1, activity_hours:
         "CURSO ACADEMICO: 2026-2027 Libro No: 4 Folio No: 1 Dictamen: APROBADO\n"
         "Tipo de Actividad: Curso Título: Actualización médica\n"
         "CEMS que ejecutó: Facultad de Ciencias Médicas Sede: Hospital\n"
-        "Nivel ejecución: Provincial No. De horas impartidas: 40\n"
+        f"Nivel ejecución: Provincial No. De horas impartidas: {activity_hours}\n"
         "No. Participantes: 31 Fecha inicio: 01/02/2026 "
         "Fecha terminación: 10/02/2026\n"
         f"No créditos a otorgar a los cursistas: {student_credits}"
