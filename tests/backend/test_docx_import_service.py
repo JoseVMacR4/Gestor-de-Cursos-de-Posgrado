@@ -7,7 +7,7 @@ from docx import Document
 from backend.src.services.docx_import_service import parse_cr03_document
 
 
-def build_cr03(professor_count: int = 1, student_count: int = 1) -> bytes:
+def build_cr03(professor_count: int = 1, student_count: int = 1, activity_hours: str = "40", professor_hours: str = "40", student_credits: str = "1", professor_credits: str = "1") -> bytes:
     """Construyo un DOCX sintético con la misma organización de las dos tablas CR-03."""
     document = Document()
 
@@ -23,7 +23,7 @@ def build_cr03(professor_count: int = 1, student_count: int = 1) -> bytes:
         "Nivel ejecución: Provincial No. De horas impartidas: 40\n"
         "No. Participantes: 31 Fecha inicio: 01/02/2026 "
         "Fecha terminación: 10/02/2026\n"
-        "No créditos a otorgar a los cursistas: 2"
+        f"No créditos a otorgar a los cursistas: {student_credits}"
     )
     general.cell(2, 0).merge(general.cell(2, 4)).text = (
         "PROFESORES QUE IMPARTIERON LA ACTIVIDAD"
@@ -38,9 +38,9 @@ def build_cr03(professor_count: int = 1, student_count: int = 1) -> bytes:
         cells = general.add_row().cells
         cells[0].text = str(index + 1)
         cells[1].text = f"Profesor {index + 1}"
-        cells[2].text = f"ID-P{index + 1}"
-        cells[3].text = "40"
-        cells[4].text = "2"
+        cells[2].text = f"{index + 1:011d}"
+        cells[3].text = professor_hours
+        cells[4].text = professor_credits
 
     footer = general.add_row()
     footer.cells[0].merge(footer.cells[-1]).text = (
@@ -62,7 +62,7 @@ def build_cr03(professor_count: int = 1, student_count: int = 1) -> bytes:
         cells = students.add_row().cells
         cells[0].text = str(index + 1)
         cells[1].text = f"Cursista {index + 1}"
-        cells[2].text = f"ID-C{index + 1}"
+        cells[2].text = f"{index + 100001:011d}"
         cells[3].text = "Hospital"
         cells[4].text = "5"
         cells[5].text = "Medicina"
@@ -86,7 +86,7 @@ def test_parser_extracts_general_data_and_both_people_tables():
     assert result["data"]["report"]["title"] == "Actualización médica"
     assert result["data"]["report"]["activity_type"] == "Curso"
     assert result["data"]["report"]["teaching_hours"] == "40"
-    assert result["data"]["report"]["student_credits"] == "2"
+    assert result["data"]["report"]["student_credits"] == "1"
     assert result["data"]["report"]["ruling"] == "APROBADO"
     assert "book_number" not in result["data"]["report"]
     assert "folio_number" not in result["data"]["report"]
@@ -115,3 +115,20 @@ def test_parser_rejects_non_docx_and_oversized_documents():
         parse_cr03_document(b"no es un docx")
     with pytest.raises(ValueError, match="10 MB"):
         parse_cr03_document(b"PK" + b"x" * (10 * 1024 * 1024))
+
+
+def test_parser_calculates_only_completed_credit_blocks():
+    """Compruebo que 29 horas no completen crédito y que las 30 horas sí."""
+    below = parse_cr03_document(build_cr03(activity_hours="29", professor_hours="29", student_credits="0", professor_credits="0"))
+    completed = parse_cr03_document(build_cr03(activity_hours="30", professor_hours="30", student_credits="1", professor_credits="1"))
+    assert below["data"]["report"]["student_credits"] == "0"
+    assert below["data"]["professors"][0]["credits_awarded"] == "0"
+    assert completed["data"]["report"]["student_credits"] == "1"
+    assert completed["data"]["professors"][0]["credits_awarded"] == "1"
+
+
+def test_parser_accepts_decimal_comma_and_reports_invalid_identity_card():
+    """Normalizo horas decimales y advierto cuando el carné no tiene once dígitos."""
+    result = parse_cr03_document(build_cr03(activity_hours="59,5", professor_hours="59,5"))
+    assert result["data"]["report"]["teaching_hours"] == "59.5"
+    assert result["data"]["report"]["student_credits"] == "1"

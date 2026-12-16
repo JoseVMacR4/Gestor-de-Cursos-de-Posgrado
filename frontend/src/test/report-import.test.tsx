@@ -10,6 +10,7 @@ import { server } from "./setup";
 
 const api = "http://localhost";
 const emptyDrafts = http.get(`${api}/api/reports/drafts`, () => HttpResponse.json([]));
+const emptyRegistered = http.get(`${api}/api/reports/registered`, () => HttpResponse.json([]));
 
 function makePreview(professorCount = 1, studentCount = 1) {
   return {
@@ -25,21 +26,21 @@ function makePreview(professorCount = 1, studentCount = 1) {
         teaching_hours: "40",
         start_date: "2026-02-01",
         end_date: "2026-02-10",
-        student_credits: "2",
+        student_credits: "1",
         ruling: "Aprobado",
         participants_count: studentCount,
       },
       professors: Array.from({ length: professorCount }, (_, index) => ({
         table_number: index + 1,
         full_name: `Profesor ${index + 1}`,
-        identity_card: `ID-P${index + 1}`,
+        identity_card: String(index + 1).padStart(11, "0"),
         teaching_hours: "40",
-        credits_awarded: "2",
+        credits_awarded: "1",
       })),
       students: Array.from({ length: studentCount }, (_, index) => ({
         table_number: index + 1,
         full_name: `Cursista ${index + 1}`,
-        identity_card: `ID-C${index + 1}`,
+        identity_card: String(index + 100001).padStart(11, "0"),
         origin: "Hospital",
         grade: "5",
         specialty: "Medicina",
@@ -61,7 +62,7 @@ function selectDocx() {
 
 describe("Importación CR-03 (INF-01)", () => {
   it("acepta el documento mediante arrastre y muestra el estado activo de la zona", async () => {
-    server.use(emptyDrafts);
+    server.use(emptyDrafts, emptyRegistered);
     render(<ReportImport />);
     const dropzone = screen.getByText("Arrastra el documento aquí o selecciónalo desde tu equipo.").parentElement?.parentElement;
     expect(dropzone).toBeTruthy();
@@ -80,6 +81,7 @@ describe("Importación CR-03 (INF-01)", () => {
 
     server.use(
       emptyDrafts,
+      emptyRegistered,
       http.post(`${api}/api/reports/import/preview`, () =>
         HttpResponse.json(makePreview()),
       ),
@@ -96,13 +98,13 @@ describe("Importación CR-03 (INF-01)", () => {
     await user.upload(screen.getByLabelText("Documento CR-03 (.docx)"), selectDocx());
     await user.click(screen.getByRole("button", { name: "Analizar documento" }));
 
-    expect(await screen.findByRole("heading", { name: "Datos extraídos del CR-03" })).toBeTruthy();
+    expect(await screen.findByRole("heading", { name: "Actividad inicial" })).toBeTruthy();
     await user.clear(screen.getByLabelText("Título"));
     await user.type(screen.getByLabelText("Título"), "Título corregido");
-    await user.click(screen.getByRole("button", { name: "Guardar como borrador" }));
+    await user.click(screen.getByRole("button", { name: "Guardar como pendiente" }));
 
     expect(await screen.findByRole("status")).toBeTruthy();
-    expect((await screen.findByRole("status")).textContent).toContain("borrador N.º 7");
+    expect((await screen.findByRole("status")).textContent).toContain("pendiente N.º 7");
     await waitFor(() => expect(savedPayload).not.toBeNull());
     expect(savedPayload.value?.title).toBe("Título corregido");
     expect(savedPayload.value?.book_id).toBeUndefined();
@@ -114,6 +116,7 @@ describe("Importación CR-03 (INF-01)", () => {
     const user = userEvent.setup();
     server.use(
       emptyDrafts,
+      emptyRegistered,
       http.post(`${api}/api/reports/import/preview`, () =>
         HttpResponse.json(makePreview(32, 31)),
       ),
@@ -125,10 +128,10 @@ describe("Importación CR-03 (INF-01)", () => {
 
     expect(await screen.findByText("32 profesores")).toBeTruthy();
     expect(screen.getByText("31 cursistas")).toBeTruthy();
-    expect(screen.getByText("Sin observaciones")).toBeTruthy();
-    expect(screen.getByText("Profesores que impartieron la actividad (32)")).toBeTruthy();
-    expect(screen.getByText("Relación de cursistas con evaluación satisfactoria (31)")).toBeTruthy();
-    expect(screen.getAllByLabelText("Nombres y apellidos")).toHaveLength(63);
+    expect(screen.getByText("Validación correcta")).toBeTruthy();
+    expect(screen.getByRole("heading", { name: "Profesores que impartieron la actividad" })).toBeTruthy();
+    expect(screen.getByRole("heading", { name: "Relación de cursistas con evaluación satisfactoria" })).toBeTruthy();
+    expect(screen.getAllByLabelText(/Nombres y apellidos del (profesor|cursista)/)).toHaveLength(63);
   });
 
   it("impide guardar si faltan datos obligatorios de una persona", async () => {
@@ -137,17 +140,18 @@ describe("Importación CR-03 (INF-01)", () => {
     preview.data.professors[0].identity_card = "";
     server.use(
       emptyDrafts,
+      emptyRegistered,
       http.post(`${api}/api/reports/import/preview`, () => HttpResponse.json(preview)),
     );
 
     render(<ReportImport />);
     await user.upload(screen.getByLabelText("Documento CR-03 (.docx)"), selectDocx());
     await user.click(screen.getByRole("button", { name: "Analizar documento" }));
-    await screen.findByRole("heading", { name: "Datos extraídos del CR-03" });
-    await user.click(screen.getByRole("button", { name: "Guardar como borrador" }));
+    await screen.findByRole("heading", { name: "Actividad inicial" });
+    await user.click(screen.getByRole("button", { name: "Guardar como pendiente" }));
 
     expect((await screen.findByRole("alert")).textContent).toContain(
-      "Completa nombre, carné, horas y créditos del profesor 1.",
+      "El carné del profesor 1 debe contener exactamente 11 dígitos.",
     );
   });
 
@@ -155,6 +159,7 @@ describe("Importación CR-03 (INF-01)", () => {
     const user = userEvent.setup();
     server.use(
       emptyDrafts,
+      emptyRegistered,
       http.post(`${api}/api/reports/import/preview`, () =>
         HttpResponse.json({ detail: "No se reconoce el formato CR-03." }, { status: 422 }),
       ),
@@ -191,7 +196,7 @@ describe("Importación CR-03 (INF-01)", () => {
     expect(document.querySelector(".draft-created")?.textContent).toContain("Creado el");
     await user.click(openButton);
     expect(screen.getByRole("button", { name: "Abriendo Borrador existente" }).hasAttribute("disabled")).toBe(true);
-    expect(await screen.findByRole("heading", { name: "Datos extraídos del CR-03" })).toBeTruthy();
+    expect(await screen.findByRole("heading", { name: "Actividad inicial" })).toBeTruthy();
   });
   it("recupera un borrador guardado, permite corregirlo y actualiza sus datos", async () => {
     const user = userEvent.setup();
@@ -219,14 +224,14 @@ describe("Importación CR-03 (INF-01)", () => {
 
     render(<ReportImport />);
     await user.click(await screen.findByRole("button", { name: "Abrir y editar: Borrador existente" }));
-    expect(await screen.findByRole("heading", { name: "Datos extraídos del CR-03" })).toBeTruthy();
+    expect(await screen.findByRole("heading", { name: "Actividad inicial" })).toBeTruthy();
 
     await user.clear(screen.getByLabelText("Título"));
     await user.type(screen.getByLabelText("Título"), "Borrador corregido");
     await user.click(screen.getByRole("button", { name: "Actualizar borrador" }));
 
     expect(await screen.findByRole("status")).toBeTruthy();
-    expect((await screen.findByRole("status")).textContent).toContain("borrador N.º 7 se actualizó");
+    expect((await screen.findByRole("status")).textContent).toContain("pendiente N.º 7 se actualizó");
     await waitFor(() => expect(updatedPayload).not.toBeNull());
     expect(updatedPayload.value?.title).toBe("Borrador corregido");
   });
