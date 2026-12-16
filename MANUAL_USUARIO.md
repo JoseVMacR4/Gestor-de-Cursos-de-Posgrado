@@ -2,8 +2,8 @@
 
 En el acceso se identifica la Facultad de Ciencias Médicas «Mariana Grajales Cuello» y el Departamento de Investigación y Posgrado.
 
-**Versión del documento:** 0.3  
-**Fecha:** 14 de diciembre de 2026  
+**Versión del documento:** 0.4  
+**Fecha:** 16 de diciembre de 2026  
 **Funcionalidad documentada:** Consulta MAE-02 e importación de borradores CR-03 (INF-01)
 
 ## Índice
@@ -115,8 +115,8 @@ El procedimiento de mantenimiento para la pérdida simultánea de ambos elemento
 
 ## 9. Versión y alcance del manual
 
-- Versión del documento: 0.3.
-- Fecha: 10 de diciembre de 2026.
+- Versión del documento: 0.4.
+- Fecha: 16 de diciembre de 2026.
 - Funcionalidad documentada: autenticación local, consulta del registro físico MAE-02 e importación de borradores CR-03 (INF-01).
 - El registro definitivo de informes, los respaldos y los certificados se documentarán cuando sus respectivos flujos estén implementados y validados.
 - Las capturas de pantalla se añadirán cuando se disponga de capturas verificadas de la versión integrada. No se incluyen imágenes ilustrativas que puedan confundirse con la interfaz real.
