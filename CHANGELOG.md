@@ -10,6 +10,7 @@ Todos los cambios relevantes de este proyecto se documentan en este archivo sigu
 - Regla de impresión documentada: numeración física de 1 a 25 que se reinicia en cada folio; no se imprimen números 26 o superiores. La asignación y el correlativo interno permanecen intactos.
 
 ### Added
+- Importación de informes CR-03 en formato heredado `.doc`, con conversión local a DOCX mediante LibreOffice Writer, además del formato `.docx` existente.
 - Sistema visual compartido de animaciones, transiciones y microinteracciones.
 - Resumen visual del registro físico con métricas calculadas de libros, tomos, folios y ocupación porcentual, sin modificar datos.
 - Indicador de ocupación del folio seleccionado con cantidad, total y barra de progreso accesible; el recorrido E2E verifica su representación.
