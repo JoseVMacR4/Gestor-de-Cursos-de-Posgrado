@@ -3,6 +3,7 @@
 from typing import Annotated
 
 from fastapi import APIRouter, Depends, File, HTTPException, UploadFile, status
+from starlette.concurrency import run_in_threadpool
 from sqlalchemy import delete, func, select
 from sqlalchemy.orm import Session, selectinload
 
@@ -15,6 +16,11 @@ from backend.src.models import (
 from backend.src.services.docx_import_service import (
     MAX_DOCX_BYTES,
     parse_cr03_document,
+)
+from backend.src.services.legacy_doc_conversion import (
+    LegacyDocConversionError,
+    LibreOfficeUnavailableError,
+    convert_legacy_doc_to_docx,
 )
 
 router = APIRouter(prefix="/api/reports", tags=["reports"])
@@ -161,19 +167,37 @@ def _list_report_summaries(session: Session, report_status: str) -> list[dict]:
 @router.post("/import/preview")
 async def preview_cr03_import(
     _user: Annotated[User, Depends(require_authenticated_user)],
-    document: Annotated[UploadFile, File(description="Documento CR-03 en formato DOCX")],
+    document: Annotated[UploadFile, File(description="Documento CR-03 en formato .doc o .docx")],
 ) -> dict:
-    """Analizo un DOCX y devuelvo los datos extraídos sin guardarlos."""
-    if not document.filename or not document.filename.lower().endswith(".docx"):
+    """Analizo un CR-03 DOC o DOCX sin guardarlo ni modificar el registro físico."""
+    filename = document.filename or ""
+    extension = filename.rsplit(".", 1)[-1].casefold() if "." in filename else ""
+    if extension not in {"doc", "docx"}:
+        await document.close()
         raise HTTPException(
             status_code=status.HTTP_415_UNSUPPORTED_MEDIA_TYPE,
-            detail="Solo se admite un documento con extensión .docx.",
+            detail="Solo se admiten documentos CR-03 con extensión .doc o .docx.",
         )
+
     content = await document.read(MAX_DOCX_BYTES + 1)
     await document.close()
+    if len(content) > MAX_DOCX_BYTES:
+        raise HTTPException(
+            status_code=status.HTTP_413_REQUEST_ENTITY_TOO_LARGE,
+            detail="El documento supera el tamaño máximo permitido de 10 MB.",
+        )
+
     try:
+        if extension == "doc":
+            # Convierto el formato heredado fuera del bucle ASGI y con un perfil temporal aislado.
+            content = await run_in_threadpool(convert_legacy_doc_to_docx, content)
         return parse_cr03_document(content)
-    except ValueError as error:
+    except LibreOfficeUnavailableError as error:
+        raise HTTPException(
+            status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+            detail=str(error),
+        ) from error
+    except (LegacyDocConversionError, ValueError) as error:
         raise HTTPException(
             status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
             detail=str(error),
