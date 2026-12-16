@@ -61,6 +61,30 @@ function selectDocx() {
 }
 
 describe("Importación CR-03 (INF-01)", () => {
+
+  it("acepta un documento CR-03 heredado .doc y lo envía al analizador local", async () => {
+    const user = userEvent.setup();
+    let uploadedFileName = "";
+    server.use(
+      emptyDrafts,
+      emptyRegistered,
+      http.post(`${api}/api/reports/import/preview`, async ({ request }) => {
+        const form = await request.formData();
+        uploadedFileName = (form.get("document") as File).name;
+        return HttpResponse.json(makePreview());
+      }),
+    );
+
+    render(<ReportImport />);
+    const fileInput = screen.getByLabelText("Documento CR-03 (.doc o .docx)") as HTMLInputElement;
+    expect(fileInput.accept).toContain(".doc");
+    await user.upload(fileInput, new File(["DOC de prueba"], "informe.doc", { type: "application/msword" }));
+    await user.click(screen.getByRole("button", { name: "Analizar documento" }));
+
+    expect(await screen.findByRole("heading", { name: "Actividad inicial" })).toBeTruthy();
+    expect(uploadedFileName).toBe("informe.doc");
+  });
+
   it("acepta el documento mediante arrastre y muestra el estado activo de la zona", async () => {
     server.use(emptyDrafts, emptyRegistered);
     const { container } = render(<ReportImport />);
@@ -95,7 +119,7 @@ describe("Importación CR-03 (INF-01)", () => {
     );
 
     render(<ReportImport />);
-    await user.upload(screen.getByLabelText("Documento CR-03 (.docx)"), selectDocx());
+    await user.upload(screen.getByLabelText("Documento CR-03 (.doc o .docx)"), selectDocx());
     await user.click(screen.getByRole("button", { name: "Analizar documento" }));
 
     expect(await screen.findByRole("heading", { name: "Actividad inicial" })).toBeTruthy();
@@ -123,7 +147,7 @@ describe("Importación CR-03 (INF-01)", () => {
     );
 
     render(<ReportImport />);
-    await user.upload(screen.getByLabelText("Documento CR-03 (.docx)"), selectDocx());
+    await user.upload(screen.getByLabelText("Documento CR-03 (.doc o .docx)"), selectDocx());
     await user.click(screen.getByRole("button", { name: "Analizar documento" }));
 
     expect(await screen.findByText("32 profesores")).toBeTruthy();
@@ -153,7 +177,7 @@ describe("Importación CR-03 (INF-01)", () => {
     );
 
     render(<ReportImport />);
-    await user.upload(screen.getByLabelText("Documento CR-03 (.docx)"), selectDocx());
+    await user.upload(screen.getByLabelText("Documento CR-03 (.doc o .docx)"), selectDocx());
     await user.click(screen.getByRole("button", { name: "Analizar documento" }));
     await screen.findByRole("heading", { name: "Actividad inicial" });
 
@@ -180,7 +204,7 @@ describe("Importación CR-03 (INF-01)", () => {
     );
 
     render(<ReportImport />);
-    await user.upload(screen.getByLabelText("Documento CR-03 (.docx)"), selectDocx());
+    await user.upload(screen.getByLabelText("Documento CR-03 (.doc o .docx)"), selectDocx());
     await user.click(screen.getByRole("button", { name: "Analizar documento" }));
 
     expect((await screen.findByRole("alert")).textContent).toContain(
@@ -264,7 +288,7 @@ describe("Protección de la revisión activa", () => {
       http.post(`${api}/api/reports/import/preview`, () => HttpResponse.json(makePreview())),
     );
     render(<ReportImport />);
-    const fileInput = screen.getByLabelText("Documento CR-03 (.docx)") as HTMLInputElement;
+    const fileInput = screen.getByLabelText("Documento CR-03 (.doc o .docx)") as HTMLInputElement;
     await user.upload(fileInput, selectDocx());
     expect(fileInput.disabled).toBe(true);
     expect(screen.getByRole("button", { name: "Quitar archivo" })).toBeTruthy();
@@ -281,7 +305,7 @@ describe("Selección de documento", () => {
     const user = userEvent.setup();
     server.use(emptyDrafts, emptyRegistered);
     render(<ReportImport />);
-    const fileInput = screen.getByLabelText("Documento CR-03 (.docx)") as HTMLInputElement;
+    const fileInput = screen.getByLabelText("Documento CR-03 (.doc o .docx)") as HTMLInputElement;
     await user.upload(fileInput, selectDocx());
     expect(fileInput.disabled).toBe(true);
     await user.click(screen.getByRole("button", { name: "Quitar archivo" }));
