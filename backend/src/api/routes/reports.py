@@ -1,20 +1,161 @@
-"""Expongo la importación CR-03 y la creación de borradores revisados."""
+"""Expongo la importación CR-03 y la gestión segura de informes pendientes y registrados."""
 
 from typing import Annotated
 
 from fastapi import APIRouter, Depends, File, HTTPException, UploadFile, status
-from sqlalchemy import select
-from sqlalchemy.orm import Session
+from sqlalchemy import delete, func, select
+from sqlalchemy.orm import Session, selectinload
 
 from backend.src.api.dependencies import get_db_session, require_authenticated_user
 from backend.src.api.schemas.report_import_schema import ReportDraftInput
-from backend.src.models import Report, ReportApproval, ReportPerson, User
+from backend.src.models import (
+    Book, Folio, FolioEntry, FolioSlot, Report, ReportApproval,
+    ReportPerson, User, Volume,
+)
 from backend.src.services.docx_import_service import (
     MAX_DOCX_BYTES,
     parse_cr03_document,
 )
 
 router = APIRouter(prefix="/api/reports", tags=["reports"])
+
+
+def _decimal_text(value) -> str | None:
+    """Represento los valores numéricos sin ceros decimales que no aportan información."""
+    return format(value.normalize(), "f") if value is not None else None
+
+
+def _load_people(session: Session, report_id: int) -> list[ReportPerson]:
+    """Recupero las personas de un informe en el orden lógico que se revisó."""
+    return session.scalars(
+        select(ReportPerson)
+        .where(ReportPerson.report_id == report_id)
+        .order_by(ReportPerson.sequence_number, ReportPerson.id)
+    ).all()
+
+
+def _serialize_review(report: Report, people: list[ReportPerson]) -> dict:
+    """Construyo una vista explícita del informe sin serializar modelos ORM."""
+    professors = [person for person in people if person.person_type == "PROFESSOR"]
+    students = [person for person in people if person.person_type == "STUDENT"]
+    approval = report.approval
+    return {
+        "format": "CR-03",
+        "data": {
+            "report": {
+                "academic_year": report.academic_year,
+                "activity_type": report.activity_type,
+                "title": report.title,
+                "executing_cems": report.executing_cems,
+                "venue": report.venue,
+                "execution_level": report.execution_level,
+                "teaching_hours": _decimal_text(report.teaching_hours),
+                "start_date": report.start_date.isoformat() if report.start_date else None,
+                "end_date": report.end_date.isoformat() if report.end_date else None,
+                "student_credits": _decimal_text(report.student_credits),
+                "ruling": report.ruling,
+                "participants_count": len(students),
+            },
+            "professors": [
+                {
+                    "table_number": index,
+                    "full_name": person.full_name,
+                    "identity_card": person.identity_card,
+                    "teaching_hours": _decimal_text(person.teaching_hours),
+                    "credits_awarded": _decimal_text(person.credits_awarded),
+                }
+                for index, person in enumerate(professors, start=1)
+            ],
+            "students": [
+                {
+                    "table_number": index,
+                    "full_name": person.full_name,
+                    "identity_card": person.identity_card,
+                    "origin": person.origin,
+                    "grade": person.grade,
+                    "specialty": person.specialty,
+                }
+                for index, person in enumerate(students, start=1)
+            ],
+            "approval": {
+                "vice_director_name": approval.vice_director_name if approval else None,
+                "coordinator_name": professors[0].full_name if professors else None,
+            },
+        },
+        "warnings": [],
+    }
+
+
+def _list_report_summaries(session: Session, report_status: str) -> list[dict]:
+    """Genero resúmenes compactos sin exponer carnés ni datos personales."""
+    reports = session.scalars(
+        select(Report)
+        .options(selectinload(Report.book))
+        .where(Report.status == report_status)
+        .order_by(
+            Report.registered_at.desc().nullslast(),
+            Report.created_at.desc(),
+            Report.id.desc(),
+        )
+    ).all()
+    if not reports:
+        return []
+
+    report_ids = [report.id for report in reports]
+    counts: dict[int, dict[str, int]] = {}
+    for report_id, person_type, total in session.execute(
+        select(
+            ReportPerson.report_id,
+            ReportPerson.person_type,
+            func.count(ReportPerson.id),
+        )
+        .where(ReportPerson.report_id.in_(report_ids))
+        .group_by(ReportPerson.report_id, ReportPerson.person_type)
+    ):
+        counts.setdefault(report_id, {"professors": 0, "students": 0})
+        key = "professors" if person_type == "PROFESSOR" else "students"
+        counts[report_id][key] = int(total)
+
+    result = []
+    for report in reports:
+        summary = counts.get(report.id, {"professors": 0, "students": 0})
+        item = {
+            "id": report.id,
+            "title": report.title,
+            "academic_year": report.academic_year,
+            "status": report.status,
+            "professors_count": summary["professors"],
+            "students_count": summary["students"],
+            "created_at": report.created_at.isoformat(),
+            "registered_at": report.registered_at.isoformat() if report.registered_at else None,
+            "book_year": report.book.year if report.book else None,
+            "first_position": None,
+            "last_position": None,
+        }
+        if report_status == "REGISTERED":
+            assignments = session.execute(
+                select(FolioEntry, FolioSlot, Folio, Volume)
+                .join(FolioSlot, FolioEntry.folio_slot_id == FolioSlot.id)
+                .join(Folio, FolioSlot.folio_id == Folio.id)
+                .join(Volume, Folio.volume_id == Volume.id)
+                .where(FolioEntry.report_id == report.id)
+                .order_by(Volume.volume_number, Folio.folio_number, FolioSlot.slot_number)
+            ).all()
+            if assignments:
+                first = assignments[0]
+                last = assignments[-1]
+                item["first_position"] = {
+                    "volume": first[3].volume_number,
+                    "folio": first[2].folio_number,
+                    "position": first[1].slot_number,
+                }
+                item["last_position"] = {
+                    "volume": last[3].volume_number,
+                    "folio": last[2].folio_number,
+                    "position": last[1].slot_number,
+                }
+        result.append(item)
+    return result
 
 
 @router.post("/import/preview")
@@ -46,15 +187,8 @@ def create_report_draft(
     session: Annotated[Session, Depends(get_db_session)],
 ) -> dict:
     """Guardo un borrador corregido sin reservar libro, folio ni posiciones."""
-    if (
-        payload.start_date is not None
-        and payload.end_date is not None
-        and payload.end_date < payload.start_date
-    ):
-        raise HTTPException(
-            status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
-            detail="La fecha de terminación no puede ser anterior a la fecha de inicio.",
-        )
+    if payload.start_date is not None and payload.end_date is not None and payload.end_date < payload.start_date:
+        raise HTTPException(status_code=422, detail="La fecha de terminación no puede ser anterior a la fecha de inicio.")
 
     report = Report(
         academic_year=payload.academic_year,
@@ -73,44 +207,32 @@ def create_report_draft(
     try:
         session.add(report)
         session.flush()
-
         sequence_number = 1
         for professor in payload.professors:
-            session.add(
-                ReportPerson(
-                    report_id=report.id,
-                    person_type="PROFESSOR",
-                    sequence_number=sequence_number,
-                    full_name=professor.full_name,
-                    identity_card=professor.identity_card,
-                    teaching_hours=professor.teaching_hours,
-                    credits_awarded=professor.credits_awarded,
-                )
-            )
+            session.add(ReportPerson(
+                report_id=report.id,
+                person_type="PROFESSOR",
+                sequence_number=sequence_number,
+                full_name=professor.full_name,
+                identity_card=professor.identity_card,
+                teaching_hours=professor.teaching_hours,
+                credits_awarded=professor.credits_awarded,
+            ))
             sequence_number += 1
-
         for student in payload.students:
-            session.add(
-                ReportPerson(
-                    report_id=report.id,
-                    person_type="STUDENT",
-                    sequence_number=sequence_number,
-                    full_name=student.full_name,
-                    identity_card=student.identity_card,
-                    origin=student.origin,
-                    grade=student.grade,
-                    specialty=student.specialty,
-                )
-            )
+            session.add(ReportPerson(
+                report_id=report.id,
+                person_type="STUDENT",
+                sequence_number=sequence_number,
+                full_name=student.full_name,
+                identity_card=student.identity_card,
+                origin=student.origin,
+                grade=student.grade,
+                specialty=student.specialty,
+            ))
             sequence_number += 1
-
         if payload.vice_director_name:
-            session.add(
-                ReportApproval(
-                    report_id=report.id,
-                    vice_director_name=payload.vice_director_name,
-                )
-            )
+            session.add(ReportApproval(report_id=report.id, vice_director_name=payload.vice_director_name))
         session.commit()
     except Exception:
         session.rollback()
@@ -131,27 +253,17 @@ def list_report_drafts(
     _user: Annotated[User, Depends(require_authenticated_user)],
     session: Annotated[Session, Depends(get_db_session)],
 ) -> list[dict]:
-    """Enumero los borradores para que el usuario pueda continuar su revisión."""
-    reports = session.scalars(
-        select(Report)
-        .where(Report.status == "DRAFT")
-        .order_by(Report.created_at.desc(), Report.id.desc())
-    ).all()
-    result = []
-    for report in reports:
-        people = session.scalars(
-            select(ReportPerson).where(ReportPerson.report_id == report.id)
-        ).all()
-        result.append({
-            "id": report.id,
-            "title": report.title,
-            "academic_year": report.academic_year,
-            "status": report.status,
-            "professors_count": sum(p.person_type == "PROFESSOR" for p in people),
-            "students_count": sum(p.person_type == "STUDENT" for p in people),
-            "created_at": report.created_at.isoformat(),
-        })
-    return result
+    """Enumero los informes pendientes que todavía no tienen asignaciones físicas."""
+    return _list_report_summaries(session, "DRAFT")
+
+
+@router.get("/registered")
+def list_registered_reports(
+    _user: Annotated[User, Depends(require_authenticated_user)],
+    session: Annotated[Session, Depends(get_db_session)],
+) -> list[dict]:
+    """Enumero los informes registrados y su ubicación física inicial y final."""
+    return _list_report_summaries(session, "REGISTERED")
 
 
 @router.get("/drafts/{report_id}")
@@ -163,65 +275,51 @@ def read_report_draft(
     """Recupero un borrador completo para continuar su revisión."""
     report = session.get(Report, report_id)
     if report is None or report.status != "DRAFT":
-        raise HTTPException(
-            status_code=status.HTTP_404_NOT_FOUND,
-            detail="No existe el borrador indicado.",
-        )
+        raise HTTPException(status_code=404, detail="No existe el borrador indicado.")
+    return _serialize_review(report, _load_people(session, report.id))
 
-    people = session.scalars(
-        select(ReportPerson)
-        .where(ReportPerson.report_id == report.id)
-        .order_by(ReportPerson.sequence_number, ReportPerson.id)
-    ).all()
-    professors = [person for person in people if person.person_type == "PROFESSOR"]
-    students = [person for person in people if person.person_type == "STUDENT"]
-    approval = report.approval
 
-    return {
-        "format": "CR-03",
-        "data": {
-            "report": {
-                "academic_year": report.academic_year,
-                "activity_type": report.activity_type,
-                "title": report.title,
-                "executing_cems": report.executing_cems,
-                "venue": report.venue,
-                "execution_level": report.execution_level,
-                "teaching_hours": str(report.teaching_hours) if report.teaching_hours is not None else None,
-                "start_date": report.start_date.isoformat() if report.start_date else None,
-                "end_date": report.end_date.isoformat() if report.end_date else None,
-                "student_credits": str(report.student_credits) if report.student_credits is not None else None,
-                "ruling": report.ruling,
-                "participants_count": len(students),
-            },
-            "professors": [
-                {
-                    "table_number": index,
-                    "full_name": person.full_name,
-                    "identity_card": person.identity_card,
-                    "teaching_hours": str(person.teaching_hours) if person.teaching_hours is not None else None,
-                    "credits_awarded": str(person.credits_awarded) if person.credits_awarded is not None else None,
-                }
-                for index, person in enumerate(professors, start=1)
-            ],
-            "students": [
-                {
-                    "table_number": index,
-                    "full_name": person.full_name,
-                    "identity_card": person.identity_card,
-                    "origin": person.origin,
-                    "grade": person.grade,
-                    "specialty": person.specialty,
-                }
-                for index, person in enumerate(students, start=1)
-            ],
-            "approval": {
-                "vice_director_name": approval.vice_director_name if approval else None,
-                "coordinator_name": professors[0].full_name if professors else None,
-            },
-        },
-        "warnings": [],
+@router.get("/registered/{report_id}")
+def read_registered_report(
+    report_id: int,
+    _user: Annotated[User, Depends(require_authenticated_user)],
+    session: Annotated[Session, Depends(get_db_session)],
+) -> dict:
+    """Devuelvo un informe registrado en modo consulta con sus ubicaciones físicas."""
+    report = session.scalar(
+        select(Report)
+        .options(selectinload(Report.book))
+        .where(Report.id == report_id, Report.status == "REGISTERED")
+    )
+    if report is None:
+        raise HTTPException(status_code=404, detail="No existe el informe registrado indicado.")
+    result = _serialize_review(report, _load_people(session, report.id))
+    result["registered"] = {
+        "registered_at": report.registered_at.isoformat() if report.registered_at else None,
+        "book_year": report.book.year if report.book else None,
     }
+    result["physical_assignments"] = []
+    assignments = session.execute(
+        select(FolioEntry, ReportPerson, FolioSlot, Folio, Volume)
+        .join(ReportPerson, FolioEntry.report_person_id == ReportPerson.id)
+        .join(FolioSlot, FolioEntry.folio_slot_id == FolioSlot.id)
+        .join(Folio, FolioSlot.folio_id == Folio.id)
+        .join(Volume, Folio.volume_id == Volume.id)
+        .where(FolioEntry.report_id == report.id)
+        .order_by(Volume.volume_number, Folio.folio_number, FolioSlot.slot_number)
+    ).all()
+    result["physical_assignments"] = [
+        {
+            "person_name": person.full_name,
+            "person_type": person.person_type,
+            "sequence_number": person.sequence_number,
+            "volume_number": volume.volume_number,
+            "folio_number": folio.folio_number,
+            "position_number": slot.slot_number,
+        }
+        for _entry, person, slot, folio, volume in assignments
+    ]
+    return result
 
 
 @router.put("/drafts/{report_id}")
@@ -234,27 +332,13 @@ def update_report_draft(
     """Actualizo un borrador sin modificar el registro físico."""
     report = session.get(Report, report_id)
     if report is None:
-        raise HTTPException(
-            status_code=status.HTTP_404_NOT_FOUND,
-            detail="No existe el borrador indicado.",
-        )
+        raise HTTPException(status_code=404, detail="No existe el borrador indicado.")
     if report.status != "DRAFT":
-        raise HTTPException(
-            status_code=status.HTTP_409_CONFLICT,
-            detail="Solo se pueden modificar informes en estado DRAFT.",
-        )
-    if (
-        payload.start_date is not None
-        and payload.end_date is not None
-        and payload.end_date < payload.start_date
-    ):
-        raise HTTPException(
-            status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
-            detail="La fecha de terminación no puede ser anterior a la fecha de inicio.",
-        )
+        raise HTTPException(status_code=409, detail="Solo se pueden modificar informes en estado DRAFT.")
+    if payload.start_date is not None and payload.end_date is not None and payload.end_date < payload.start_date:
+        raise HTTPException(status_code=422, detail="La fecha de terminación no puede ser anterior a la fecha de inicio.")
 
     try:
-        # Actualizo los datos generales sin asociar todavía un libro físico.
         for field_name in (
             "academic_year", "activity_type", "title", "executing_cems",
             "venue", "execution_level", "teaching_hours", "start_date",
@@ -262,7 +346,6 @@ def update_report_draft(
         ):
             setattr(report, field_name, getattr(payload, field_name))
 
-        # Reemplazo la lista completa únicamente mientras el informe es borrador.
         existing_people = session.scalars(
             select(ReportPerson).where(ReportPerson.report_id == report.id)
         ).all()
@@ -272,37 +355,23 @@ def update_report_draft(
 
         sequence_number = 1
         for professor in payload.professors:
-            session.add(
-                ReportPerson(
-                    report_id=report.id,
-                    person_type="PROFESSOR",
-                    sequence_number=sequence_number,
-                    full_name=professor.full_name,
-                    identity_card=professor.identity_card,
-                    teaching_hours=professor.teaching_hours,
-                    credits_awarded=professor.credits_awarded,
-                )
-            )
+            session.add(ReportPerson(
+                report_id=report.id, person_type="PROFESSOR",
+                sequence_number=sequence_number, full_name=professor.full_name,
+                identity_card=professor.identity_card, teaching_hours=professor.teaching_hours,
+                credits_awarded=professor.credits_awarded,
+            ))
             sequence_number += 1
-
         for student in payload.students:
-            session.add(
-                ReportPerson(
-                    report_id=report.id,
-                    person_type="STUDENT",
-                    sequence_number=sequence_number,
-                    full_name=student.full_name,
-                    identity_card=student.identity_card,
-                    origin=student.origin,
-                    grade=student.grade,
-                    specialty=student.specialty,
-                )
-            )
+            session.add(ReportPerson(
+                report_id=report.id, person_type="STUDENT",
+                sequence_number=sequence_number, full_name=student.full_name,
+                identity_card=student.identity_card, origin=student.origin,
+                grade=student.grade, specialty=student.specialty,
+            ))
             sequence_number += 1
 
-        approval = session.scalar(
-            select(ReportApproval).where(ReportApproval.report_id == report.id)
-        )
+        approval = session.scalar(select(ReportApproval).where(ReportApproval.report_id == report.id))
         if payload.vice_director_name:
             if approval is None:
                 approval = ReportApproval(report_id=report.id)
@@ -310,7 +379,6 @@ def update_report_draft(
             approval.vice_director_name = payload.vice_director_name
         elif approval is not None:
             session.delete(approval)
-
         session.commit()
     except Exception:
         session.rollback()
@@ -324,3 +392,33 @@ def update_report_draft(
         "students_count": len(payload.students),
         "physical_assignments_created": 0,
     }
+
+
+@router.delete("/drafts/{report_id}")
+def delete_report_draft(
+    report_id: int,
+    _user: Annotated[User, Depends(require_authenticated_user)],
+    session: Annotated[Session, Depends(get_db_session)],
+) -> dict:
+    """Elimino únicamente borradores sin asignaciones físicas ni datos registrados."""
+    try:
+        with session.begin():
+            report = session.get(Report, report_id)
+            if report is None:
+                raise HTTPException(status_code=404, detail="No existe el informe pendiente indicado.")
+            if report.status != "DRAFT":
+                raise HTTPException(status_code=409, detail="No se puede eliminar un informe registrado.")
+            has_assignments = session.scalar(
+                select(FolioEntry.id).where(FolioEntry.report_id == report.id).limit(1)
+            )
+            if has_assignments is not None:
+                raise HTTPException(status_code=409, detail="El informe tiene asignaciones físicas y no se puede eliminar.")
+            session.execute(delete(ReportApproval).where(ReportApproval.report_id == report.id))
+            session.execute(delete(ReportPerson).where(ReportPerson.report_id == report.id))
+            session.delete(report)
+    except HTTPException:
+        raise
+    except Exception:
+        session.rollback()
+        raise
+    return {"id": report_id, "deleted": True}
