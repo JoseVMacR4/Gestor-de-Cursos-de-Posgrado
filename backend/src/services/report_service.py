@@ -1,6 +1,7 @@
 """Gestiono el registro definitivo y la asignación física de informes."""
 
 from datetime import datetime, timezone
+from decimal import Decimal
 
 from sqlalchemy import select, text
 from sqlalchemy.orm import Session
@@ -44,8 +45,12 @@ def _validate_report(report: Report, persons: list[ReportPerson]) -> None:
         raise ValueError("El informe debe estar asociado a un libro.")
     if report.teaching_hours is None:
         raise ValueError("El campo 'teaching_hours' es obligatorio.")
-    if report.student_credits is None:
-        raise ValueError("El campo 'student_credits' es obligatorio.")
+    if report.teaching_hours < 0:
+        raise ValueError("Las horas totales no pueden ser negativas.")
+
+    # Recalculo los créditos en el servicio definitivo, incluso si el borrador
+    # fue creado por una ruta distinta de la pantalla de importación.
+    report.student_credits = Decimal(int(report.teaching_hours // Decimal("30")))
     if report.start_date is None or report.end_date is None:
         raise ValueError("Las fechas de inicio y terminación son obligatorias.")
     if report.end_date < report.start_date:
@@ -78,8 +83,10 @@ def _validate_report(report: Report, persons: list[ReportPerson]) -> None:
         if person.person_type == "PROFESSOR":
             if person.teaching_hours is None:
                 raise ValueError("Cada profesor debe tener sus horas impartidas.")
-            if person.credits_awarded is None:
-                raise ValueError("Cada profesor debe tener sus créditos otorgados.")
+            if person.teaching_hours < 0:
+                raise ValueError("Las horas impartidas por un profesor no pueden ser negativas.")
+            # Cada profesor completa sus créditos con bloques de treinta horas.
+            person.credits_awarded = Decimal(int(person.teaching_hours // Decimal("30")))
         else:
             _require_text(person.origin, "origin")
             _require_text(person.grade, "grade")
