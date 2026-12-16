@@ -139,10 +139,13 @@ describe("Importación CR-03 (INF-01)", () => {
     expect(screen.getByLabelText("Nombres y apellidos del cursista 26")).toBeTruthy();
   });
 
-  it("impide guardar si faltan datos obligatorios de una persona", async () => {
+  it("marca el carné incorrecto y retira el error y la observación al corregirlo", async () => {
     const user = userEvent.setup();
     const preview = makePreview();
     preview.data.professors[0].identity_card = "";
+    preview.warnings = [
+      "El carné de identidad de la fila 1 de profesores debe contener exactamente 11 dígitos.",
+    ];
     server.use(
       emptyDrafts,
       emptyRegistered,
@@ -153,11 +156,17 @@ describe("Importación CR-03 (INF-01)", () => {
     await user.upload(screen.getByLabelText("Documento CR-03 (.docx)"), selectDocx());
     await user.click(screen.getByRole("button", { name: "Analizar documento" }));
     await screen.findByRole("heading", { name: "Actividad inicial" });
-    await user.click(screen.getByRole("button", { name: "Guardar como pendiente" }));
 
-    expect(document.querySelector(".report-validation-summary")?.textContent).toContain(
-      "El carné del profesor 1 debe contener exactamente 11 dígitos.",
+    const identityInput = screen.getByLabelText("Carné de identidad del profesor 1");
+    expect(identityInput.className).toContain("report-input-invalid");
+    expect(document.querySelector(".report-import-observations")?.textContent).toContain(
+      "exactamente 11 dígitos",
     );
+
+    await user.type(identityInput, "00000000001");
+    expect(identityInput.className).not.toContain("report-input-invalid");
+    expect(document.querySelector(".report-validation-summary")).toBeNull();
+    expect(document.querySelector(".report-import-observations")).toBeNull();
   });
 
   it("muestra el error devuelto por la API cuando el DOCX no es compatible", async () => {
