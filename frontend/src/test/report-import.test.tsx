@@ -237,7 +237,9 @@ describe("Importación CR-03 (INF-01)", () => {
     await user.click(screen.getByRole("button", { name: "Analizar documento" }));
 
     const startDate = await screen.findByLabelText("Fecha de inicio") as HTMLInputElement;
-    expect(startDate.max).toBe(new Date().toLocaleDateString("en-CA"));
+    const today = new Date();
+    const expectedMaximum = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, "0")}-${String(today.getDate()).padStart(2, "0")}`;
+    expect(startDate.max).toBe(expectedMaximum);
     expect(await screen.findByText("La fecha de inicio no puede ser posterior al día de hoy.")).toBeTruthy();
   });
 
