@@ -484,8 +484,8 @@ def test_invalid_identity_card_is_kept_as_pending_correction(tmp_path):
         client.__exit__(None, None, None)
 
 
-def test_server_calculates_credits_from_hours(tmp_path):
-    """El servidor calcula los créditos aunque el cliente envíe otros valores."""
+def test_server_calculates_activity_credits_and_preserves_professor_credits(tmp_path):
+    """El servidor calcula créditos generales y conserva los créditos declarados del profesor."""
     app, client = authenticated_client(tmp_path)
     try:
         response = client.post("/api/reports/drafts", json={
@@ -504,7 +504,7 @@ def test_server_calculates_credits_from_hours(tmp_path):
             report = session.get(Report, response.json()["id"])
             person = session.scalar(select(ReportPerson).where(ReportPerson.report_id == report.id))
             assert Decimal(str(report.student_credits)) == Decimal("1")
-            assert Decimal(str(person.credits_awarded)) == Decimal("1")
+            assert Decimal(str(person.credits_awarded)) == Decimal("9")
     finally:
         client.__exit__(None, None, None)
 
