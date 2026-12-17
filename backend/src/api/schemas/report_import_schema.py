@@ -51,10 +51,12 @@ class ReportDraftInput(BaseModel):
     @field_validator("academic_year")
     @classmethod
     def validate_academic_year(cls, value: str | None) -> str | None:
-        """Solo acepto dos años consecutivos en formato AAAA-AAAA."""
+        """Acepto un año de cuatro cifras o un intervalo de dos años consecutivos."""
         if value is None or value == "":
             return value
-        match = re.fullmatch("[0-9]{4}-[0-9]{4}", value)
+        if re.fullmatch(r"[0-9]{4}", value):
+            return value
+        match = re.fullmatch(r"[0-9]{4}-[0-9]{4}", value)
         if not match or int(value.split("-")[1]) != int(value.split("-")[0]) + 1:
-            raise ValueError("El curso académico debe tener el formato AAAA-AAAA y corresponder a dos años consecutivos, por ejemplo 2025-2026.")
+            raise ValueError("El curso académico debe contener un año de cuatro cifras o dos años consecutivos separados por un guion.")
         return value
