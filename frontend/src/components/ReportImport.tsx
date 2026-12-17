@@ -79,7 +79,8 @@ const FIELD_LABELS: Record<string,string> = {academic_year:"curso académico",ac
 function translateFieldNames(message:string):string{let result=message;for(const [key,label] of Object.entries(FIELD_LABELS))result=result.replaceAll(key,label);return result;}
 function calculateCredits(hours:string|null):string|null{if(!hours?.trim())return null;const value=Number(hours.replace(",", "."));return Number.isFinite(value)&&value>=0?String(Math.floor(value/30)):null;}
 function isValidAcademicYear(value:string|null):boolean{const normalized=value?.trim()??"";if(/^\d{4}$/.test(normalized))return true;const parts=normalized.split("-");return Boolean(parts.length===2&&/^\d{4}$/.test(parts[0])&&/^\d{4}$/.test(parts[1])&&Number(parts[1])===Number(parts[0])+1);}
-function todayIsoDate():string{const date=new Date();return [date.getFullYear(),String(date.getMonth()+1).padStart(2,"0"),String(date.getDate()).padStart(2,"0")].join("-");}\nfunction yesterdayIsoDate():string{const date=new Date();date.setDate(date.getDate()-1);return [date.getFullYear(),String(date.getMonth()+1).padStart(2,"0"),String(date.getDate()).padStart(2,"0")].join("-");}
+function todayIsoDate():string{const date=new Date();return [date.getFullYear(),String(date.getMonth()+1).padStart(2,"0"),String(date.getDate()).padStart(2,"0")].join("-");}
+function yesterdayIsoDate():string{const date=new Date();date.setDate(date.getDate()-1);return [date.getFullYear(),String(date.getMonth()+1).padStart(2,"0"),String(date.getDate()).padStart(2,"0")].join("-");}
 function sanitizeNumericInput(value:string,allowDecimal=true):string{const cleaned=value.replace(allowDecimal?/[^0-9.,]/g:/[^0-9]/g,"");if(!allowDecimal)return cleaned;const separator=cleaned.search(/[.,]/);return separator<0?cleaned:cleaned.slice(0,separator+1)+cleaned.slice(separator+1).replace(/[.,]/g,"");}
 
 const PAGE_SIZE = 25;
