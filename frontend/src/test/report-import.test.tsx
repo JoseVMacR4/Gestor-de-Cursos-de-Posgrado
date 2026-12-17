@@ -240,7 +240,7 @@ describe("Importación CR-03 (INF-01)", () => {
     const today = new Date();
     const expectedMaximum = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, "0")}-${String(today.getDate()).padStart(2, "0")}`;
     expect(startDate.max).toBe(expectedMaximum);
-    expect(await screen.findByText("La fecha de inicio no puede ser posterior al día de hoy.")).toBeTruthy();
+    expect(await screen.findAllByText("La fecha de inicio no puede ser posterior al día de hoy.")).toHaveLength(2);
   });
 
   it("muestra el error devuelto por la API cuando el DOCX no es compatible", async () => {
