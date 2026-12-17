@@ -14,6 +14,7 @@ def test_calculate_credits_for_each_complete_thirty_hours():
 
 def test_academic_year_accepts_one_year_or_two_consecutive_years():
     assert is_valid_academic_year("2025")
+    assert is_valid_academic_year("2025")
     assert is_valid_academic_year("2025-2026")
     assert not is_valid_academic_year("2025-2027")
     assert not is_valid_academic_year("Curso 2025-2026")
