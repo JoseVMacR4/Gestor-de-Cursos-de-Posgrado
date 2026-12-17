@@ -3,8 +3,10 @@
 ## [2026-12-17] — Correcciones de edición y registro en INF-01
 
 - Los borradores pueden guardarse aunque falten profesores o campos obligatorios; el listado muestra cuántas correcciones faltan.
-- Los créditos de cursistas y profesores se conservan desde el CR-03, son editables y ya no se recalculan a partir de las horas.
-- Se conserva el número de participantes declarado y se valida contra las filas reales de cursistas antes del registro.
+- Los créditos de cursistas y profesores se calculan automáticamente: un crédito por cada 30 horas completas; los campos son de solo lectura.
+- El número de participantes se calcula contando las filas reales de cursistas.
+- Se valida el curso académico con el formato AAAA-AAAA y dos años consecutivos.
+- Los mensajes de validación traducen los nombres internos de los campos a etiquetas en español.
 - Las notas solo admiten 3, 4 o 5.
 - Se incorpora la acción Registrar, conectada con el servicio transaccional de asignación física al Libro vigente.
 - Las tres acciones del editor tienen el mismo tamaño y distribución.

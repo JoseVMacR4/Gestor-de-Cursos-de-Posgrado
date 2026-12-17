@@ -142,7 +142,7 @@ Permite cargar un documento CR-03 oficial en formato `.docx` o en el formato her
 8. Pulsa **Guardar como pendiente** para conservar el informe aunque todavía falten datos o correcciones. El pendiente mostrará en el listado cuántas correcciones quedan.
 9. Cuando todos los datos estén completos y válidos, pulsa **Registrar** para asignar el informe al Libro del año vigente y crear sus ubicaciones físicas.
 
-Los créditos generales y los créditos de cada profesor se cargan desde el CR-03 y pueden corregirse en la pantalla. El número de participantes conserva el valor declarado en el documento; debe coincidir con la cantidad de cursistas antes de registrar. No se impone un máximo de 30 filas. Los números de Libro y Folio impresos no se importan como asignaciones físicas.
+Los créditos generales y los de cada profesor se calculan automáticamente a partir de las horas; no se pueden editar. El número de participantes se calcula contando las filas reales de cursistas. No se impone un máximo de 30 filas. Los números de Libro y Folio impresos no se importan como asignaciones físicas.
 
 ### Revisar y editar un pendiente
 
@@ -155,7 +155,7 @@ Los créditos generales y los créditos de cada profesor se cargan desde el CR-0
 
 Al abrir un informe, la aplicación cambia a una vista exclusiva de trabajo: oculta la navegación principal, el resumen, el importador y los listados. Así puedes concentrarte en revisar y editar el documento sin abrir otro informe por accidente.
 
-Para regresar al listado y al importador, utiliza **Salir de revisión** o **Cerrar informe** desde el encabezado. Si existen cambios sin guardar, la aplicación solicitará confirmación antes de descartarlos. Si existen cambios sin guardar, la aplicación solicitará confirmación antes de descartarlos.
+Para regresar al listado y al importador, utiliza **Salir de revisión** o **Cerrar informe** desde el encabezado. Si existen cambios sin guardar, la aplicación solicitará confirmación antes de descartarlos.
 
 ### Eliminar un pendiente
 
@@ -187,7 +187,8 @@ Los carnés de identidad deben tener exactamente 11 dígitos. Se almacenan como 
 - Debe existir al menos un profesor principal.
 - Cada profesor y cursista debe tener un carné válido de 11 dígitos.
 - El número de participantes se calcula contando los cursistas.
-- Los créditos se calculan automáticamente a partir de las horas.
+- Los créditos se calculan automáticamente a razón de un crédito por cada 30 horas completas.
+- El curso académico debe tener el formato AAAA-AAAA y representar dos años consecutivos, por ejemplo 2025-2026.
 - Los borradores no tienen libro, tomo, folio ni posiciones físicas asignadas.
 - Un informe registrado no se puede eliminar ni devolver al estado pendiente.
 
