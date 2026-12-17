@@ -2403,7 +2403,9 @@ button:disabled,
   align-items: center; justify-content: center; padding: 0.75rem 1rem;
   text-align: center; white-space: normal;
 }
-.report-editor-actions .report-exit-button { align-self: stretch; }
+.report-editor-actions .report-exit-button {
+  align-self: stretch; font: inherit; line-height: 1.2; border: 0;
+}
 .report-editor-actions button:disabled { cursor: not-allowed; }
 .report-corrections-pending, .report-corrections-clear {
   display: inline-flex; align-items: center; width: fit-content; margin-top: 0.3rem;

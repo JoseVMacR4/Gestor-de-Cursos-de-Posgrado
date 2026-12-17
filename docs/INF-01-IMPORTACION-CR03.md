@@ -68,8 +68,9 @@ Se extraen número de fila, nombres y apellidos, carné, procedencia, nota y esp
 - Participantes: el valor declarado debe ser un entero no negativo y coincidir con la cantidad de cursistas.
 - Notas: únicamente se admiten los valores 3, 4 y 5.
 - Fechas: formato ISO interno y fecha de terminación no anterior a la de inicio.
-- Un pendiente puede guardarse sin profesor o con campos incompletos; la obligatoriedad se aplica al registrar.
-- Antes de registrar se exige al menos un profesor y que las filas de profesores y cursistas tengan sus datos obligatorios completos.
+- Para guardar como pendiente se exige al menos un profesor, un cursista y todos los datos generales de la parte superior; los campos individuales de las filas pueden quedar pendientes de corrección.
+- El análisis del documento se rechaza si no se detecta al menos un profesor y un cursista con datos; las filas vacías de la plantilla no se convierten en personas.
+- Antes de registrar se exige que las filas de profesores y cursistas tengan sus datos obligatorios completos.
 - Los errores asociados a campos se muestran en el resumen superior y los controles afectados se marcan en rojo. La marca se retira cuando el dato pasa la validación.
 - El parser conserva advertencias de extracción como observaciones separadas de la validación editable.
 
@@ -86,7 +87,7 @@ Se extraen número de fila, nombres y apellidos, carné, procedencia, nota y esp
 2. La API valida extensión y tamaño (máximo 10 MB).
 3. Si el archivo es `.doc`, el backend lo convierte en un directorio temporal aislado, usando un perfil exclusivo y un tiempo máximo de conversión; después analiza el DOCX resultante. Si falta LibreOffice, la API informa que se necesita instalarlo localmente.
 4. El usuario revisa los datos importados y corrige lo necesario. No se impone un máximo de 30 profesores o cursistas; las relaciones se muestran en páginas de hasta 25 filas.
-5. **Guardar como pendiente** conserva los datos aunque falten correcciones y no crea asignaciones físicas.
+5. **Guardar como pendiente** exige los datos generales y al menos un profesor y un cursista; permite conservar filas de personas con campos por corregir y no crea asignaciones físicas.
 6. El listado de pendientes muestra la cantidad de correcciones que faltan en cada informe.
 7. Al continuar la revisión se pueden editar los datos generales, los créditos declarados y los créditos de cada profesor.
 8. **Registrar** solo está disponible como acción cuando no quedan correcciones. El backend vuelve a validar los datos, asocia el libro del año vigente y asigna las posiciones físicas dentro de una transacción.

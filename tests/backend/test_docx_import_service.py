@@ -172,3 +172,13 @@ def test_parser_preserves_declared_participant_count_when_it_differs_from_rows()
     result = parse_cr03_document(build_cr03(student_count=1))
     assert result["data"]["report"]["participants_count"] == 31
     assert any("no coincide" in warning for warning in result["warnings"])
+
+
+def test_parser_rejects_documents_without_professors_or_students():
+    """No permito analizar un CR-03 que carezca de una de las dos relaciones."""
+    import pytest
+
+    with pytest.raises(ValueError, match="al menos un profesor"):
+        parse_cr03_document(build_cr03(professor_count=0))
+    with pytest.raises(ValueError, match="al menos un cursista"):
+        parse_cr03_document(build_cr03(student_count=0))

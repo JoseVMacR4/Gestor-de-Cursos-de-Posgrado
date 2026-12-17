@@ -142,6 +142,30 @@ describe("Importación CR-03 (INF-01)", () => {
     expect((savedPayload.value?.professors as Array<Record<string, unknown>>)[0].credits_awarded).toBe("3");
   });
 
+  it("no permite guardar como pendiente si faltan profesor, cursista o datos generales", async () => {
+    const user = userEvent.setup();
+    const preview = makePreview();
+    preview.data.professors = [];
+    preview.data.students = [];
+    preview.data.report.title = null;
+    server.use(
+      emptyDrafts,
+      emptyRegistered,
+      http.post(`${api}/api/reports/import/preview`, () => HttpResponse.json(preview)),
+    );
+
+    render(<ReportImport />);
+    await user.upload(screen.getByLabelText("Documento CR-03 (.doc o .docx)"), selectDocx());
+    await user.click(screen.getByRole("button", { name: "Analizar documento" }));
+    await screen.findByRole("heading", { name: "Actividad inicial" });
+    await user.click(screen.getByRole("button", { name: "Guardar como pendiente" }));
+
+    expect(await screen.findByRole("alert")).toBeTruthy();
+    expect(screen.getByRole("alert").textContent).toContain("al menos un profesor");
+    expect(screen.getByRole("alert").textContent).toContain("al menos un cursista");
+    expect(screen.getByRole("alert").textContent).toContain("datos generales");
+  });
+
   it("permite revisar más de 30 profesores y cursistas", async () => {
     const user = userEvent.setup();
     server.use(

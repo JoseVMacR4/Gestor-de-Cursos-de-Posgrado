@@ -223,6 +223,10 @@ def _read_people_rows(table, header_index: int, kind: str) -> tuple[list[dict], 
             continue
 
         values = cells[1:]
+        # Ignoro las filas numeradas que solo forman parte de la plantilla vacía.
+        # Una fila entra en la revisión únicamente si contiene algún dato real.
+        if not any(value and value.strip() for value in values):
+            continue
         if kind == "profesores":
             person = {
                 "table_number": int(first),
@@ -330,9 +334,9 @@ def parse_cr03_document(content: bytes) -> dict:
     warnings.extend(student_warnings)
 
     if not professors:
-        warnings.append("El informe debe incluir al menos un profesor.")
+        raise ValueError("No se puede analizar el CR-03: debe contener al menos un profesor con datos.")
     if not students:
-        warnings.append("No se identificaron cursistas en el documento.")
+        raise ValueError("No se puede analizar el CR-03: debe contener al menos un cursista con datos.")
 
     declared = general.pop("declared_participants", None)
     participants_count = None

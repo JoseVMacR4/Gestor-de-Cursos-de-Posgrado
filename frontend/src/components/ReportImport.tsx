@@ -541,6 +541,19 @@ export default function ReportImport({ onWorkingChange }: ReportImportProps) {
     setError("");
     setFeedback("");
     setValidationAttempted(true);
+    const missingGroups = [
+      ...(preview.data.professors.length === 0 ? ["al menos un profesor"] : []),
+      ...(preview.data.students.length === 0 ? ["al menos un cursista"] : []),
+    ];
+    const missingGeneralFields = validationIssues.filter((issue) => issue.path.startsWith("report."));
+    if (missingGroups.length > 0 || missingGeneralFields.length > 0) {
+      const requirements = [
+        ...missingGroups,
+        ...(missingGeneralFields.length > 0 ? ["completar los datos generales de la parte superior"] : []),
+      ];
+      setError(`No se puede guardar como pendiente. Se requiere ${requirements.join(" y ")}.`);
+      return;
+    }
     setSavingDraft(true);
     try {
       const updatingDraft = editingDraftId !== null;
@@ -929,7 +942,7 @@ export default function ReportImport({ onWorkingChange }: ReportImportProps) {
                 <button className="primary-button report-action-button report-register-button" type="button" onClick={() => void handleRegister()} disabled={savingDraft}>
                   {registering ? "Registrando..." : "Registrar"}
                 </button>
-                <button className="logout-button report-action-button report-exit-button" type="button" onClick={closeActiveReport} disabled={savingDraft}>Salir de revisión</button>
+                <button className="primary-button report-action-button report-exit-button" type="button" onClick={closeActiveReport} disabled={savingDraft}>Salir de revisión</button>
               </div>
             )}
           </form>
