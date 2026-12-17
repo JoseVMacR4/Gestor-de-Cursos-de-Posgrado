@@ -139,7 +139,7 @@ def _extract_general_fields(text: str) -> tuple[dict, list[str]]:
             warnings.append(f"Falta completar el campo general: {field_labels[field_name]}.")
 
     if values.get("academic_year") and not is_valid_academic_year(str(values["academic_year"])):
-        warnings.append("El curso académico debe tener el formato AAAA-AAAA y corresponder a dos años consecutivos, por ejemplo 2025-2026.")
+        warnings.append("El curso académico debe contener un año de cuatro cifras o dos años consecutivos separados por un guion.")
     if values.get("start_date") and values.get("end_date"):
         if values["end_date"] < values["start_date"]:
             warnings.append("La fecha de terminación es anterior a la fecha de inicio.")
@@ -247,7 +247,11 @@ def _read_people_rows(table, header_index: int, kind: str) -> tuple[list[dict], 
                 person["teaching_hours"] = _decimal_text(hours)
             except (InvalidOperation, ValueError):
                 warnings.append(f"El profesor {first} tiene horas impartidas no válidas.")
-            person["credits_awarded"] = _decimal_text(calculate_credits(hours))
+            try:
+                declared_credits = _parse_decimal(values[3]) if len(values) > 3 and values[3] else None
+                person["credits_awarded"] = _decimal_text(declared_credits)
+            except (InvalidOperation, ValueError):
+                warnings.append(f"El profesor {first} tiene créditos no válidos.")
         else:
             person = {
                 "table_number": int(first),
