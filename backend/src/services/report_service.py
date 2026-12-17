@@ -1,6 +1,6 @@
 """Gestiono el registro definitivo y la asignación física de informes."""
 
-from datetime import date, datetime, timedelta, timezone
+from datetime import date, datetime, timezone
 from decimal import Decimal, InvalidOperation
 import re
 
@@ -30,7 +30,7 @@ def _require_text(value: str | None, field_name: str) -> None:
         raise ValueError(f"El campo «{labels.get(field_name, field_name)}» es obligatorio.")
 
 
-def _validate_report(report: Report, persons: list[ReportPerson]) -> None:
+def _validate_report(session: Session, report: Report, persons: list[ReportPerson]) -> None:
     """Valido datos, créditos y notas declarados antes de asignar posiciones físicas."""
     # Compruebo todos los datos generales exigidos para un informe registrado.
     required_fields = (
@@ -276,7 +276,7 @@ def register_report(session: Session, report_id: int, book_id: int | None = None
             .where(ReportPerson.report_id == report.id)
             .order_by(ReportPerson.sequence_number, ReportPerson.id)
         ).all()
-        _validate_report(report, persons)
+        _validate_report(session, report, persons)
 
         # Renumero en dos pasos para no chocar con la restricción UNIQUE
         # si el borrador tiene huecos o sus correlativos no empiezan en 1.
