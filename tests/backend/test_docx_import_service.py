@@ -94,7 +94,7 @@ def test_parser_extracts_general_data_and_both_people_tables():
     assert "folio_number" not in result["data"]["report"]
     assert result["data"]["report"]["start_date"] == "2026-02-01"
     assert result["data"]["report"]["end_date"] == "2026-02-10"
-    assert result["data"]["report"]["participants_count"] == 1
+    assert result["data"]["report"]["participants_count"] == 31
     assert len(result["data"]["professors"]) == 1
     assert len(result["data"]["students"]) == 1
     assert result["data"]["approval"]["vice_director_name"] == "Dra. Directora"
@@ -119,8 +119,8 @@ def test_parser_rejects_non_docx_and_oversized_documents():
         parse_cr03_document(b"PK" + b"x" * (10 * 1024 * 1024))
 
 
-def test_parser_calculates_only_completed_credit_blocks():
-    """Compruebo que 29 horas no completen crédito y que las 30 horas sí."""
+def test_parser_preserves_declared_credits_independently_of_hours():
+    """Conservo los créditos escritos aunque las horas no formen bloques de treinta."""
     below = parse_cr03_document(build_cr03(activity_hours="29", professor_hours="29", student_credits="0", professor_credits="0"))
     completed = parse_cr03_document(build_cr03(activity_hours="30", professor_hours="30", student_credits="1", professor_credits="1"))
     assert below["data"]["report"]["student_credits"] == "0"
@@ -139,7 +139,7 @@ def test_parser_accepts_decimal_comma_and_reports_invalid_identity_card():
     assert any("exactamente 11 dígitos" in warning for warning in invalid_card["warnings"])
 
 
-def test_parser_uses_sixty_hour_threshold_for_two_credits():
+def test_parser_preserves_two_credits_declared_in_cr03():
     """Compruebo que el segundo crédito se complete exactamente a las sesenta horas."""
     result = parse_cr03_document(build_cr03(activity_hours="60", professor_hours="60", student_credits="2", professor_credits="2"))
     assert result["data"]["report"]["student_credits"] == "2"
@@ -151,3 +151,24 @@ def test_parser_recognizes_header_name_and_number_variants():
     result = parse_cr03_document(build_cr03(header_variant=True))
     assert result["data"]["professors"][0]["full_name"] == "Profesor 1"
     assert result["data"]["students"][0]["full_name"] == "Cursista 1"
+
+
+def test_parser_preserves_credit_values_declared_in_cr03():
+    """No sustituyo los créditos del documento por fórmulas basadas en las horas."""
+    result = parse_cr03_document(
+        build_cr03(
+            activity_hours="90",
+            professor_hours="90",
+            student_credits="2",
+            professor_credits="4",
+        )
+    )
+    assert result["data"]["report"]["student_credits"] == "2"
+    assert result["data"]["professors"][0]["credits_awarded"] == "4"
+
+
+def test_parser_preserves_declared_participant_count_when_it_differs_from_rows():
+    """Conservo el número impreso en el CR-03 y dejo visible la discrepancia."""
+    result = parse_cr03_document(build_cr03(student_count=1))
+    assert result["data"]["report"]["participants_count"] == 31
+    assert any("no coincide" in warning for warning in result["warnings"])

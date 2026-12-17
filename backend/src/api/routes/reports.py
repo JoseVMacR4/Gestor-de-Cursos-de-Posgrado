@@ -1,5 +1,7 @@
 """Expongo la importación CR-03 y la gestión segura de informes pendientes y registrados."""
 
+import re
+from decimal import Decimal, InvalidOperation
 from typing import Annotated
 
 from fastapi import APIRouter, Depends, File, HTTPException, UploadFile, status
@@ -17,6 +19,8 @@ from backend.src.services.docx_import_service import (
     MAX_DOCX_BYTES,
     parse_cr03_document,
 )
+from backend.src.services.physical_registry import ensure_current_book
+from backend.src.services.report_service import register_report as register_report_service
 from backend.src.services.legacy_doc_conversion import (
     LegacyDocConversionError,
     LibreOfficeUnavailableError,
@@ -60,7 +64,7 @@ def _serialize_review(report: Report, people: list[ReportPerson]) -> dict:
                 "end_date": report.end_date.isoformat() if report.end_date else None,
                 "student_credits": _decimal_text(report.student_credits),
                 "ruling": report.ruling,
-                "participants_count": len(students),
+                "participants_count": report.participants_count if report.participants_count is not None else len(students),
             },
             "professors": [
                 {
@@ -90,6 +94,71 @@ def _serialize_review(report: Report, people: list[ReportPerson]) -> dict:
         },
         "warnings": [],
     }
+
+
+def _count_report_corrections(report: Report, people: list[ReportPerson]) -> int:
+    """Cuento los datos que todavía impiden registrar el informe, sin bloquear su guardado."""
+    corrections = 0
+    required_text = (
+        report.academic_year, report.activity_type, report.title,
+        report.executing_cems, report.venue, report.execution_level, report.ruling,
+    )
+    corrections += sum(not value or not value.strip() for value in required_text)
+
+    if report.teaching_hours is None or report.teaching_hours < 0:
+        corrections += 1
+    if report.student_credits is None or report.student_credits < 0:
+        corrections += 1
+    if report.start_date is None:
+        corrections += 1
+    if report.end_date is None:
+        corrections += 1
+    if report.start_date and report.end_date and report.end_date < report.start_date:
+        corrections += 1
+
+    professors = [person for person in people if person.person_type == "PROFESSOR"]
+    students = [person for person in people if person.person_type == "STUDENT"]
+    if not professors:
+        corrections += 1
+
+    if report.participants_count is None or report.participants_count < 0:
+        corrections += 1
+    elif report.participants_count != len(students):
+        corrections += 1
+
+    students_started = False
+    for person in people:
+        if person.person_type == "STUDENT":
+            students_started = True
+        elif person.person_type == "PROFESSOR":
+            if students_started:
+                corrections += 1
+        else:
+            corrections += 1
+
+        if not person.full_name or not person.full_name.strip():
+            corrections += 1
+        if not re.fullmatch(r"\d{11}", person.identity_card or ""):
+            corrections += 1
+
+        if person.person_type == "PROFESSOR":
+            if person.teaching_hours is None or person.teaching_hours < 0:
+                corrections += 1
+            if person.credits_awarded is None or person.credits_awarded < 0:
+                corrections += 1
+        elif person.person_type == "STUDENT":
+            if not person.origin or not person.origin.strip():
+                corrections += 1
+            if not person.specialty or not person.specialty.strip():
+                corrections += 1
+            try:
+                grade = Decimal(person.grade) if person.grade is not None else None
+            except (InvalidOperation, TypeError, ValueError):
+                grade = None
+            if grade not in {Decimal("3"), Decimal("4"), Decimal("5")}:
+                corrections += 1
+
+    return corrections
 
 
 def _list_report_summaries(session: Session, report_status: str) -> list[dict]:
@@ -132,6 +201,7 @@ def _list_report_summaries(session: Session, report_status: str) -> list[dict]:
             "status": report.status,
             "professors_count": summary["professors"],
             "students_count": summary["students"],
+            "corrections_count": _count_report_corrections(report, _load_people(session, report.id)) if report_status == "DRAFT" else 0,
             "created_at": report.created_at.isoformat(),
             "registered_at": report.registered_at.isoformat() if report.registered_at else None,
             "book_year": report.book.year if report.book else None,
@@ -225,6 +295,7 @@ def create_report_draft(
         start_date=payload.start_date,
         end_date=payload.end_date,
         student_credits=payload.student_credits,
+        participants_count=payload.participants_count,
         ruling=payload.ruling,
         status="DRAFT",
     )
@@ -265,7 +336,7 @@ def create_report_draft(
     return {
         "id": report.id,
         "status": report.status,
-        "participants_count": len(payload.students),
+        "participants_count": payload.participants_count,
         "professors_count": len(payload.professors),
         "students_count": len(payload.students),
         "physical_assignments_created": 0,
@@ -366,7 +437,7 @@ def update_report_draft(
         for field_name in (
             "academic_year", "activity_type", "title", "executing_cems",
             "venue", "execution_level", "teaching_hours", "start_date",
-            "end_date", "student_credits", "ruling",
+            "end_date", "student_credits", "participants_count", "ruling",
         ):
             setattr(report, field_name, getattr(payload, field_name))
 
@@ -411,10 +482,32 @@ def update_report_draft(
     return {
         "id": report.id,
         "status": report.status,
-        "participants_count": len(payload.students),
+        "participants_count": payload.participants_count,
         "professors_count": len(payload.professors),
         "students_count": len(payload.students),
         "physical_assignments_created": 0,
+    }
+
+
+@router.post("/drafts/{report_id}/register")
+def register_report_draft(
+    report_id: int,
+    _user: Annotated[User, Depends(require_authenticated_user)],
+    session: Annotated[Session, Depends(get_db_session)],
+) -> dict:
+    """Registro el borrador validado y asigno sus posiciones en el libro anual vigente."""
+    try:
+        book = ensure_current_book(session)
+        report = register_report_service(session, report_id, book_id=book.id)
+    except ValueError as error:
+        raise HTTPException(status_code=422, detail=str(error)) from error
+
+    return {
+        "id": report.id,
+        "status": report.status,
+        "book_year": book.year,
+        "registered_at": report.registered_at.isoformat() if report.registered_at else None,
+        "physical_assignments_created": len(_load_people(session, report.id)),
     }
 
 

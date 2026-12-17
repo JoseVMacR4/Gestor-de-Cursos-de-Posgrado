@@ -12,7 +12,7 @@ type GeneralFields = {
   end_date: string | null;
   student_credits: string | null;
   ruling: string | null;
-  participants_count: number;
+  participants_count: number | null;
 };
 
 type ProfessorRow = {
@@ -62,6 +62,7 @@ type ReportSummary = {
   status: "DRAFT" | "REGISTERED";
   professors_count: number;
   students_count: number;
+  corrections_count?: number;
   created_at: string;
   registered_at: string | null;
   book_year: number | null;
@@ -109,11 +110,32 @@ function formatNumber(value: string | null): string {
   return normalized.replace(/(\.\d*?[1-9])0+$/, "$1").replace(/\.0+$/, "");
 }
 
-function calculateCredits(hours: string | null): string | null {
-  if (hours === null || hours.trim() === "") return null;
-  const value = Number(hours.replace(",", "."));
-  if (!Number.isFinite(value) || value < 0) return null;
-  return String(Math.floor(value / 30));
+function decimalPayload(value: string | null): string | null {
+  if (value === null || value.trim() === "") return null;
+  const normalized = value.trim().replace(",", ".");
+  return /^-?\d+(?:\.\d+)?$/.test(normalized) && Number.isFinite(Number(normalized))
+    ? normalized
+    : null;
+}
+
+function buildDraftPayload(preview: ImportPreview) {
+  const report = preview.data.report;
+  return {
+    ...report,
+    teaching_hours: decimalPayload(report.teaching_hours),
+    student_credits: decimalPayload(report.student_credits),
+    participants_count: report.participants_count,
+    start_date: report.start_date || null,
+    end_date: report.end_date || null,
+    professors: preview.data.professors.map(({ full_name, identity_card, teaching_hours, credits_awarded }) => ({
+      full_name, identity_card, teaching_hours: decimalPayload(teaching_hours),
+      credits_awarded: decimalPayload(credits_awarded),
+    })),
+    students: preview.data.students.map(({ full_name, identity_card, origin, grade, specialty }) => ({
+      full_name, identity_card, origin, grade, specialty,
+    })),
+    vice_director_name: preview.data.approval.vice_director_name,
+  };
 }
 
 async function apiError(response: Response, fallback: string): Promise<string> {
@@ -128,31 +150,57 @@ async function apiError(response: Response, fallback: string): Promise<string> {
 function collectValidationIssues(preview: ImportPreview): ValidationIssue[] {
   const issues: ValidationIssue[] = [];
   const report = preview.data.report;
-  if (report.teaching_hours !== null && report.teaching_hours.trim() !== "") {
-    const hours = Number(report.teaching_hours.replace(",", "."));
-    if (!Number.isFinite(hours) || hours < 0) {
-      issues.push({ path: "report.teaching_hours", message: "Las horas de la actividad deben ser un número igual o mayor que cero." });
+  const requiredFields: Array<keyof Omit<GeneralFields, "participants_count">> = [
+    "academic_year", "activity_type", "title", "executing_cems", "venue",
+    "execution_level", "start_date", "end_date", "ruling",
+  ];
+  requiredFields.forEach((field) => {
+    if (!report[field]?.trim()) {
+      issues.push({ path: `report.${field}`, message: `Falta completar el campo ${field.replaceAll("_", " ")}.` });
     }
+  });
+  for (const field of ["teaching_hours", "student_credits"] as const) {
+    const raw = report[field];
+    const value = raw === null || raw.trim() === "" ? Number.NaN : Number(raw.replace(",", "."));
+    if (!Number.isFinite(value) || value < 0) {
+      issues.push({ path: `report.${field}`, message: field === "teaching_hours"
+        ? "Las horas de la actividad deben ser un número igual o mayor que cero."
+        : "Los créditos a otorgar a los cursistas deben ser un número igual o mayor que cero." });
+    }
+  }
+  if (report.participants_count === null || !Number.isInteger(report.participants_count) || report.participants_count < 0) {
+    issues.push({ path: "report.participants_count", message: "Indica un número entero válido de participantes." });
+  } else if (report.participants_count !== preview.data.students.length) {
+    issues.push({ path: "report.participants_count", message: "El número de participantes debe coincidir con la cantidad de cursistas de la tabla." });
   }
   if (report.start_date && report.end_date && report.end_date < report.start_date) {
     issues.push({ path: "report.end_date", message: "La fecha de terminación no puede ser anterior a la fecha de inicio." });
   }
-
+  if (preview.data.professors.length === 0) {
+    issues.push({ path: "professors", message: "El informe debe incluir al menos un profesor." });
+  }
   preview.data.professors.forEach((person, index) => {
     const prefix = `professors.${index}`;
     if (!person.full_name?.trim()) issues.push({ path: `${prefix}.full_name`, message: `Falta el nombre del profesor ${index + 1}.` });
     if (!/^\d{11}$/.test(person.identity_card ?? "")) issues.push({ path: `${prefix}.identity_card`, message: `El carné del profesor ${index + 1} debe contener exactamente 11 dígitos.` });
-    if (!person.teaching_hours?.trim() || !Number.isFinite(Number(person.teaching_hours.replace(",", "."))) || Number(person.teaching_hours.replace(",", ".")) < 0) {
+    const hours = Number((person.teaching_hours ?? "").replace(",", "."));
+    if (!person.teaching_hours?.trim() || !Number.isFinite(hours) || hours < 0) {
       issues.push({ path: `${prefix}.teaching_hours`, message: `Las horas del profesor ${index + 1} deben ser un número igual o mayor que cero.` });
     }
+    const credits = Number((person.credits_awarded ?? "").replace(",", "."));
+    if (!person.credits_awarded?.trim() || !Number.isFinite(credits) || credits < 0) {
+      issues.push({ path: `${prefix}.credits_awarded`, message: `Los créditos del profesor ${index + 1} deben estar informados y ser no negativos.` });
+    }
   });
-
   preview.data.students.forEach((person, index) => {
     const prefix = `students.${index}`;
     if (!person.full_name?.trim()) issues.push({ path: `${prefix}.full_name`, message: `Falta el nombre del cursista ${index + 1}.` });
     if (!/^\d{11}$/.test(person.identity_card ?? "")) issues.push({ path: `${prefix}.identity_card`, message: `El carné del cursista ${index + 1} debe contener exactamente 11 dígitos.` });
     if (!person.origin?.trim()) issues.push({ path: `${prefix}.origin`, message: `Falta la procedencia del cursista ${index + 1}.` });
-    if (!person.grade?.trim()) issues.push({ path: `${prefix}.grade`, message: `Falta la nota del cursista ${index + 1}.` });
+    const grade = Number((person.grade ?? "").replace(",", "."));
+    if (!person.grade?.trim() || ![3, 4, 5].includes(grade)) {
+      issues.push({ path: `${prefix}.grade`, message: `La nota del cursista ${index + 1} solo puede ser 3, 4 o 5.` });
+    }
     if (!person.specialty?.trim()) issues.push({ path: `${prefix}.specialty`, message: `Falta la especialidad del cursista ${index + 1}.` });
   });
   return issues;
@@ -166,6 +214,9 @@ function getActiveImportWarnings(preview: ImportPreview): string[] {
   return preview.warnings.filter((warning) => {
     const generalMissing = warning.match(/^Falta completar el campo general: ([a-z_]+)\.$/);
     if (generalMissing) {
+      if (generalMissing[1] === "declared_participants") {
+        return preview.data.report.participants_count === null;
+      }
       const field = generalMissing[1] as keyof Omit<GeneralFields, "participants_count">;
       return !preview.data.report[field]?.trim();
     }
@@ -195,6 +246,13 @@ function getActiveImportWarnings(preview: ImportPreview): string[] {
       });
     }
 
+    const invalidProfessorCredits = warning.match(/^El profesor (\d+) tiene créditos no válidos\.$/i);
+    if (invalidProfessorCredits) {
+      const person = preview.data.professors.find((item) => item.table_number === Number(invalidProfessorCredits[1]));
+      const credits = Number((person?.credits_awarded ?? "").replace(",", "."));
+      return !Number.isFinite(credits) || credits < 0;
+    }
+
     const invalidProfessorHours = warning.match(/^El profesor (\d+) tiene horas impartidas no válidas\.$/i);
     if (invalidProfessorHours) {
       const person = preview.data.professors.find((item) => item.table_number === Number(invalidProfessorHours[1]));
@@ -202,7 +260,12 @@ function getActiveImportWarnings(preview: ImportPreview): string[] {
       return !Number.isFinite(hours) || hours < 0;
     }
 
+    if (warning === "El número de participantes declarado no coincide con la cantidad de cursistas identificados.") {
+      return preview.data.report.participants_count !== preview.data.students.length;
+    }
+
     const invalidGeneralNumber = warning.match(/^El valor de ([a-z_]+) no es un número válido:/);
+    if (invalidGeneralNumber?.[1] === "declared_participants") return preview.data.report.participants_count === null;
     if (invalidGeneralNumber && invalidGeneralNumber[1] !== "declared_participants") {
       const field = invalidGeneralNumber[1] as keyof Omit<GeneralFields, "participants_count">;
       const value = preview.data.report[field];
@@ -242,6 +305,7 @@ export default function ReportImport({ onWorkingChange }: ReportImportProps) {
   const [loadingLists, setLoadingLists] = useState(false);
   const [loadingPreview, setLoadingPreview] = useState(false);
   const [savingDraft, setSavingDraft] = useState(false);
+  const [registering, setRegistering] = useState(false);
   const [error, setError] = useState("");
   const [feedback, setFeedback] = useState("");
   const [listsError, setListsError] = useState("");
@@ -416,9 +480,6 @@ export default function ReportImport({ onWorkingChange }: ReportImportProps) {
     setPreview((current) => {
       if (!current) return current;
       const report = { ...current.data.report, [field]: value || null };
-      if (field === "teaching_hours") {
-        report.student_credits = calculateCredits(value);
-      }
       return { ...current, data: { ...current.data, report } };
     });
   }
@@ -432,11 +493,19 @@ export default function ReportImport({ onWorkingChange }: ReportImportProps) {
         professors: current.data.professors.map((person, rowIndex) => {
           if (rowIndex !== index) return person;
           const updated = { ...person, [field]: value || null };
-          if (field === "teaching_hours") updated.credits_awarded = calculateCredits(value);
           if (field === "identity_card") updated.identity_card = value.replace(/\D/g, "").slice(0, 11);
           return updated;
         }),
       },
+    }) : current);
+  }
+
+  function updateParticipantsCount(value: string) {
+    if (value !== "" && !/^\d+$/.test(value)) return;
+    setIsDirty(true);
+    setPreview((current) => current ? ({
+      ...current,
+      data: { ...current.data, report: { ...current.data.report, participants_count: value.trim() === "" ? null : Number(value) } },
     }) : current);
   }
 
@@ -472,33 +541,6 @@ export default function ReportImport({ onWorkingChange }: ReportImportProps) {
     setError("");
     setFeedback("");
     setValidationAttempted(true);
-    if (preview.data.professors.length === 0) {
-      setError("El informe debe incluir al menos un profesor principal.");
-      return;
-    }
-    if (validationIssues.length > 0) {
-      setError("Hay campos que necesitan corrección. Revisa las marcas en rojo.");
-      return;
-    }
-
-    const report = preview.data.report;
-    const payload = {
-      ...report,
-      participants_count: undefined,
-      teaching_hours: report.teaching_hours || null,
-      student_credits: calculateCredits(report.teaching_hours),
-      start_date: report.start_date || null,
-      end_date: report.end_date || null,
-      professors: preview.data.professors.map(({ full_name, identity_card, teaching_hours }) => ({
-        full_name, identity_card, teaching_hours: formatNumber(teaching_hours),
-        credits_awarded: calculateCredits(teaching_hours),
-      })),
-      students: preview.data.students.map(({ full_name, identity_card, origin, grade, specialty }) => ({
-        full_name, identity_card, origin, grade, specialty,
-      })),
-      vice_director_name: preview.data.approval.vice_director_name,
-    };
-
     setSavingDraft(true);
     try {
       const updatingDraft = editingDraftId !== null;
@@ -508,15 +550,16 @@ export default function ReportImport({ onWorkingChange }: ReportImportProps) {
           method: updatingDraft ? "PUT" : "POST",
           headers: { "Content-Type": "application/json" },
           credentials: "include",
-          body: JSON.stringify(payload),
+          body: JSON.stringify(buildDraftPayload(preview)),
         },
       );
       if (!response.ok) throw new Error(await apiError(response, "No se pudo guardar el informe pendiente."));
       const result = (await response.json()) as { id: number };
+      const remaining = validationIssues.length;
       setFeedback(
         updatingDraft
-          ? `El informe pendiente N.º ${result.id} se actualizó correctamente.`
-          : `El informe se guardó como pendiente N.º ${result.id}. No se asignaron posiciones físicas.`,
+          ? `El informe pendiente N.º ${result.id} se actualizó. Quedan ${remaining} correcciones por completar.`
+          : `El informe se guardó como pendiente N.º ${result.id}. Quedan ${remaining} correcciones por completar.`,
       );
       clearActiveReport();
       await loadReports();
@@ -525,6 +568,51 @@ export default function ReportImport({ onWorkingChange }: ReportImportProps) {
       setError(reason instanceof Error ? reason.message : "No se pudo guardar el informe pendiente.");
     } finally {
       setSavingDraft(false);
+    }
+  }
+
+  async function handleRegister() {
+    if (!preview || isReadOnly || savingDraft) return;
+    setError("");
+    setFeedback("");
+    setValidationAttempted(true);
+    if (validationIssues.length > 0) {
+      setError(`No se puede registrar todavía. Hay ${validationIssues.length} correcciones pendientes; revisa los campos señalados.`);
+      return;
+    }
+
+    setSavingDraft(true);
+    setRegistering(true);
+    try {
+      const updatingDraft = editingDraftId !== null;
+      const saveResponse = await fetch(
+        updatingDraft ? `/api/reports/drafts/${editingDraftId}` : "/api/reports/drafts",
+        {
+          method: updatingDraft ? "PUT" : "POST",
+          headers: { "Content-Type": "application/json" },
+          credentials: "include",
+          body: JSON.stringify(buildDraftPayload(preview)),
+        },
+      );
+      if (!saveResponse.ok) throw new Error(await apiError(saveResponse, "No se pudieron guardar las correcciones antes del registro."));
+      const saved = (await saveResponse.json()) as { id: number };
+      setEditingDraftId(saved.id);
+
+      const response = await fetch(`/api/reports/drafts/${saved.id}/register`, {
+        method: "POST",
+        credentials: "include",
+      });
+      if (!response.ok) throw new Error(await apiError(response, "No se pudo registrar el informe."));
+      const result = (await response.json()) as { id: number; book_year: number };
+      setFeedback(`El informe N.º ${result.id} se registró correctamente en el Libro ${result.book_year}.`);
+      clearActiveReport();
+      await loadReports();
+      setTab("registered");
+    } catch (reason) {
+      setError(reason instanceof Error ? reason.message : "No se pudo registrar el informe.");
+    } finally {
+      setSavingDraft(false);
+      setRegistering(false);
     }
   }
 
@@ -688,16 +776,14 @@ export default function ReportImport({ onWorkingChange }: ReportImportProps) {
                 {generalFields.map((field) => {
                   const path = `report.${field.key}`;
                   const message = getIssue(validationIssues, path);
-                  const isCalculated = field.key === "student_credits";
                   return (
                     <label className={`report-field ${message ? "report-field-invalid" : ""}`} key={field.key}>
-                      <span>{field.label}{isCalculated ? " · Automático" : ""}</span>
+                      <span>{field.label}</span>
                       <input
                         type={field.type ?? "text"}
-                        min={field.type === "number" ? "0" : undefined}
-                        step={field.key === "teaching_hours" ? "0.01" : field.type === "number" ? "1" : undefined}
-                        value={isCalculated ? calculateCredits(preview.data.report.teaching_hours) ?? "" : field.type === "number" ? formatNumber(preview.data.report[field.key]) : preview.data.report[field.key] ?? ""}
-                        readOnly={isReadOnly || isCalculated}
+                        step={field.type === "number" ? "any" : undefined}
+                        value={field.type === "number" ? formatNumber(preview.data.report[field.key]) : preview.data.report[field.key] ?? ""}
+                        readOnly={isReadOnly}
                         aria-invalid={Boolean(message)}
                         aria-describedby={message ? `${field.key}-error` : undefined}
                         onChange={(event) => updateReportField(field.key, event.target.value)}
@@ -706,9 +792,10 @@ export default function ReportImport({ onWorkingChange }: ReportImportProps) {
                     </label>
                   );
                 })}
-                <label className="report-field">
-                  <span>No. de participantes · Calculado</span>
-                  <input type="number" value={preview.data.report.participants_count} readOnly />
+                <label className={`report-field ${getIssue(validationIssues, "report.participants_count") ? "report-field-invalid" : ""}`}>
+                  <span>No. de participantes</span>
+                  <input type="number" min="0" step="1" value={preview.data.report.participants_count ?? ""} readOnly={isReadOnly} onChange={(event) => updateParticipantsCount(event.target.value)} />
+                  {getIssue(validationIssues, "report.participants_count") && <small className="report-field-error">{getIssue(validationIssues, "report.participants_count")}</small>}
                 </label>
               </div>
             </div>
@@ -735,13 +822,14 @@ export default function ReportImport({ onWorkingChange }: ReportImportProps) {
                           const nameError = getIssue(validationIssues, `${prefix}.full_name`);
                           const idError = getIssue(validationIssues, `${prefix}.identity_card`);
                           const hoursError = getIssue(validationIssues, `${prefix}.teaching_hours`);
+                          const creditsError = getIssue(validationIssues, `${prefix}.credits_awarded`);
                           return (
                             <tr key={rowIndex}>
                               <td><span className="report-row-number">{String(rowIndex + 1).padStart(2, "0")}</span>{rowIndex === 0 && <small className="report-principal-tag">Principal</small>}</td>
                               <td><input aria-label={`Nombres y apellidos del profesor ${rowIndex + 1}`} className={nameError ? "report-input-invalid" : ""} value={person.full_name ?? ""} readOnly={isReadOnly} onChange={(event) => updateProfessor(rowIndex, "full_name", event.target.value)} /></td>
                               <td><input aria-label={`Carné de identidad del profesor ${rowIndex + 1}`} className={idError ? "report-input-invalid" : ""} value={person.identity_card ?? ""} maxLength={11} inputMode="numeric" readOnly={isReadOnly} onChange={(event) => updateProfessor(rowIndex, "identity_card", event.target.value)} /></td>
-                              <td><input aria-label={`Horas impartidas del profesor ${rowIndex + 1}`} className={hoursError ? "report-input-invalid" : ""} type="number" min="0" step="0.01" value={formatNumber(person.teaching_hours)} readOnly={isReadOnly} onChange={(event) => updateProfessor(rowIndex, "teaching_hours", event.target.value)} /></td>
-                              <td><input aria-label={`Créditos otorgados al profesor ${rowIndex + 1}`} type="number" value={calculateCredits(person.teaching_hours) ?? ""} readOnly /></td>
+                              <td><input aria-label={`Horas impartidas del profesor ${rowIndex + 1}`} className={hoursError ? "report-input-invalid" : ""} type="number" step="any" value={formatNumber(person.teaching_hours)} readOnly={isReadOnly} onChange={(event) => updateProfessor(rowIndex, "teaching_hours", event.target.value)} /></td>
+                              <td><input aria-label={`Créditos otorgados al profesor ${rowIndex + 1}`} className={creditsError ? "report-input-invalid" : ""} type="number" step="any" value={formatNumber(person.credits_awarded)} readOnly={isReadOnly} onChange={(event) => updateProfessor(rowIndex, "credits_awarded", event.target.value)} /></td>
                             </tr>
                           );
                         })}
@@ -784,7 +872,7 @@ export default function ReportImport({ onWorkingChange }: ReportImportProps) {
                               <td><input aria-label={`Nombres y apellidos del cursista ${rowIndex + 1}`} className={errors[0] ? "report-input-invalid" : ""} value={person.full_name ?? ""} readOnly={isReadOnly} onChange={(event) => updateStudent(rowIndex, "full_name", event.target.value)} /></td>
                               <td><input aria-label={`Carné de identidad del cursista ${rowIndex + 1}`} className={errors[1] ? "report-input-invalid" : ""} value={person.identity_card ?? ""} maxLength={11} inputMode="numeric" readOnly={isReadOnly} onChange={(event) => updateStudent(rowIndex, "identity_card", event.target.value)} /></td>
                               <td><input aria-label={`Procedencia del cursista ${rowIndex + 1}`} className={errors[2] ? "report-input-invalid" : ""} value={person.origin ?? ""} readOnly={isReadOnly} onChange={(event) => updateStudent(rowIndex, "origin", event.target.value)} /></td>
-                              <td><input aria-label={`Nota del cursista ${rowIndex + 1}`} className={errors[3] ? "report-input-invalid" : ""} value={person.grade ?? ""} readOnly={isReadOnly} onChange={(event) => updateStudent(rowIndex, "grade", event.target.value)} /></td>
+                              <td><input aria-label={`Nota del cursista ${rowIndex + 1}`} className={errors[3] ? "report-input-invalid" : ""} type="text" inputMode="numeric" maxLength={1} value={person.grade ?? ""} readOnly={isReadOnly} onChange={(event) => { const value = event.target.value; if (value === "" || /^[345]$/.test(value)) updateStudent(rowIndex, "grade", value); }} /></td>
                               <td><input aria-label={`Especialidad del cursista ${rowIndex + 1}`} className={errors[4] ? "report-input-invalid" : ""} value={person.specialty ?? ""} readOnly={isReadOnly} onChange={(event) => updateStudent(rowIndex, "specialty", event.target.value)} /></td>
                             </tr>
                           );
@@ -834,10 +922,13 @@ export default function ReportImport({ onWorkingChange }: ReportImportProps) {
 
             {!isReadOnly && (
               <div className="report-editor-actions">
-                <button className="primary-button" type="submit" disabled={savingDraft}>
-                  {savingDraft ? "Guardando..." : editingDraftId !== null ? "Actualizar informe pendiente" : "Guardar como pendiente"}
+                <button className="primary-button report-action-button report-save-button" type="submit" disabled={savingDraft}>
+                  {savingDraft && !registering ? "Guardando..." : "Guardar como pendiente"}
                 </button>
-                <button className="logout-button" type="button" onClick={closeActiveReport} disabled={savingDraft}>Salir de la revisión</button>
+                <button className="primary-button report-action-button report-register-button" type="button" onClick={() => void handleRegister()} disabled={savingDraft}>
+                  {registering ? "Registrando..." : "Registrar"}
+                </button>
+                <button className="logout-button report-action-button report-exit-button" type="button" onClick={closeActiveReport} disabled={savingDraft}>Salir de revisión</button>
               </div>
             )}
           </form>
@@ -875,6 +966,11 @@ export default function ReportImport({ onWorkingChange }: ReportImportProps) {
                 <div className="report-list-main">
                   <strong>{item.title || "Informe sin título"}</strong>
                   <span>{item.academic_year || "Curso académico pendiente"} · {item.professors_count} profesores · {item.students_count} cursistas</span>
+                  {item.status === "DRAFT" && (
+                    <span className={item.corrections_count ? "report-corrections-pending" : "report-corrections-clear"}>
+                      {item.corrections_count ?? 0} {item.corrections_count === 1 ? "corrección pendiente" : "correcciones pendientes"}
+                    </span>
+                  )}
                   <time className="draft-created" dateTime={item.created_at}>Importado el {formatDate(item.created_at)}</time>
                   {item.status === "REGISTERED" && (
                     <span className="report-list-location">

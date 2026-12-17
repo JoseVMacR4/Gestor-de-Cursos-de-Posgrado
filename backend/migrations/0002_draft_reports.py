@@ -55,7 +55,19 @@ def upgrade(connection: Connection, metadata: MetaData) -> None:
 
     # Copio todos los campos para conservar tanto informes como marcas de tiempo.
     quote = connection.dialect.identifier_preparer.quote
-    column_names = [column.name for column in reports.columns]
+    # Copio únicamente las columnas que existían en la tabla antigua.
+    # Así las migraciones históricas siguen funcionando cuando el modelo actual
+    # incorpora campos nuevos que se agregan en una migración posterior.
+    legacy_columns = {
+        row["name"]
+        for row in connection.exec_driver_sql(
+            "PRAGMA table_info('reports_legacy')"
+        ).mappings()
+    }
+    column_names = [
+        column.name for column in reports.columns
+        if column.name in legacy_columns
+    ]
     columns_sql = ", ".join(quote(name) for name in column_names)
     connection.exec_driver_sql(
         f"INSERT INTO reports ({columns_sql}) "

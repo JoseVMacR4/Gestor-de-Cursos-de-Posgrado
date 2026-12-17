@@ -548,3 +548,41 @@ def test_registered_report_cannot_be_deleted_from_pending_endpoint(tmp_path):
         assert response.status_code == 409
     finally:
         client.__exit__(None, None, None)
+
+
+def test_register_draft_assigns_physical_positions_from_current_book(tmp_path):
+    """Registro un borrador válido y compruebo que recibe posiciones físicas."""
+    _app, client = authenticated_client(tmp_path)
+    try:
+        created = client.post("/api/reports/drafts", json={
+            "academic_year": "2026-2027",
+            "activity_type": "Curso",
+            "title": "Informe listo para registrar",
+            "executing_cems": "Facultad",
+            "venue": "Hospital",
+            "execution_level": "Provincial",
+            "teaching_hours": "30",
+            "start_date": "2026-02-01",
+            "end_date": "2026-02-10",
+            "student_credits": "1",
+            "participants_count": 0,
+            "ruling": "Aprobado",
+            "professors": [{
+                "full_name": "Profesora Principal",
+                "identity_card": "00000000001",
+                "teaching_hours": "30",
+                "credits_awarded": "1",
+            }],
+            "students": [],
+        })
+        assert created.status_code == 201
+        report_id = created.json()["id"]
+
+        registered = client.post(f"/api/reports/drafts/{report_id}/register")
+        assert registered.status_code == 200
+        assert registered.json()["status"] == "REGISTERED"
+        assert registered.json()["physical_assignments_created"] == 1
+        assert client.get(f"/api/reports/drafts/{report_id}").status_code == 404
+        assert any(item["id"] == report_id for item in client.get("/api/reports/registered").json())
+    finally:
+        client.__exit__(None, None, None)

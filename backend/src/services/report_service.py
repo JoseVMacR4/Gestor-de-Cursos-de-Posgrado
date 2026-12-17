@@ -1,7 +1,8 @@
 """Gestiono el registro definitivo y la asignación física de informes."""
 
 from datetime import datetime, timezone
-from decimal import Decimal
+from decimal import Decimal, InvalidOperation
+import re
 
 from sqlalchemy import select, text
 from sqlalchemy.orm import Session
@@ -27,7 +28,7 @@ def _require_text(value: str | None, field_name: str) -> None:
 
 
 def _validate_report(report: Report, persons: list[ReportPerson]) -> None:
-    """Valido los datos generales y el orden de las personas antes de asignar."""
+    """Valido datos, créditos y notas declarados antes de asignar posiciones físicas."""
     # Compruebo todos los datos generales exigidos para un informe registrado.
     required_fields = (
         ("academic_year", report.academic_year),
@@ -48,19 +49,24 @@ def _validate_report(report: Report, persons: list[ReportPerson]) -> None:
     if report.teaching_hours < 0:
         raise ValueError("Las horas totales no pueden ser negativas.")
 
-    # Recalculo los créditos en el servicio definitivo, incluso si el borrador
-    # fue creado por una ruta distinta de la pantalla de importación.
-    report.student_credits = Decimal(int(report.teaching_hours // Decimal("30")))
+    if report.student_credits is None or report.student_credits < 0:
+        raise ValueError("Los créditos a otorgar a los cursistas deben estar informados y ser no negativos.")
+    if report.participants_count is None or report.participants_count < 0:
+        raise ValueError("El número de participantes debe estar informado y ser no negativo.")
     if report.start_date is None or report.end_date is None:
         raise ValueError("Las fechas de inicio y terminación son obligatorias.")
     if report.end_date < report.start_date:
         raise ValueError("La fecha de terminación no puede ser anterior al inicio.")
 
     # Un informe registrado siempre debe contener al menos un profesor.
-    if not persons:
+    professors = [person for person in persons if person.person_type == "PROFESSOR"]
+    students = [person for person in persons if person.person_type == "STUDENT"]
+    if not professors:
         raise ValueError("El informe debe incluir al menos un profesor.")
     if persons[0].person_type != "PROFESSOR":
         raise ValueError("La primera persona debe ser el profesor principal.")
+    if report.participants_count != len(students):
+        raise ValueError("El número de participantes debe coincidir con la cantidad de cursistas incluidos.")
 
     # Compruebo que los profesores estén agrupados antes que los cursistas.
     students_started = False
@@ -78,6 +84,8 @@ def _validate_report(report: Report, persons: list[ReportPerson]) -> None:
         # Los datos comunes son obligatorios para cualquier persona.
         _require_text(person.full_name, "full_name")
         _require_text(person.identity_card, "identity_card")
+        if not re.fullmatch(r"\d{11}", person.identity_card):
+            raise ValueError("El carné de identidad debe contener exactamente 11 dígitos.")
 
         # Verifico los campos específicos de cada tipo de persona.
         if person.person_type == "PROFESSOR":
@@ -85,11 +93,17 @@ def _validate_report(report: Report, persons: list[ReportPerson]) -> None:
                 raise ValueError("Cada profesor debe tener sus horas impartidas.")
             if person.teaching_hours < 0:
                 raise ValueError("Las horas impartidas por un profesor no pueden ser negativas.")
-            # Cada profesor completa sus créditos con bloques de treinta horas.
-            person.credits_awarded = Decimal(int(person.teaching_hours // Decimal("30")))
+            if person.credits_awarded is None or person.credits_awarded < 0:
+                raise ValueError("Cada profesor debe tener sus créditos informados y no negativos.")
         else:
             _require_text(person.origin, "origin")
             _require_text(person.grade, "grade")
+            try:
+                grade = Decimal(person.grade)
+            except (InvalidOperation, TypeError, ValueError) as error:
+                raise ValueError("La nota de cada cursista debe ser 3, 4 o 5.") from error
+            if grade not in {Decimal("3"), Decimal("4"), Decimal("5")}:
+                raise ValueError("La nota de cada cursista debe ser 3, 4 o 5.")
             _require_text(person.specialty, "specialty")
 
 
@@ -219,7 +233,7 @@ def _get_physical_folios_for_volume(
     return result
 
 
-def register_report(session: Session, report_id: int) -> Report:
+def register_report(session: Session, report_id: int, book_id: int | None = None) -> Report:
     """Registro un informe y asigno todas sus personas a posiciones físicas.
 
     En SQLite comienzo una transacción de escritura inmediata para serializar
@@ -237,6 +251,10 @@ def register_report(session: Session, report_id: int) -> Report:
             raise ValueError("No existe el informe indicado.")
         if report.status != "DRAFT":
             raise ValueError("Solo se pueden registrar informes en estado DRAFT.")
+
+        # Asocio el libro anual vigente cuando el borrador todavía no tiene uno.
+        if report.book_id is None and book_id is not None:
+            report.book_id = book_id
 
         # Verifico que el libro exista antes de calcular su ubicación física.
         book = session.get(Book, report.book_id) if report.book_id else None

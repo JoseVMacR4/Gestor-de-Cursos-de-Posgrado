@@ -2,8 +2,8 @@
 
 En el acceso se identifica la Facultad de Ciencias Médicas «Mariana Grajales Cuello» y el Departamento de Investigación y Posgrado.
 
-**Versión del documento:** 0.6  
-**Fecha:** 17 de diciembre de 2026  
+**Versión del documento:** 0.7  
+**Fecha:** 17 de diciembre de 2026
 **Funcionalidad documentada:** Consulta MAE-02 e importación de borradores CR-03 (INF-01)
 
 ## Índice
@@ -139,9 +139,10 @@ Permite cargar un documento CR-03 oficial en formato `.docx` o en el formato her
 5. Pulsa **Analizar documento**.
 6. Revisa los datos generales, profesores y cursistas.
 7. Corrige los campos marcados en rojo y atiende las observaciones del análisis.
-8. Pulsa **Guardar como pendiente**.
+8. Pulsa **Guardar como pendiente** para conservar el informe aunque todavía falten datos o correcciones. El pendiente mostrará en el listado cuántas correcciones quedan.
+9. Cuando todos los datos estén completos y válidos, pulsa **Registrar** para asignar el informe al Libro del año vigente y crear sus ubicaciones físicas.
 
-La pantalla calcula el número de participantes a partir de los cursistas identificados. Los números de Libro y Folio que aparezcan impresos en el documento no se importan como asignaciones físicas.
+Los créditos generales y los créditos de cada profesor se cargan desde el CR-03 y pueden corregirse en la pantalla. El número de participantes conserva el valor declarado en el documento; debe coincidir con la cantidad de cursistas antes de registrar. No se impone un máximo de 30 filas. Los números de Libro y Folio impresos no se importan como asignaciones físicas.
 
 ### Revisar y editar un pendiente
 
@@ -149,11 +150,12 @@ La pantalla calcula el número de participantes a partir de los cursistas identi
 2. Localiza el informe y pulsa **Abrir y editar**.
 3. Revisa los datos y corrige los campos necesarios.
 4. Las relaciones de profesores y cursistas se muestran en páginas de hasta 25 filas.
-5. Pulsa **Actualizar informe pendiente** para guardar los cambios.
+5. Pulsa **Guardar como pendiente** para conservar las correcciones, aunque todavía falten datos.
+6. Pulsa **Registrar** cuando no queden correcciones. La aplicación validará nuevamente los datos y asignará las posiciones físicas.
 
 Al abrir un informe, la aplicación cambia a una vista exclusiva de trabajo: oculta la navegación principal, el resumen, el importador y los listados. Así puedes concentrarte en revisar y editar el documento sin abrir otro informe por accidente.
 
-Para regresar al listado y al importador, utiliza **Cerrar informe** o **Salir de la revisión**. Si existen cambios sin guardar, la aplicación solicitará confirmación antes de descartarlos.
+Para regresar al listado y al importador, utiliza **Salir de revisión** o **Cerrar informe** desde el encabezado. Si existen cambios sin guardar, la aplicación solicitará confirmación antes de descartarlos. Si existen cambios sin guardar, la aplicación solicitará confirmación antes de descartarlos.
 
 ### Eliminar un pendiente
 

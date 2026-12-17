@@ -39,39 +39,37 @@ La referencia es el documento oficial de dos tablas:
 | No. de horas impartidas | `Report.teaching_hours` |
 | Fecha inicio | `Report.start_date` |
 | Fecha terminación | `Report.end_date` |
-| No. créditos a otorgar a los cursistas | Calculado a partir de las horas totales |
-| No. participantes | Conteo real de cursistas |
+| No. créditos a otorgar a los cursistas | `Report.student_credits` (valor declarado en el CR-03) |
+| No. participantes | `Report.participants_count` (valor declarado en el CR-03) |
 
 Los campos Libro No. y Folio No. impresos en el DOCX no se aceptan como asignaciones físicas. El libro y las ubicaciones se asocian durante el registro definitivo.
 
 ## Créditos
 
-Cada bloque completo de 30 horas equivale a un crédito. No se redondea hacia arriba:
-
-`creditos = floor(horas / 30)`
-
-- Los créditos de los cursistas se calculan con las horas totales de la actividad.
-- Los créditos de cada profesor se calculan con sus horas impartidas.
-- Los créditos se derivan nuevamente en el backend al guardar el borrador; no se confía en el valor enviado por el cliente.
-- El parser compara el valor declarado en el DOCX con el cálculo y genera una observación cuando no coinciden.
-- Las horas se almacenan como valores numéricos y se muestran sin ceros decimales innecesarios.
+- Los créditos de los cursistas se importan del campo correspondiente del CR-03 y se conservan tal como aparecen en el documento.
+- Los créditos de cada profesor se importan de su propia fila, respetando la distribución declarada en el informe.
+- Los créditos generales y los de cada profesor son editables durante la revisión.
+- No se calculan ni se sustituyen créditos a partir de las horas impartidas. El backend conserva los valores revisados y valida que estén informados y sean no negativos antes de registrar.
+- Las horas y los créditos se almacenan como valores numéricos y se muestran sin ceros decimales innecesarios.
 
 ## Profesores
 
-Se extraen número de fila, nombres y apellidos, carné, horas impartidas y créditos calculados. El primer profesor es el principal. Se conserva el orden de profesores antes de los cursistas.
+Se extraen número de fila, nombres y apellidos, carné, horas impartidas y créditos declarados en cada fila. Los créditos se pueden editar. El primer profesor es el principal. Se conserva el orden de profesores antes de los cursistas.
 
 ## Cursistas
 
-Se extraen número de fila, nombres y apellidos, carné, procedencia, nota y especialidad. El número de participantes se deriva de las filas de cursistas identificadas. El correlativo interno de personas continúa entre profesores y cursistas; la posición impresa de cada folio sigue siendo independiente y corresponde a la regla de INF-01/MAE.
+Se extraen número de fila, nombres y apellidos, carné, procedencia, nota y especialidad. El campo «No. participantes» conserva el valor declarado en el CR-03; se compara con las filas de cursistas y la diferencia queda como corrección pendiente. Antes de registrar, ambos valores deben coincidir. Las notas admitidas son 3, 4 o 5. El correlativo interno de personas continúa entre profesores y cursistas; la posición impresa de cada folio sigue siendo independiente y corresponde a la regla de INF-01/MAE.
 
 ## Validaciones
 
 - Carné de identidad: exactamente 11 dígitos numéricos; se conserva como texto para mantener ceros iniciales.
 - Horas: valor numérico igual o mayor que cero.
-- Créditos: calculados automáticamente, enteros y no negativos.
+- Créditos generales y de profesores: deben estar informados y ser valores numéricos no negativos; se conserva el dato del CR-03 y se permite editarlo.
+- Participantes: el valor declarado debe ser un entero no negativo y coincidir con la cantidad de cursistas.
+- Notas: únicamente se admiten los valores 3, 4 y 5.
 - Fechas: formato ISO interno y fecha de terminación no anterior a la de inicio.
-- Se exige al menos un profesor para guardar el borrador.
-- Las filas de profesores y cursistas deben tener sus datos obligatorios completos.
+- Un pendiente puede guardarse sin profesor o con campos incompletos; la obligatoriedad se aplica al registrar.
+- Antes de registrar se exige al menos un profesor y que las filas de profesores y cursistas tengan sus datos obligatorios completos.
 - Los errores asociados a campos se muestran en el resumen superior y los controles afectados se marcan en rojo. La marca se retira cuando el dato pasa la validación.
 - El parser conserva advertencias de extracción como observaciones separadas de la validación editable.
 
@@ -87,13 +85,15 @@ Se extraen número de fila, nombres y apellidos, carné, procedencia, nota y esp
 1. El usuario selecciona un archivo `.doc` o `.docx`, o lo arrastra hasta la zona de carga.
 2. La API valida extensión y tamaño (máximo 10 MB).
 3. Si el archivo es `.doc`, el backend lo convierte en un directorio temporal aislado, usando un perfil exclusivo y un tiempo máximo de conversión; después analiza el DOCX resultante. Si falta LibreOffice, la API informa que se necesita instalarlo localmente.
-5. El usuario revisa y corrige el informe.
-6. El usuario guarda los datos como pendiente (`DRAFT`). No se reserva libro ni posición física.
-7. El usuario puede recuperar y actualizar el informe mientras siga pendiente.
-8. Solo puede existir un informe activo en la pantalla de revisión. No se inicia otra importación ni se abre otro informe hasta cerrar el actual.
-9. Las relaciones de profesores y cursistas se muestran en listas compactas de hasta 25 filas por página.
-10. El usuario puede eliminar un pendiente únicamente si no tiene asignaciones físicas.
-11. Los informes registrados se consultan desde la pestaña Registrados, en modo de solo lectura, incluyendo sus ubicaciones físicas.
+4. El usuario revisa los datos importados y corrige lo necesario. No se impone un máximo de 30 profesores o cursistas; las relaciones se muestran en páginas de hasta 25 filas.
+5. **Guardar como pendiente** conserva los datos aunque falten correcciones y no crea asignaciones físicas.
+6. El listado de pendientes muestra la cantidad de correcciones que faltan en cada informe.
+7. Al continuar la revisión se pueden editar los datos generales, los créditos declarados y los créditos de cada profesor.
+8. **Registrar** solo está disponible como acción cuando no quedan correcciones. El backend vuelve a validar los datos, asocia el libro del año vigente y asigna las posiciones físicas dentro de una transacción.
+9. El usuario puede recuperar y actualizar un pendiente mientras siga en ese estado.
+10. Solo puede existir un informe activo en la pantalla de revisión. Para volver al listado se utiliza **Salir de revisión**.
+11. El usuario puede eliminar un pendiente únicamente si no tiene asignaciones físicas.
+12. Los informes registrados se consultan desde la pestaña Registrados, en modo de solo lectura, incluyendo sus ubicaciones físicas.
 
 ## Seguridad de eliminación
 
@@ -104,7 +104,8 @@ El endpoint de eliminación comprueba el estado y la ausencia de asignaciones f�
 | Método | Ruta | Función |
 |---|---|---|
 | POST | `/api/reports/import/preview` | Analizar DOC/DOCX y devolver una vista previa sin persistir |
-| POST | `/api/reports/drafts` | Crear informe pendiente |
+| POST | `/api/reports/drafts` | Crear informe pendiente, incluso incompleto |
+| POST | `/api/reports/drafts/{report_id}/register` | Validar y registrar el informe, asignando posiciones físicas |
 | GET | `/api/reports/drafts` | Consultar informes pendientes |
 | GET | `/api/reports/drafts/{report_id}` | Recuperar un pendiente completo |
 | PUT | `/api/reports/drafts/{report_id}` | Actualizar un pendiente |
@@ -147,7 +148,7 @@ Todas las rutas requieren autenticación local.
 
 ## Fuera del alcance de INF-01
 
-- Registro definitivo y asignación física de un pendiente (INF-02).
+- La gestión de libros, tomos y posiciones fuera del flujo de registro del informe. La acción **Registrar** de esta pantalla reutiliza el servicio transaccional de registro físico existente.
 - Edición de datos académicos de informes registrados.
 - Generación o edición de documentos PDF.
 - Gestión independiente de profesores o cursistas.

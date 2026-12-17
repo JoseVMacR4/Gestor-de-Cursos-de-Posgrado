@@ -265,7 +265,7 @@ test("permite importar, revisar y guardar un informe CR-03 como borrador", async
   await expect(page.locator(".report-lists-panel")).toBeHidden();
   await expect(page.getByRole("navigation", { name: "Navegación principal" })).toHaveCount(0);
   await page.getByLabel("Título").fill("Informe E2E corregido");
-  await page.getByRole("button", { name: "Actualizar informe pendiente" }).click();
+  await page.getByRole("button", { name: "Guardar como pendiente" }).click();
   await expect(page.locator(".form-feedback-success")).toContainText("pendiente N.º 9 se actualizó");
   await expect(page.locator(".report-lists-panel")).toBeVisible();
 });

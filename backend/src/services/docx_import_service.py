@@ -78,15 +78,8 @@ def _decimal_text(value: Decimal | None) -> str | None:
     return format(value.normalize(), "f") if value is not None else None
 
 
-def _complete_credits(hours: Decimal | None) -> Decimal | None:
-    """Completo un crédito por cada bloque de treinta horas, sin redondear hacia arriba."""
-    if hours is None:
-        return None
-    return Decimal(int(hours // Decimal("30")))
-
-
 def _extract_general_fields(text: str) -> tuple[dict, list[str]]:
-    """Extraigo valores entre rótulos y calculo los créditos según las horas reales."""
+    """Extraigo y conservo los valores declarados en el documento CR-03."""
     matches = list(FIELD_LABEL_RE.finditer(text))
     raw_values: dict[str, str | None] = {}
     for index, match in enumerate(matches):
@@ -132,22 +125,6 @@ def _extract_general_fields(text: str) -> tuple[dict, list[str]]:
             values[field_name] = None
         else:
             values[field_name] = parsed.isoformat()
-
-    hours = None
-    if values.get("teaching_hours") is not None:
-        hours = Decimal(str(values["teaching_hours"]))
-    calculated = _complete_credits(hours)
-    declared_credits = (
-        Decimal(str(values["student_credits"]))
-        if values.get("student_credits") is not None else None
-    )
-    if calculated is not None:
-        values["student_credits"] = _decimal_text(calculated)
-        if declared_credits is not None and declared_credits != calculated:
-            warnings.append(
-                "Los créditos de los cursistas no coinciden con las horas de la actividad; "
-                f"se calculó el valor correcto: {_decimal_text(calculated)}."
-            )
 
     for field_name in (
         "academic_year", "ruling", "activity_type", "title",
@@ -265,15 +242,7 @@ def _read_people_rows(table, header_index: int, kind: str) -> tuple[list[dict], 
             except (InvalidOperation, ValueError):
                 declared = None
                 warnings.append(f"El profesor {first} tiene créditos no válidos.")
-            calculated = _complete_credits(hours)
-            person["credits_awarded"] = _decimal_text(calculated)
-            if declared is not None and calculated is not None and declared != calculated:
-                warnings.append(
-                    f"Los créditos del profesor {first} no coinciden con sus horas; "
-                    f"se calculó {_decimal_text(calculated)}."
-                )
-            if calculated is None and len(values) > 3 and values[3]:
-                warnings.append(f"No se pudieron calcular los créditos del profesor {first}.")
+            person["credits_awarded"] = _decimal_text(declared)
         else:
             person = {
                 "table_number": int(first),
@@ -289,7 +258,7 @@ def _read_people_rows(table, header_index: int, kind: str) -> tuple[list[dict], 
             warnings.append(f"El carné de identidad de la fila {first} de {kind} debe contener exactamente 11 dígitos.")
         missing = [
             field for field in (
-                ("full_name", "identity_card", "teaching_hours")
+                ("full_name", "identity_card", "teaching_hours", "credits_awarded")
                 if kind == "profesores"
                 else ("full_name", "identity_card", "origin", "grade", "specialty")
             )
@@ -366,13 +335,24 @@ def parse_cr03_document(content: bytes) -> dict:
         warnings.append("No se identificaron cursistas en el documento.")
 
     declared = general.pop("declared_participants", None)
-    if declared is not None and Decimal(declared) != Decimal(len(students)):
+    participants_count = None
+    if declared is not None:
+        try:
+            declared_value = Decimal(str(declared))
+            if declared_value != declared_value.to_integral_value():
+                raise InvalidOperation
+            participants_count = int(declared_value)
+        except (InvalidOperation, ValueError):
+            warnings.append("El número de participantes declarado debe ser un entero válido.")
+    else:
+        warnings.append("Falta completar el campo general: declared_participants.")
+
+    if participants_count is not None and participants_count != len(students):
         warnings.append(
-            "El número de participantes declarado no coincide con la cantidad de "
-            "cursistas identificados; se utilizará el conteo real."
+            "El número de participantes declarado no coincide con la cantidad de cursistas identificados."
         )
 
-    general["participants_count"] = len(students)
+    general["participants_count"] = participants_count
     return {
         "format": "CR-03",
         "data": {
