@@ -432,7 +432,7 @@ describe("Guardado incompleto y registro del CR-03", () => {
 
 
 describe("Cálculos automáticos y curso académico", () => {
-  it("calcula créditos y participantes sin permitir su edición manual", async () => {
+  it("calcula créditos generales, conserva créditos de profesores y participantes", async () => {
     const user = userEvent.setup();
     server.use(emptyDrafts, emptyRegistered, http.post(`${api}/api/reports/import/preview`, () => HttpResponse.json(makePreview(1, 2))));
     render(<ReportImport />);
@@ -445,11 +445,14 @@ describe("Cálculos automáticos y curso académico", () => {
     expect(studentCredits.readOnly).toBe(true);
     expect(participantCount.readOnly).toBe(true);
     expect(participantCount.value).toBe("2");
-    expect(professorCredits.readOnly).toBe(true);
+    expect(professorCredits.readOnly).toBe(false);
     await user.clear(screen.getByLabelText("No. de horas impartidas"));
     await user.type(screen.getByLabelText("No. de horas impartidas"), "65");
     expect(studentCredits.value).toBe("2");
     expect(professorCredits.value).toBe("1");
+    await user.clear(professorCredits);
+    await user.type(professorCredits, "4");
+    expect(professorCredits.value).toBe("4");
   });
 
   it("rechaza cursos académicos que no sean dos años consecutivos", async () => {
