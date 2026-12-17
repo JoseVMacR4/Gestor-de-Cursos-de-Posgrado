@@ -142,7 +142,7 @@ Permite cargar un documento CR-03 oficial en formato `.docx` o en el formato her
 8. Pulsa **Guardar como pendiente** para conservar el informe aunque todavía falten datos o correcciones. El pendiente mostrará en el listado cuántas correcciones quedan.
 9. Cuando todos los datos estén completos y válidos, pulsa **Registrar** para asignar el informe al Libro del año vigente y crear sus ubicaciones físicas.
 
-Los créditos generales y los de cada profesor se calculan automáticamente a partir de las horas; no se pueden editar. El número de participantes se calcula contando las filas reales de cursistas. No se impone un máximo de 30 filas. Los números de Libro y Folio impresos no se importan como asignaciones físicas.
+Los créditos generales de los cursistas se calculan automáticamente a partir de las horas totales. Los créditos de cada profesor se toman del CR-03 y pueden editarse. El número de participantes se calcula contando las filas reales de cursistas. No se impone un máximo de 30 filas. Los números de Libro y Folio impresos no se importan como asignaciones físicas.
 
 ### Revisar y editar un pendiente
 
@@ -175,7 +175,7 @@ Los informes registrados se presentan en modo de solo lectura desde esta pantall
 
 ### Créditos automáticos
 
-Cada 30 horas completas de actividad equivalen a un crédito. El sistema calcula los créditos de los cursistas a partir de las horas totales de la actividad y los de cada profesor a partir de sus horas impartidas. No redondea hacia arriba: 29 horas equivalen a 0 créditos, 30 a 1 y 59 a 1.
+Cada 30 horas completas de actividad equivalen a un crédito para los cursistas. El sistema calcula esos créditos a partir de las horas totales y no redondea hacia arriba: 29 horas equivalen a 0 créditos, 30 a 1 y 59 a 1. Los créditos de los profesores se importan del CR-03 y pueden editarse; no se calculan automáticamente.
 
 Los carnés de identidad deben tener exactamente 11 dígitos. Se almacenan como texto para conservar posibles ceros al inicio.
 
@@ -187,8 +187,10 @@ Los carnés de identidad deben tener exactamente 11 dígitos. Se almacenan como 
 - Debe existir al menos un profesor principal.
 - Cada profesor y cursista debe tener un carné válido de 11 dígitos.
 - El número de participantes se calcula contando los cursistas.
-- Los créditos se calculan automáticamente a razón de un crédito por cada 30 horas completas.
-- El curso académico debe tener el formato AAAA-AAAA y representar dos años consecutivos, por ejemplo 2025-2026.
+- Los créditos de los cursistas se calculan automáticamente a razón de un crédito por cada 30 horas completas; los créditos de profesores se conservan según el CR-03 y son editables.
+- La fecha de terminación debe ser anterior al día actual.
+- Para registrar es obligatorio completar el nombre del Vice Director Docente de la Institución Sede.
+- El curso académico admite un año de cuatro cifras (por ejemplo, 2025) o dos años consecutivos separados por un guion (por ejemplo, 2025-2026).
 - Los borradores no tienen libro, tomo, folio ni posiciones físicas asignadas.
 - Un informe registrado no se puede eliminar ni devolver al estado pendiente.
 
