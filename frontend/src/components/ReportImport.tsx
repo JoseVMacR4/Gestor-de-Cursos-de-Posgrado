@@ -251,7 +251,7 @@ function getActiveImportWarnings(preview: ImportPreview): string[] {
     if (invalidProfessorCredits) {
       const person = preview.data.professors.find((item) => item.table_number === Number(invalidProfessorCredits[1]));
       const credits = Number((person?.credits_awarded ?? "").replace(",", "."));
-      return !Number.isFinite(credits) || credits < 0;
+      return !person?.credits_awarded?.trim() || !Number.isFinite(credits) || credits < 0;
     }
 
     const invalidProfessorHours = warning.match(/^El profesor (\d+) tiene horas impartidas no válidas\.$/i);
