@@ -79,7 +79,7 @@ const FIELD_LABELS: Record<string,string> = {academic_year:"curso académico",ac
 function translateFieldNames(message:string):string{let result=message;for(const [key,label] of Object.entries(FIELD_LABELS))result=result.replaceAll(key,label);return result;}
 function calculateCredits(hours:string|null):string|null{if(!hours?.trim())return null;const value=Number(hours.replace(",", "."));return Number.isFinite(value)&&value>=0?String(Math.floor(value/30)):null;}
 function isValidAcademicYear(value:string|null):boolean{const normalized=value?.trim()??"";if(/^\d{4}$/.test(normalized))return true;const parts=normalized.split("-");return Boolean(parts.length===2&&/^\d{4}$/.test(parts[0])&&/^\d{4}$/.test(parts[1])&&Number(parts[1])===Number(parts[0])+1);}
-function yesterdayIsoDate():string{const date=new Date();date.setDate(date.getDate()-1);return [date.getFullYear(),String(date.getMonth()+1).padStart(2,"0"),String(date.getDate()).padStart(2,"0")].join("-");}
+function todayIsoDate():string{const date=new Date();return [date.getFullYear(),String(date.getMonth()+1).padStart(2,"0"),String(date.getDate()).padStart(2,"0")].join("-");}\nfunction yesterdayIsoDate():string{const date=new Date();date.setDate(date.getDate()-1);return [date.getFullYear(),String(date.getMonth()+1).padStart(2,"0"),String(date.getDate()).padStart(2,"0")].join("-");}
 function sanitizeNumericInput(value:string,allowDecimal=true):string{const cleaned=value.replace(allowDecimal?/[^0-9.,]/g:/[^0-9]/g,"");if(!allowDecimal)return cleaned;const separator=cleaned.search(/[.,]/);return separator<0?cleaned:cleaned.slice(0,separator+1)+cleaned.slice(separator+1).replace(/[.,]/g,"");}
 
 const PAGE_SIZE = 25;
@@ -89,17 +89,17 @@ const generalFields: Array<{
   label: string;
   type?: "number" | "date" | "text";
 }> = [
+  { key: "title", label: "Título" },
   { key: "academic_year", label: "Curso académico" },
   { key: "activity_type", label: "Tipo de actividad" },
-  { key: "title", label: "Título" },
+  { key: "execution_level", label: "Nivel de ejecución" },
   { key: "executing_cems", label: "CEMS que ejecutó" },
   { key: "venue", label: "Sede" },
-  { key: "execution_level", label: "Nivel de ejecución" },
+  { key: "ruling", label: "Dictamen" },
   { key: "teaching_hours", label: "No. de horas impartidas", type: "number" },
+  { key: "student_credits", label: "Créditos a otorgar a los cursistas", type: "number" },
   { key: "start_date", label: "Fecha de inicio", type: "date" },
   { key: "end_date", label: "Fecha de terminación", type: "date" },
-  { key: "student_credits", label: "Créditos a otorgar a los cursistas", type: "number" },
-  { key: "ruling", label: "Dictamen" },
 ];
 
 function formatDate(value: string | null): string {
@@ -171,6 +171,9 @@ function collectValidationIssues(preview: ImportPreview): ValidationIssue[] {
   }
   if(report.participants_count!==preview.data.students.length) issues.push({path:"report.participants_count",message:"El número de participantes se calcula automáticamente contando los cursistas."});
   if(report.student_credits!==calculateCredits(report.teaching_hours)) issues.push({path:"report.student_credits",message:"Los créditos de los cursistas se calculan automáticamente a partir de las horas impartidas."});
+  if (report.start_date && report.start_date > todayIsoDate()) {
+    issues.push({ path: "report.start_date", message: "La fecha de inicio no puede ser posterior al día de hoy." });
+  }
   if (report.start_date && report.end_date && report.end_date < report.start_date) {
     issues.push({ path: "report.end_date", message: "La fecha de terminación no puede ser anterior a la fecha de inicio." });
   }
@@ -292,6 +295,14 @@ function getActiveImportWarnings(preview: ImportPreview): string[] {
 }
 
 
+function isWarningCoveredByValidation(warning: string): boolean {
+  // Las incidencias de campos se presentan en el resumen de validación, que además enlaza visualmente con el campo afectado.
+  return /^(Falta completar el campo general:|El valor de las horas impartidas no es un número válido:|El carné de identidad de la fila \d+ de (profesores|cursistas) debe contener exactamente 11 dígitos\.|La fila \d+ de (profesores|cursistas) necesita completar:|El profesor \d+ tiene (créditos|horas impartidas) no válidos\.|La fecha (start_date|end_date) no se pudo interpretar:|La fecha de terminación es anterior a la fecha de inicio\.)/i.test(warning)
+    || warning.toLowerCase().includes("curso académico")
+    || warning.toLowerCase().includes("vicedirector")
+    || warning.toLowerCase().includes("vice director");
+}
+
 function locationLabel(position: ReportSummary["first_position"]): string {
   return position
     ? `Tomo ${position.volume} · Folio ${position.folio} · Posición ${position.position}`
@@ -326,7 +337,7 @@ export default function ReportImport({ onWorkingChange }: ReportImportProps) {
   const isReportOpen = preview !== null;
   const activeList = tab === "pending" ? drafts : registered;
   const validationIssues = preview ? collectValidationIssues(preview) : [];
-  const activeImportWarnings = preview ? getActiveImportWarnings(preview) : [];
+  const activeImportWarnings = preview ? getActiveImportWarnings(preview).filter((warning) => !isWarningCoveredByValidation(warning)) : [];
   const visibleValidationIssues = validationIssues;
 
   useEffect(() => {
@@ -785,7 +796,7 @@ export default function ReportImport({ onWorkingChange }: ReportImportProps) {
                   const path = `report.${field.key}`;
                   const message = getIssue(validationIssues, path);
                   return (
-                    <label className={`report-field ${field.key === "title" ? "report-field-title" : ""} ${message ? "report-field-invalid" : ""}`} key={field.key}>
+                    <label className={`report-field report-field-${field.key} ${message ? "report-field-invalid" : ""}`} key={field.key}>
                       <span>{field.label}</span>
                       {field.key === "title" ? (
                         <textarea className="report-title-input" rows={3} aria-label={field.label} value={preview.data.report.title ?? ""} readOnly={isReadOnly} aria-invalid={Boolean(message)} onChange={(event) => updateReportField("title", event.target.value)} />
@@ -793,7 +804,7 @@ export default function ReportImport({ onWorkingChange }: ReportImportProps) {
                         type={field.type === "number" || field.key === "academic_year" ? "text" : field.type ?? "text"}
                         aria-label={field.label}
                         inputMode={field.key === "academic_year" ? "text" : field.type === "number" ? "decimal" : undefined}
-                        max={field.key === "end_date" ? yesterdayIsoDate() : undefined}
+                        max={field.key === "end_date" ? yesterdayIsoDate() : field.key === "start_date" ? todayIsoDate() : undefined}
                         placeholder={field.key === "academic_year" ? "2025 o 2025-2026" : undefined}
                         value={field.type === "number" ? formatNumber(preview.data.report[field.key]) : preview.data.report[field.key] ?? ""}
                         readOnly={isReadOnly||field.key==="student_credits"}
@@ -805,7 +816,7 @@ export default function ReportImport({ onWorkingChange }: ReportImportProps) {
                     </label>
                   );
                 })}
-                <label className={`report-field ${getIssue(validationIssues, "report.participants_count") ? "report-field-invalid" : ""}`}>
+                <label className={`report-field report-field-participants ${getIssue(validationIssues, "report.participants_count") ? "report-field-invalid" : ""}`}>
                   <span>No. de participantes</span>
                   <input aria-label="No. de participantes" type="number" min="0" step="1" value={preview.data.students.length} readOnly />
                   {getIssue(validationIssues, "report.participants_count") && <small className="report-field-error">{getIssue(validationIssues, "report.participants_count")}</small>}
