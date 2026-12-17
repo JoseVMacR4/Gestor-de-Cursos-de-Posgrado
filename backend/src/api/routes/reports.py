@@ -20,6 +20,7 @@ from backend.src.services.docx_import_service import (
     parse_cr03_document,
 )
 from backend.src.services.physical_registry import ensure_current_book
+from backend.src.services.report_calculations import calculate_credits, is_valid_academic_year
 from backend.src.services.report_service import register_report as register_report_service
 from backend.src.services.legacy_doc_conversion import (
     LegacyDocConversionError,
@@ -281,6 +282,8 @@ def create_report_draft(
     session: Annotated[Session, Depends(get_db_session)],
 ) -> dict:
     """Guardo un borrador corregido sin reservar libro, folio ni posiciones."""
+    if payload.academic_year and not is_valid_academic_year(payload.academic_year):
+        raise HTTPException(status_code=422, detail="El curso académico debe tener el formato AAAA-AAAA y corresponder a dos años consecutivos, por ejemplo 2025-2026.")
     if payload.start_date is not None and payload.end_date is not None and payload.end_date < payload.start_date:
         raise HTTPException(status_code=422, detail="La fecha de terminación no puede ser anterior a la fecha de inicio.")
 
@@ -294,8 +297,8 @@ def create_report_draft(
         teaching_hours=payload.teaching_hours,
         start_date=payload.start_date,
         end_date=payload.end_date,
-        student_credits=payload.student_credits,
-        participants_count=payload.participants_count,
+        student_credits=calculate_credits(payload.teaching_hours),
+        participants_count=len(payload.students),
         ruling=payload.ruling,
         status="DRAFT",
     )
@@ -311,7 +314,7 @@ def create_report_draft(
                 full_name=professor.full_name,
                 identity_card=professor.identity_card,
                 teaching_hours=professor.teaching_hours,
-                credits_awarded=professor.credits_awarded,
+                credits_awarded=calculate_credits(professor.teaching_hours),
             ))
             sequence_number += 1
         for student in payload.students:
@@ -336,7 +339,7 @@ def create_report_draft(
     return {
         "id": report.id,
         "status": report.status,
-        "participants_count": payload.participants_count,
+        "participants_count": len(payload.students),
         "professors_count": len(payload.professors),
         "students_count": len(payload.students),
         "physical_assignments_created": 0,
@@ -430,16 +433,19 @@ def update_report_draft(
         raise HTTPException(status_code=404, detail="No existe el borrador indicado.")
     if report.status != "DRAFT":
         raise HTTPException(status_code=409, detail="Solo se pueden modificar informes en estado DRAFT.")
+    if payload.academic_year and not is_valid_academic_year(payload.academic_year):
+        raise HTTPException(status_code=422, detail="El curso académico debe tener el formato AAAA-AAAA y corresponder a dos años consecutivos, por ejemplo 2025-2026.")
     if payload.start_date is not None and payload.end_date is not None and payload.end_date < payload.start_date:
         raise HTTPException(status_code=422, detail="La fecha de terminación no puede ser anterior a la fecha de inicio.")
 
     try:
         for field_name in (
             "academic_year", "activity_type", "title", "executing_cems",
-            "venue", "execution_level", "teaching_hours", "start_date",
-            "end_date", "student_credits", "participants_count", "ruling",
+            "venue", "execution_level", "teaching_hours", "start_date", "end_date", "ruling",
         ):
             setattr(report, field_name, getattr(payload, field_name))
+        report.student_credits = calculate_credits(payload.teaching_hours)
+        report.participants_count = len(payload.students)
 
         existing_people = session.scalars(
             select(ReportPerson).where(ReportPerson.report_id == report.id)
@@ -454,7 +460,7 @@ def update_report_draft(
                 report_id=report.id, person_type="PROFESSOR",
                 sequence_number=sequence_number, full_name=professor.full_name,
                 identity_card=professor.identity_card, teaching_hours=professor.teaching_hours,
-                credits_awarded=professor.credits_awarded,
+                credits_awarded=calculate_credits(professor.teaching_hours),
             ))
             sequence_number += 1
         for student in payload.students:
