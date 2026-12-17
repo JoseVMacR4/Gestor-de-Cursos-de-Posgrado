@@ -9,7 +9,7 @@ from fastapi.testclient import TestClient
 from sqlalchemy import select
 
 from backend.src.api.app import create_app
-from backend.src.models import FolioEntry, Report, ReportPerson
+from backend.src.models import FolioEntry, Report, ReportApproval, ReportPerson
 from tests.backend.test_docx_import_service import build_cr03
 
 
@@ -235,7 +235,7 @@ def test_save_draft_does_not_create_physical_assignments(tmp_path):
             assert report.book_id is None
             assert report.student_credits == 1
             assert report.participants_count == 1
-            assert people[0].credits_awarded == 1
+            assert people[0].credits_awarded == 2
             assert [person.sequence_number for person in people] == [1, 2]
             assert [person.person_type for person in people] == ["PROFESSOR", "STUDENT"]
             assert assignments == []
@@ -407,6 +407,7 @@ def test_registered_report_cannot_be_reopened_as_a_draft(tmp_path):
             )
             session.add(report)
             session.flush()
+            session.add(ReportApproval(report_id=report.id, vice_director_name="Dra. Directora"))
             session.add(ReportPerson(
                 report_id=report.id,
                 person_type="PROFESSOR",
@@ -450,6 +451,7 @@ def _create_registered_report(app) -> int:
         )
         session.add(report)
         session.flush()
+        session.add(ReportApproval(report_id=report.id, vice_director_name="Dra. Directora"))
         session.add(ReportPerson(
             report_id=report.id,
             person_type="PROFESSOR",
@@ -484,8 +486,8 @@ def test_invalid_identity_card_is_kept_as_pending_correction(tmp_path):
         client.__exit__(None, None, None)
 
 
-def test_server_calculates_credits_from_hours(tmp_path):
-    """El servidor calcula los créditos aunque el cliente envíe otros valores."""
+def test_server_calculates_activity_credits_and_preserves_professor_credits(tmp_path):
+    """El servidor calcula créditos generales y conserva los créditos declarados del profesor."""
     app, client = authenticated_client(tmp_path)
     try:
         response = client.post("/api/reports/drafts", json={
@@ -504,7 +506,7 @@ def test_server_calculates_credits_from_hours(tmp_path):
             report = session.get(Report, response.json()["id"])
             person = session.scalar(select(ReportPerson).where(ReportPerson.report_id == report.id))
             assert Decimal(str(report.student_credits)) == Decimal("1")
-            assert Decimal(str(person.credits_awarded)) == Decimal("1")
+            assert Decimal(str(person.credits_awarded)) == Decimal("9")
     finally:
         client.__exit__(None, None, None)
 
@@ -580,6 +582,7 @@ def test_register_draft_assigns_physical_positions_from_current_book(tmp_path):
             "student_credits": "1",
             "participants_count": 0,
             "ruling": "Aprobado",
+            "vice_director_name": "Dra. Directora",
             "professors": [{
                 "full_name": "Profesora Principal",
                 "identity_card": "00000000001",
@@ -601,6 +604,72 @@ def test_register_draft_assigns_physical_positions_from_current_book(tmp_path):
         client.__exit__(None, None, None)
 
 
+
+def test_register_rejects_report_without_vice_director_name(tmp_path):
+    """No permito el registro definitivo si falta el visto bueno obligatorio."""
+    _app, client = authenticated_client(tmp_path)
+    try:
+        created = client.post("/api/reports/drafts", json={
+            "academic_year": "2025",
+            "activity_type": "Curso",
+            "title": "Informe sin visto bueno",
+            "executing_cems": "Facultad",
+            "venue": "Hospital",
+            "execution_level": "Provincial",
+            "teaching_hours": "30",
+            "start_date": "2026-02-01",
+            "end_date": "2026-02-10",
+            "ruling": "Aprobado",
+            "professors": [{
+                "full_name": "Profesora Principal",
+                "identity_card": "00000000001",
+                "teaching_hours": "30",
+                "credits_awarded": "1",
+            }],
+            "students": [],
+        })
+        assert created.status_code == 201
+        registered = client.post(f"/api/reports/drafts/{created.json()['id']}/register")
+        assert registered.status_code == 422
+        assert "Vice Director Docente" in registered.json()["detail"]
+    finally:
+        client.__exit__(None, None, None)
+
+
+def test_draft_rejects_termination_date_today_or_later(tmp_path):
+    """Impido guardar una fecha de terminación que no sea anterior al día actual."""
+    _app, client = authenticated_client(tmp_path)
+    try:
+        response = client.post("/api/reports/drafts", json={
+            "start_date": "2026-02-01",
+            "end_date": date.today().isoformat(),
+            "professors": [],
+            "students": [],
+        })
+        assert response.status_code == 422
+        assert "anterior al día de hoy" in response.json()["detail"]
+    finally:
+        client.__exit__(None, None, None)
+
+def test_draft_rejects_start_date_after_today(tmp_path):
+    """Impido guardar una fecha de inicio futura, aunque la terminación sea válida."""
+    from datetime import timedelta
+
+    _app, client = authenticated_client(tmp_path)
+    try:
+        response = client.post("/api/reports/drafts", json={
+            "start_date": (date.today() + timedelta(days=1)).isoformat(),
+            "end_date": (date.today() - timedelta(days=1)).isoformat(),
+            "professors": [],
+            "students": [],
+        })
+        assert response.status_code == 422
+        assert "fecha de inicio" in response.json()["detail"]
+        assert "posterior al día de hoy" in response.json()["detail"]
+    finally:
+        client.__exit__(None, None, None)
+
+
 def test_report_draft_schema_rejects_invalid_academic_year_and_non_numeric_credits():
     """Rechazo cursos académicos incorrectos y créditos que no sean numéricos."""
     import pytest
@@ -611,4 +680,5 @@ def test_report_draft_schema_rejects_invalid_academic_year_and_non_numeric_credi
         ReportDraftInput(academic_year="2025-2027")
     with pytest.raises(ValidationError):
         ReportDraftInput(professors=[{"credits_awarded": "muchos"}])
+    assert ReportDraftInput(academic_year="2025").academic_year == "2025"
     assert ReportDraftInput(academic_year="2025-2026").academic_year == "2025-2026"

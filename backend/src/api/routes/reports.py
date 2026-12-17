@@ -1,6 +1,7 @@
 """Expongo la importación CR-03 y la gestión segura de informes pendientes y registrados."""
 
 import re
+from datetime import date
 from decimal import Decimal, InvalidOperation
 from typing import Annotated
 
@@ -73,7 +74,7 @@ def _serialize_review(report: Report, people: list[ReportPerson]) -> dict:
                     "full_name": person.full_name,
                     "identity_card": person.identity_card,
                     "teaching_hours": _decimal_text(person.teaching_hours),
-                    "credits_awarded": _decimal_text(calculate_credits(person.teaching_hours)),
+                    "credits_awarded": _decimal_text(person.credits_awarded),
                 }
                 for index, person in enumerate(professors, start=1)
             ],
@@ -97,7 +98,7 @@ def _serialize_review(report: Report, people: list[ReportPerson]) -> dict:
     }
 
 
-def _count_report_corrections(report: Report, people: list[ReportPerson]) -> int:
+def _count_report_corrections(session: Session, report: Report, people: list[ReportPerson]) -> int:
     """Cuento los datos que todavía impiden registrar el informe, sin bloquear su guardado."""
     corrections = 0
     required_text = (
@@ -105,14 +106,16 @@ def _count_report_corrections(report: Report, people: list[ReportPerson]) -> int
         report.executing_cems, report.venue, report.execution_level, report.ruling,
     )
     corrections += sum(not value or not value.strip() for value in required_text)
+    if report.academic_year and not is_valid_academic_year(report.academic_year):
+        corrections += 1
 
     if report.teaching_hours is None or report.teaching_hours < 0:
         corrections += 1
     if report.student_credits is None or report.student_credits < 0:
         corrections += 1
-    if report.start_date is None:
+    if report.start_date is None or report.start_date > date.today():
         corrections += 1
-    if report.end_date is None:
+    if report.end_date is None or report.end_date >= date.today():
         corrections += 1
     if report.start_date and report.end_date and report.end_date < report.start_date:
         corrections += 1
@@ -120,6 +123,9 @@ def _count_report_corrections(report: Report, people: list[ReportPerson]) -> int
     professors = [person for person in people if person.person_type == "PROFESSOR"]
     students = [person for person in people if person.person_type == "STUDENT"]
     if not professors:
+        corrections += 1
+    approval = session.scalar(select(ReportApproval).where(ReportApproval.report_id == report.id))
+    if approval is None or not approval.vice_director_name or not approval.vice_director_name.strip():
         corrections += 1
 
     if report.participants_count is None or report.participants_count < 0:
@@ -202,7 +208,7 @@ def _list_report_summaries(session: Session, report_status: str) -> list[dict]:
             "status": report.status,
             "professors_count": summary["professors"],
             "students_count": summary["students"],
-            "corrections_count": _count_report_corrections(report, _load_people(session, report.id)) if report_status == "DRAFT" else 0,
+            "corrections_count": _count_report_corrections(session, report, _load_people(session, report.id)) if report_status == "DRAFT" else 0,
             "created_at": report.created_at.isoformat(),
             "registered_at": report.registered_at.isoformat() if report.registered_at else None,
             "book_year": report.book.year if report.book else None,
@@ -283,9 +289,13 @@ def create_report_draft(
 ) -> dict:
     """Guardo un borrador corregido sin reservar libro, folio ni posiciones."""
     if payload.academic_year and not is_valid_academic_year(payload.academic_year):
-        raise HTTPException(status_code=422, detail="El curso académico debe tener el formato AAAA-AAAA y corresponder a dos años consecutivos, por ejemplo 2025-2026.")
+        raise HTTPException(status_code=422, detail="El curso académico debe contener un año de cuatro cifras o dos años consecutivos separados por un guion.")
+    if payload.start_date is not None and payload.start_date > date.today():
+        raise HTTPException(status_code=422, detail="La fecha de inicio no puede ser posterior al día de hoy.")
     if payload.start_date is not None and payload.end_date is not None and payload.end_date < payload.start_date:
         raise HTTPException(status_code=422, detail="La fecha de terminación no puede ser anterior a la fecha de inicio.")
+    if payload.end_date is not None and payload.end_date >= date.today():
+        raise HTTPException(status_code=422, detail="La fecha de terminación debe ser anterior al día de hoy.")
 
     report = Report(
         academic_year=payload.academic_year,
@@ -314,7 +324,7 @@ def create_report_draft(
                 full_name=professor.full_name,
                 identity_card=professor.identity_card,
                 teaching_hours=professor.teaching_hours,
-                credits_awarded=calculate_credits(professor.teaching_hours),
+                credits_awarded=professor.credits_awarded,
             ))
             sequence_number += 1
         for student in payload.students:
@@ -434,9 +444,13 @@ def update_report_draft(
     if report.status != "DRAFT":
         raise HTTPException(status_code=409, detail="Solo se pueden modificar informes en estado DRAFT.")
     if payload.academic_year and not is_valid_academic_year(payload.academic_year):
-        raise HTTPException(status_code=422, detail="El curso académico debe tener el formato AAAA-AAAA y corresponder a dos años consecutivos, por ejemplo 2025-2026.")
+        raise HTTPException(status_code=422, detail="El curso académico debe contener un año de cuatro cifras o dos años consecutivos separados por un guion.")
+    if payload.start_date is not None and payload.start_date > date.today():
+        raise HTTPException(status_code=422, detail="La fecha de inicio no puede ser posterior al día de hoy.")
     if payload.start_date is not None and payload.end_date is not None and payload.end_date < payload.start_date:
         raise HTTPException(status_code=422, detail="La fecha de terminación no puede ser anterior a la fecha de inicio.")
+    if payload.end_date is not None and payload.end_date >= date.today():
+        raise HTTPException(status_code=422, detail="La fecha de terminación debe ser anterior al día de hoy.")
 
     try:
         for field_name in (
@@ -460,7 +474,7 @@ def update_report_draft(
                 report_id=report.id, person_type="PROFESSOR",
                 sequence_number=sequence_number, full_name=professor.full_name,
                 identity_card=professor.identity_card, teaching_hours=professor.teaching_hours,
-                credits_awarded=calculate_credits(professor.teaching_hours),
+                credits_awarded=professor.credits_awarded,
             ))
             sequence_number += 1
         for student in payload.students:

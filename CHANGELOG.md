@@ -1,5 +1,18 @@
 # Changelog
 
+## [Unreleased] - 2026-12-17
+
+### Corregido — INF-01
+- Curso académico: se admite un año de cuatro cifras o dos años consecutivos separados por guion.
+- Créditos de profesores: se importan del CR-03, son editables y se conservan sin recalcularlos desde las horas.
+- Fechas: la fecha de inicio no puede ser posterior al día actual ni a la fecha de terminación; la fecha de terminación debe ser anterior al día actual. Las reglas se validan en frontend, API y registro definitivo.
+- Interfaz: los datos generales se ordenan en cinco filas funcionales, con el título a todo lo ancho y las fechas al final.
+- Notificaciones: las incidencias ya mostradas en el resumen de validación se excluyen de las observaciones de importación para evitar mensajes duplicados.
+- Registro: el nombre del Vice Director Docente es obligatorio.
+- Validaciones: se actualizan las advertencias al corregir profesores y se filtran caracteres no numéricos en campos numéricos.
+- Interfaz: título ampliado y eliminación de la etiqueta redundante «Pendiente» en su listado.
+
+
 ## [2026-12-17] — Correcciones de edición y registro en INF-01
 
 - Los borradores pueden guardarse aunque falten profesores o campos obligatorios; el listado muestra cuántas correcciones faltan.

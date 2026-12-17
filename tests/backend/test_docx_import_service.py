@@ -153,8 +153,8 @@ def test_parser_recognizes_header_name_and_number_variants():
     assert result["data"]["students"][0]["full_name"] == "Cursista 1"
 
 
-def test_parser_calculates_credits_from_hours_and_ignores_declared_values():
-    """Calculo los créditos por cada bloque completo de treinta horas impartidas."""
+def test_parser_preserves_professor_credits_declared_in_cr03():
+    """Conservo los créditos del profesor tal como aparecen en el CR-03."""
     result = parse_cr03_document(
         build_cr03(
             activity_hours="90",
@@ -164,7 +164,7 @@ def test_parser_calculates_credits_from_hours_and_ignores_declared_values():
         )
     )
     assert result["data"]["report"]["student_credits"] == "3"
-    assert result["data"]["professors"][0]["credits_awarded"] == "3"
+    assert result["data"]["professors"][0]["credits_awarded"] == "4"
 
 
 def test_parser_counts_participants_from_detected_student_rows():
@@ -187,4 +187,4 @@ def test_parser_rejects_documents_without_professors_or_students():
 def test_parser_warns_when_academic_year_is_not_two_consecutive_years():
     """Advierto si el curso académico no respeta el patrón AAAA-AAAA."""
     result = parse_cr03_document(build_cr03(academic_year="2025-2027"))
-    assert any("curso académico" in warning and "2025-2026" in warning for warning in result["warnings"])
+    assert any("curso académico" in warning and "dos años consecutivos" in warning for warning in result["warnings"])

@@ -35,7 +35,7 @@ function makePreview(professorCount = 1, studentCount = 1) {
         full_name: `Profesor ${index + 1}`,
         identity_card: String(index + 1).padStart(11, "0"),
         teaching_hours: "40",
-        credits_awarded: "1",
+        credits_awarded: "3",
       })),
       students: Array.from({ length: studentCount }, (_, index) => ({
         table_number: index + 1,
@@ -135,7 +135,7 @@ describe("Importación CR-03 (INF-01)", () => {
     expect(savedPayload.value?.students).toHaveLength(1);
     expect(savedPayload.value?.student_credits).toBe("1");
     expect(savedPayload.value?.participants_count).toBe(1);
-    expect((savedPayload.value?.professors as Array<Record<string, unknown>>)[0].credits_awarded).toBe("1");
+    expect((savedPayload.value?.professors as Array<Record<string, unknown>>)[0].credits_awarded).toBe("3");
   });
 
   it("no permite guardar como pendiente si faltan profesor, cursista o datos generales", async () => {
@@ -209,7 +209,10 @@ describe("Importación CR-03 (INF-01)", () => {
 
     const identityInput = screen.getByLabelText("Carné de identidad del profesor 1");
     expect(identityInput.className).toContain("report-input-invalid");
-    expect(document.querySelector(".report-import-observations")?.textContent).toContain(
+    expect(document.querySelector(".report-validation-summary")?.textContent).toContain(
+      "exactamente 11 dígitos",
+    );
+    expect(document.querySelector(".report-import-observations")?.textContent ?? "").not.toContain(
       "exactamente 11 dígitos",
     );
 
@@ -217,6 +220,27 @@ describe("Importación CR-03 (INF-01)", () => {
     expect(identityInput.className).not.toContain("report-input-invalid");
     expect(document.querySelector(".report-validation-summary")).toBeNull();
     expect(document.querySelector(".report-import-observations")).toBeNull();
+  });
+
+  it("impide una fecha de inicio futura y limita el selector al día actual", async () => {
+    const user = userEvent.setup();
+    const preview = makePreview();
+    preview.data.report.start_date = "2099-12-31";
+    server.use(
+      emptyDrafts,
+      emptyRegistered,
+      http.post(`${api}/api/reports/import/preview`, () => HttpResponse.json(preview)),
+    );
+
+    render(<ReportImport />);
+    await user.upload(screen.getByLabelText("Documento CR-03 (.doc o .docx)"), selectDocx());
+    await user.click(screen.getByRole("button", { name: "Analizar documento" }));
+
+    const startDate = await screen.findByLabelText("Fecha de inicio") as HTMLInputElement;
+    const today = new Date();
+    const expectedMaximum = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, "0")}-${String(today.getDate()).padStart(2, "0")}`;
+    expect(startDate.max).toBe(expectedMaximum);
+    expect(await screen.findAllByText("La fecha de inicio no puede ser posterior al día de hoy.")).toHaveLength(2);
   });
 
   it("muestra el error devuelto por la API cuando el DOCX no es compatible", async () => {
@@ -432,7 +456,7 @@ describe("Guardado incompleto y registro del CR-03", () => {
 
 
 describe("Cálculos automáticos y curso académico", () => {
-  it("calcula créditos y participantes sin permitir su edición manual", async () => {
+  it("calcula créditos generales, conserva créditos de profesores y participantes", async () => {
     const user = userEvent.setup();
     server.use(emptyDrafts, emptyRegistered, http.post(`${api}/api/reports/import/preview`, () => HttpResponse.json(makePreview(1, 2))));
     render(<ReportImport />);
@@ -445,11 +469,14 @@ describe("Cálculos automáticos y curso académico", () => {
     expect(studentCredits.readOnly).toBe(true);
     expect(participantCount.readOnly).toBe(true);
     expect(participantCount.value).toBe("2");
-    expect(professorCredits.readOnly).toBe(true);
+    expect(professorCredits.readOnly).toBe(false);
     await user.clear(screen.getByLabelText("No. de horas impartidas"));
     await user.type(screen.getByLabelText("No. de horas impartidas"), "65");
     expect(studentCredits.value).toBe("2");
-    expect(professorCredits.value).toBe("1");
+    expect(professorCredits.value).toBe("3");
+    await user.clear(professorCredits);
+    await user.type(professorCredits, "4");
+    expect(professorCredits.value).toBe("4");
   });
 
   it("rechaza cursos académicos que no sean dos años consecutivos", async () => {

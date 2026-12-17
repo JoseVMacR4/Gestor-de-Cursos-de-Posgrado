@@ -1,6 +1,6 @@
 """Gestiono el registro definitivo y la asignación física de informes."""
 
-from datetime import datetime, timezone
+from datetime import date, datetime, timezone
 from decimal import Decimal, InvalidOperation
 import re
 
@@ -12,6 +12,7 @@ from backend.src.models.folio import Folio
 from backend.src.models.folio_entry import FolioEntry
 from backend.src.models.folio_slot import FolioSlot
 from backend.src.models.report import Report
+from backend.src.models.report_approval import ReportApproval
 from backend.src.models.report_person import ReportPerson
 from backend.src.models.volume import Volume
 from backend.src.services.report_calculations import calculate_credits, is_valid_academic_year
@@ -29,7 +30,7 @@ def _require_text(value: str | None, field_name: str) -> None:
         raise ValueError(f"El campo «{labels.get(field_name, field_name)}» es obligatorio.")
 
 
-def _validate_report(report: Report, persons: list[ReportPerson]) -> None:
+def _validate_report(session: Session, report: Report, persons: list[ReportPerson]) -> None:
     """Valido datos, créditos y notas declarados antes de asignar posiciones físicas."""
     # Compruebo todos los datos generales exigidos para un informe registrado.
     required_fields = (
@@ -44,7 +45,7 @@ def _validate_report(report: Report, persons: list[ReportPerson]) -> None:
     for field_name, value in required_fields:
         _require_text(value, field_name)
     if not is_valid_academic_year(report.academic_year):
-        raise ValueError("El curso académico debe tener el formato AAAA-AAAA y corresponder a dos años consecutivos, por ejemplo 2025-2026.")
+        raise ValueError("El curso académico debe contener un año de cuatro cifras o dos años consecutivos separados por un guion.")
 
     if report.book_id is None:
         raise ValueError("El informe debe estar asociado a un libro.")
@@ -58,8 +59,15 @@ def _validate_report(report: Report, persons: list[ReportPerson]) -> None:
         raise ValueError("El número de participantes debe estar informado y ser no negativo.")
     if report.start_date is None or report.end_date is None:
         raise ValueError("Las fechas de inicio y terminación son obligatorias.")
+    if report.start_date > date.today():
+        raise ValueError("La fecha de inicio no puede ser posterior al día de hoy.")
     if report.end_date < report.start_date:
         raise ValueError("La fecha de terminación no puede ser anterior al inicio.")
+    if report.end_date >= date.today():
+        raise ValueError("La fecha de terminación debe ser anterior al día de hoy.")
+    approval = session.scalar(select(ReportApproval).where(ReportApproval.report_id == report.id))
+    if approval is None or not approval.vice_director_name or not approval.vice_director_name.strip():
+        raise ValueError("Debe completar el nombre del Vice Director Docente para registrar el informe.")
 
     # Un informe registrado siempre debe contener al menos un profesor.
     professors = [person for person in persons if person.person_type == "PROFESSOR"]
@@ -96,7 +104,8 @@ def _validate_report(report: Report, persons: list[ReportPerson]) -> None:
                 raise ValueError("Cada profesor debe tener sus horas impartidas.")
             if person.teaching_hours < 0:
                 raise ValueError("Las horas impartidas por un profesor no pueden ser negativas.")
-            person.credits_awarded = calculate_credits(person.teaching_hours)
+            if person.credits_awarded is None or person.credits_awarded < 0:
+                raise ValueError("Los créditos declarados de cada profesor deben estar informados y ser no negativos.")
         else:
             _require_text(person.origin, "origin")
             _require_text(person.grade, "grade")
@@ -269,7 +278,7 @@ def register_report(session: Session, report_id: int, book_id: int | None = None
             .where(ReportPerson.report_id == report.id)
             .order_by(ReportPerson.sequence_number, ReportPerson.id)
         ).all()
-        _validate_report(report, persons)
+        _validate_report(session, report, persons)
 
         # Renumero en dos pasos para no chocar con la restricción UNIQUE
         # si el borrador tiene huecos o sus correlativos no empiezan en 1.

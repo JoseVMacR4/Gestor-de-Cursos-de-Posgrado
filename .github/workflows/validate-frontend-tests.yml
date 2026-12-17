@@ -7,6 +7,7 @@ on:
       - "feature/frontend-*"
       - "feature/inf-01-cr03-docx-import"
       - "feature/inf-01-follow-up-fixes"
+      - "feature/inf-01-validation-polish"
       - "feature/ui-*"
       - "feature/brand-*"
   pull_request:
