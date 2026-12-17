@@ -345,7 +345,7 @@ describe("Guardado incompleto y registro del CR-03", () => {
     await screen.findByRole("heading", { name: "Informe CR-03 sin título" });
     await user.click(screen.getByRole("button", { name: "Guardar como pendiente" }));
 
-    expect(await screen.findByRole("status")).toHaveTextContent(/pendiente N.º 22/);
+    expect((await screen.findByRole("status")).textContent).toContain("pendiente N.º 22");
     expect(saved.payload?.title).toBe("");
     expect(saved.payload?.professors).toEqual([]);
   });
@@ -374,7 +374,7 @@ describe("Guardado incompleto y registro del CR-03", () => {
     actions.forEach((button) => expect(button.classList.contains("report-action-button")).toBe(true));
 
     await user.click(screen.getByRole("button", { name: "Registrar" }));
-    expect(await screen.findByRole("status")).toHaveTextContent(/se registró correctamente en el Libro 2026/);
+    expect((await screen.findByRole("status")).textContent).toContain("se registró correctamente en el Libro 2026");
     expect(registrationRequested).toBe(true);
   });
 
@@ -405,6 +405,6 @@ describe("Guardado incompleto y registro del CR-03", () => {
     const grade = screen.getByLabelText("Nota del cursista 1");
     await user.clear(grade);
     await user.type(grade, "4");
-    expect(grade).toHaveValue("4");
+    expect((grade as HTMLInputElement).value).toBe("4");
   });
 });

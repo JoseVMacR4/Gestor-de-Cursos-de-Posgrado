@@ -781,6 +781,7 @@ export default function ReportImport({ onWorkingChange }: ReportImportProps) {
                       <span>{field.label}</span>
                       <input
                         type={field.type ?? "text"}
+                        aria-label={field.label}
                         step={field.type === "number" ? "any" : undefined}
                         value={field.type === "number" ? formatNumber(preview.data.report[field.key]) : preview.data.report[field.key] ?? ""}
                         readOnly={isReadOnly}
@@ -794,7 +795,7 @@ export default function ReportImport({ onWorkingChange }: ReportImportProps) {
                 })}
                 <label className={`report-field ${getIssue(validationIssues, "report.participants_count") ? "report-field-invalid" : ""}`}>
                   <span>No. de participantes</span>
-                  <input type="number" min="0" step="1" value={preview.data.report.participants_count ?? ""} readOnly={isReadOnly} onChange={(event) => updateParticipantsCount(event.target.value)} />
+                  <input aria-label="No. de participantes" type="number" min="0" step="1" value={preview.data.report.participants_count ?? ""} readOnly={isReadOnly} onChange={(event) => updateParticipantsCount(event.target.value)} />
                   {getIssue(validationIssues, "report.participants_count") && <small className="report-field-error">{getIssue(validationIssues, "report.participants_count")}</small>}
                 </label>
               </div>
