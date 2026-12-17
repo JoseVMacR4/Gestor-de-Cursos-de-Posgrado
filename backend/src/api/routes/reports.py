@@ -497,6 +497,9 @@ def register_report_draft(
 ) -> dict:
     """Registro el borrador validado y asigno sus posiciones en el libro anual vigente."""
     try:
+        # La dependencia de autenticación abrió una transacción de solo lectura.
+        # La cierro antes de iniciar las transacciones atómicas de libro y registro.
+        session.rollback()
         book = ensure_current_book(session)
         report = register_report_service(session, report_id, book_id=book.id)
     except ValueError as error:

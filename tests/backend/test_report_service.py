@@ -51,6 +51,7 @@ def create_report(session, book, professor_count=1, student_count=0):
         start_date=date(2026, 1, 10),
         end_date=date(2026, 1, 12),
         student_credits=Decimal("2"),
+        participants_count=student_count,
         ruling="Dictamen de prueba",
     )
     session.add(report)
@@ -80,7 +81,7 @@ def create_report(session, book, professor_count=1, student_count=0):
                 full_name=f"Cursista {index + 1}",
                 identity_card=f"{index + 1000:011d}",
                 origin="Centro de procedencia",
-                grade="Aprobado",
+                grade="5",
                 specialty="Especialidad de prueba",
             )
         )
@@ -352,8 +353,8 @@ def test_registered_participant_count_is_only_students(prepared_session):
     assert len(get_assignments(prepared_session, report.id)) == 5
 
 
-def test_registration_calculates_credits_from_complete_thirty_hour_blocks(prepared_session):
-    """Recalculo créditos generales e individuales antes de confirmar el registro."""
+def test_registration_preserves_credits_declared_in_report(prepared_session):
+    """Conservo los créditos declarados aunque las horas sean distintas."""
     book = create_book(prepared_session)
     report = create_report(prepared_session, book)
     professor = prepared_session.scalar(
@@ -370,8 +371,8 @@ def test_registration_calculates_credits_from_complete_thirty_hour_blocks(prepar
 
     prepared_session.refresh(report)
     prepared_session.refresh(professor)
-    assert report.student_credits == Decimal("1")
-    assert professor.credits_awarded == Decimal("0")
+    assert report.student_credits == Decimal("2")
+    assert professor.credits_awarded == Decimal("2")
 
 
 def test_registration_rejects_student_grade_outside_three_to_five(prepared_session):

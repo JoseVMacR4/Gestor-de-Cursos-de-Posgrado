@@ -201,6 +201,7 @@ def test_save_draft_does_not_create_physical_assignments(tmp_path):
             json={
                 "academic_year": "2026-2027",
                 "title": "Informe importado",
+                "participants_count": 1,
                 "professors": [{
                     "full_name": "Profesora Principal",
                     "identity_card": "00000000001",
@@ -237,15 +238,18 @@ def test_save_draft_does_not_create_physical_assignments(tmp_path):
         client.__exit__(None, None, None)
 
 
-def test_draft_requires_at_least_one_professor(tmp_path):
-    """No permito guardar un borrador sin profesor principal."""
+def test_incomplete_draft_can_be_saved_without_professors_or_required_fields(tmp_path):
+    """Conservo un borrador incompleto para que el usuario pueda corregirlo después."""
     app, client = authenticated_client(tmp_path)
     try:
         response = client.post(
             "/api/reports/drafts",
             json={"professors": []},
         )
-        assert response.status_code == 422
+        assert response.status_code == 201
+        assert response.json()["status"] == "DRAFT"
+        drafts = client.get("/api/reports/drafts").json()
+        assert drafts[0]["corrections_count"] > 0
     finally:
         client.__exit__(None, None, None)
 
@@ -393,6 +397,7 @@ def test_registered_report_cannot_be_reopened_as_a_draft(tmp_path):
                 start_date=date(2026, 2, 1),
                 end_date=date(2026, 2, 2),
                 student_credits=2,
+                participants_count=0,
                 ruling="Aprobado",
             )
             session.add(report)
@@ -435,6 +440,7 @@ def _create_registered_report(app) -> int:
             start_date=date(2026, 2, 1),
             end_date=date(2026, 2, 2),
             student_credits=1,
+            participants_count=0,
             ruling="Aprobado",
         )
         session.add(report)
@@ -454,8 +460,8 @@ def _create_registered_report(app) -> int:
         return report_id
 
 
-def test_identity_card_requires_exactly_eleven_digits(tmp_path):
-    """Rechazo carnés que no cumplen el formato nacional de once dígitos."""
+def test_invalid_identity_card_is_kept_as_pending_correction(tmp_path):
+    """Permito guardar el carné incompleto y reflejo la corrección pendiente."""
     _app, client = authenticated_client(tmp_path)
     try:
         response = client.post("/api/reports/drafts", json={
@@ -466,13 +472,15 @@ def test_identity_card_requires_exactly_eleven_digits(tmp_path):
             }],
             "students": [],
         })
-        assert response.status_code == 422
+        assert response.status_code == 201
+        listed = client.get("/api/reports/drafts").json()
+        assert listed[0]["corrections_count"] > 0
     finally:
         client.__exit__(None, None, None)
 
 
-def test_server_calculates_credits_from_completed_hours(tmp_path):
-    """Calculo créditos de actividad y profesor en el backend sin aceptar valores manuales."""
+def test_server_preserves_declared_credits(tmp_path):
+    """Conservo los créditos declarados por el documento en lugar de recalcularlos."""
     app, client = authenticated_client(tmp_path)
     try:
         response = client.post("/api/reports/drafts", json={
@@ -490,8 +498,8 @@ def test_server_calculates_credits_from_completed_hours(tmp_path):
         with app.state.session_factory() as session:
             report = session.get(Report, response.json()["id"])
             person = session.scalar(select(ReportPerson).where(ReportPerson.report_id == report.id))
-            assert Decimal(str(report.student_credits)) == Decimal("1")
-            assert Decimal(str(person.credits_awarded)) == Decimal("1")
+            assert Decimal(str(report.student_credits)) == Decimal("9")
+            assert Decimal(str(person.credits_awarded)) == Decimal("9")
     finally:
         client.__exit__(None, None, None)
 
