@@ -83,7 +83,15 @@ def _create_legacy_doc_file(tmp_path):
 
     converted = Document(BytesIO(convert_legacy_doc_to_docx(legacy_path.read_bytes())))
     print("DIAGNOSTICO DOCX: párrafos", [paragraph.text for paragraph in converted.paragraphs])
+    from docx.oxml.ns import qn
+    xml_tables = list(converted.element.body.iter(qn("w:tbl")))
     print("DIAGNOSTICO DOCX: tablas principales", len(converted.tables))
+    print("DIAGNOSTICO DOCX: tablas XML", len(xml_tables))
+    print("DIAGNOSTICO DOCX: elementos XML", [
+        element.tag.rsplit("}", 1)[-1]
+        for element in converted.element.body
+    ])
+    print("DIAGNOSTICO DOCX: XML cuerpo", converted.element.body.xml[:18000])
     for table_index, table in enumerate(converted.tables):
         print(
             "DIAGNOSTICO DOCX: tabla",
