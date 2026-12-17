@@ -209,7 +209,10 @@ describe("Importación CR-03 (INF-01)", () => {
 
     const identityInput = screen.getByLabelText("Carné de identidad del profesor 1");
     expect(identityInput.className).toContain("report-input-invalid");
-    expect(document.querySelector(".report-import-observations")?.textContent).toContain(
+    expect(document.querySelector(".report-validation-summary")?.textContent).toContain(
+      "exactamente 11 dígitos",
+    );
+    expect(document.querySelector(".report-import-observations")?.textContent ?? "").not.toContain(
       "exactamente 11 dígitos",
     );
 
@@ -217,6 +220,25 @@ describe("Importación CR-03 (INF-01)", () => {
     expect(identityInput.className).not.toContain("report-input-invalid");
     expect(document.querySelector(".report-validation-summary")).toBeNull();
     expect(document.querySelector(".report-import-observations")).toBeNull();
+  });
+
+  it("impide una fecha de inicio futura y limita el selector al día actual", async () => {
+    const user = userEvent.setup();
+    const preview = makePreview();
+    preview.data.report.start_date = "2099-12-31";
+    server.use(
+      emptyDrafts,
+      emptyRegistered,
+      http.post(`${api}/api/reports/import/preview`, () => HttpResponse.json(preview)),
+    );
+
+    render(<ReportImport />);
+    await user.upload(screen.getByLabelText("Documento CR-03 (.doc o .docx)"), selectDocx());
+    await user.click(screen.getByRole("button", { name: "Analizar documento" }));
+
+    const startDate = await screen.findByLabelText("Fecha de inicio") as HTMLInputElement;
+    expect(startDate.max).toBe(new Date().toLocaleDateString("en-CA"));
+    expect(await screen.findByText("La fecha de inicio no puede ser posterior al día de hoy.")).toBeTruthy();
   });
 
   it("muestra el error devuelto por la API cuando el DOCX no es compatible", async () => {
