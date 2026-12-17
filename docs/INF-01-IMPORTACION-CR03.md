@@ -27,6 +27,8 @@ La referencia es el documento oficial de dos tablas:
 
 ## Datos generales
 
+El formulario se distribuye en cinco filas: título a todo lo ancho; curso académico, tipo de actividad y nivel de ejecución; CEMS, sede y dictamen; horas impartidas, créditos y participantes; y las dos fechas en la última fila. Los avisos de validación de campos se muestran en el resumen de correcciones; las observaciones de importación se reservan para incidencias adicionales del análisis, sin repetir errores ya señalados.
+
 | Rótulo CR-03 | Campo del modelo |
 |---|---|
 | Curso académico | `Report.academic_year` |
@@ -67,7 +69,7 @@ Se extraen número de fila, nombres y apellidos, carné, procedencia, nota y esp
 - Participantes: se calculan automáticamente contando las filas de cursistas detectadas.
 - Curso académico: un año de cuatro cifras o dos años consecutivos separados por guion (por ejemplo, 2025 o 2025-2026).
 - Notas: únicamente se admiten los valores 3, 4 y 5.
-- Fechas: formato ISO interno; la fecha de terminación no puede ser anterior a la de inicio ni igual o posterior al día actual.
+- Fechas: formato ISO interno; la fecha de inicio no puede ser posterior al día actual ni posterior a la fecha de terminación. La fecha de terminación no puede ser igual o posterior al día actual.
 - Para guardar como pendiente se exige al menos un profesor, un cursista y todos los datos generales de la parte superior; los campos individuales de las filas pueden quedar pendientes de corrección.
 - El análisis del documento se rechaza si no se detecta al menos un profesor y un cursista con datos; las filas vacías de la plantilla no se convierten en personas.
 - Antes de registrar se exige que las filas de profesores y cursistas tengan sus datos obligatorios completos y que esté informado el Vice Director Docente de la Institución Sede.
