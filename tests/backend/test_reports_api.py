@@ -604,6 +604,53 @@ def test_register_draft_assigns_physical_positions_from_current_book(tmp_path):
         client.__exit__(None, None, None)
 
 
+
+def test_register_rejects_report_without_vice_director_name(tmp_path):
+    """No permito el registro definitivo si falta el visto bueno obligatorio."""
+    _app, client = authenticated_client(tmp_path)
+    try:
+        created = client.post("/api/reports/drafts", json={
+            "academic_year": "2025",
+            "activity_type": "Curso",
+            "title": "Informe sin visto bueno",
+            "executing_cems": "Facultad",
+            "venue": "Hospital",
+            "execution_level": "Provincial",
+            "teaching_hours": "30",
+            "start_date": "2026-02-01",
+            "end_date": "2026-02-10",
+            "ruling": "Aprobado",
+            "professors": [{
+                "full_name": "Profesora Principal",
+                "identity_card": "00000000001",
+                "teaching_hours": "30",
+                "credits_awarded": "1",
+            }],
+            "students": [],
+        })
+        assert created.status_code == 201
+        registered = client.post(f"/api/reports/drafts/{created.json()['id']}/register")
+        assert registered.status_code == 422
+        assert "Vice Director Docente" in registered.json()["detail"]
+    finally:
+        client.__exit__(None, None, None)
+
+
+def test_draft_rejects_termination_date_today_or_later(tmp_path):
+    """Impido guardar una fecha de terminación que no sea anterior al día actual."""
+    _app, client = authenticated_client(tmp_path)
+    try:
+        response = client.post("/api/reports/drafts", json={
+            "start_date": "2026-02-01",
+            "end_date": date.today().isoformat(),
+            "professors": [],
+            "students": [],
+        })
+        assert response.status_code == 422
+        assert "anterior al día de hoy" in response.json()["detail"]
+    finally:
+        client.__exit__(None, None, None)
+
 def test_report_draft_schema_rejects_invalid_academic_year_and_non_numeric_credits():
     """Rechazo cursos académicos incorrectos y créditos que no sean numéricos."""
     import pytest
