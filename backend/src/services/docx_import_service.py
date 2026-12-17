@@ -163,18 +163,40 @@ def _extract_general_fields(text: str) -> tuple[dict, list[str]]:
     return values, warnings
 
 
+def _iter_nested_tables(tables):
+    """Recorro tablas principales y tablas anidadas que pueden aparecer tras convertir DOC heredado."""
+    visited: set[int] = set()
+    pending = list(tables)
+    while pending:
+        table = pending.pop(0)
+        identity = id(table._tbl)
+        if identity in visited:
+            continue
+        visited.add(identity)
+        yield table
+        for row in table.rows:
+            seen_cells: set[int] = set()
+            for cell in row.cells:
+                cell_identity = id(cell._tc)
+                if cell_identity in seen_cells:
+                    continue
+                seen_cells.add(cell_identity)
+                pending.extend(cell.tables)
+
+
 def _unique_table_text(table) -> str:
-    """Evito repetir el texto de una celda cuando Word devuelve celdas combinadas."""
+    """Evito repetir celdas combinadas e incluyo el contenido de tablas anidadas."""
     parts: list[str] = []
-    for row in table.rows:
-        seen_cells: set[int] = set()
-        for cell in row.cells:
-            cell_identity = id(cell._tc)
-            if cell_identity in seen_cells:
-                continue
-            seen_cells.add(cell_identity)
-            if cell.text.strip():
-                parts.append(cell.text)
+    for current_table in _iter_nested_tables([table]):
+        for row in current_table.rows:
+            seen_cells: set[int] = set()
+            for cell in row.cells:
+                cell_identity = id(cell._tc)
+                if cell_identity in seen_cells:
+                    continue
+                seen_cells.add(cell_identity)
+                if cell.text.strip():
+                    parts.append(cell.text)
     return "\n".join(parts)
 
 
@@ -307,7 +329,7 @@ def parse_cr03_document(content: bytes) -> dict:
 
     general_table = None
     student_table = None
-    for table in document.tables:
+    for table in _iter_nested_tables(document.tables):
         normalized_text = _normalize(_unique_table_text(table))
         if "profesores que impartieron la actividad" in normalized_text:
             general_table = table
