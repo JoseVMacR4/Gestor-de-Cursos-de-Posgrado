@@ -38,7 +38,7 @@ def test_preview_requires_authentication(tmp_path):
 
 
 def _create_legacy_doc_file(tmp_path):
-    """Genero un DOC binario auténtico a partir del CR-03 de prueba usando LibreOffice."""
+    """Genero un DOC binario con tablas HTML para conservar la estructura del CR-03."""
     import pytest
 
     executable = shutil.which("soffice") or shutil.which("libreoffice")
@@ -49,8 +49,38 @@ def _create_legacy_doc_file(tmp_path):
     output_directory = tmp_path / "doc-output"
     source_directory.mkdir()
     output_directory.mkdir()
-    source_path = source_directory / "cr03.docx"
-    source_path.write_bytes(build_cr03())
+    source_path = source_directory / "cr03.html"
+    source_path.write_text(
+        """<!doctype html>
+<html lang="es">
+<head><meta charset="utf-8"><title>CR-03</title></head>
+<body>
+<table border="1">
+  <tr><td colspan="5">CR-03 República de Cuba Ministerio de Salud Pública INFORME FINAL DE LA ACTIVIDAD DE POSTGRADO</td></tr>
+  <tr><td colspan="5">
+    CURSO ACADEMICO: 2026-2027 Libro No: 4 Folio No: 1 Dictamen: APROBADO<br>
+    Tipo de Actividad: Curso Título: Actualización médica<br>
+    CEMS que ejecutó: Facultad de Ciencias Médicas Sede: Hospital<br>
+    Nivel ejecución: Provincial No. De horas impartidas: 40<br>
+    No. Participantes: 1 Fecha inicio: 01/02/2026 Fecha terminación: 10/02/2026<br>
+    No créditos a otorgar a los cursistas: 1
+  </td></tr>
+  <tr><td colspan="5">PROFESORES QUE IMPARTIERON LA ACTIVIDAD</td></tr>
+  <tr><th>No.</th><th>Nombres y Apellidos</th><th>Carné Identidad</th><th>No. Horas Impartidas</th><th>No. Créditos otorgados</th></tr>
+  <tr><td>1</td><td>Profesor 1</td><td>00000000001</td><td>40</td><td>1</td></tr>
+  <tr><td colspan="5">Vto. Bno. D. Dra. Directora Firma:</td></tr>
+</table>
+<table border="1">
+  <tr><td colspan="6">RELACIÓN DE LOS CURSISTAS CON EVALUACIÓN SATISFACTORIA</td></tr>
+  <tr><th>No.</th><th>Nombres y Apellidos</th><th>Carné Identidad</th><th>Procedencia</th><th>Nota</th><th>Especialidad</th></tr>
+  <tr><td>1</td><td>Cursista 1</td><td>00000100001</td><td>Hospital</td><td>5</td><td>Medicina</td></tr>
+  <tr><td colspan="6">Certifico: La veracidad de los datos expresados en este informe final</td></tr>
+</table>
+</body>
+</html>
+""",
+        encoding="utf-8",
+    )
     profile_path = (tmp_path / "libreoffice-profile").resolve()
     result = subprocess.run(
         [
@@ -75,35 +105,6 @@ def _create_legacy_doc_file(tmp_path):
     legacy_path = output_directory / "cr03.doc"
     assert result.returncode == 0, result.stderr or result.stdout
     assert legacy_path.is_file()
-
-    # Diagnóstico temporal: documento convertido de nuevo a DOCX por el mismo conversor de producción.
-    from io import BytesIO
-    from docx import Document
-    from backend.src.services.legacy_doc_conversion import convert_legacy_doc_to_docx
-
-    converted = Document(BytesIO(convert_legacy_doc_to_docx(legacy_path.read_bytes())))
-    print("DIAGNOSTICO DOCX: párrafos", [paragraph.text for paragraph in converted.paragraphs])
-    from docx.oxml.ns import qn
-    xml_tables = list(converted.element.body.iter(qn("w:tbl")))
-    print("DIAGNOSTICO DOCX: tablas principales", len(converted.tables))
-    print("DIAGNOSTICO DOCX: tablas XML", len(xml_tables))
-    print("DIAGNOSTICO DOCX: elementos XML", [
-        element.tag.rsplit("}", 1)[-1]
-        for element in converted.element.body
-    ])
-    print("DIAGNOSTICO DOCX: XML cuerpo", converted.element.body.xml[:18000])
-    for table_index, table in enumerate(converted.tables):
-        print(
-            "DIAGNOSTICO DOCX: tabla",
-            table_index,
-            "filas",
-            len(table.rows),
-            "columnas",
-            len(table.columns),
-            "texto",
-            [[cell.text for cell in row.cells] for row in table.rows],
-        )
-
     return legacy_path.read_bytes()
 
 
