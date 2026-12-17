@@ -160,10 +160,10 @@ describe("Importación CR-03 (INF-01)", () => {
     await screen.findByRole("heading", { name: "Actividad inicial" });
     await user.click(screen.getByRole("button", { name: "Guardar como pendiente" }));
 
-    expect(await screen.findByRole("alert")).toBeTruthy();
-    expect(screen.getByRole("alert").textContent).toContain("al menos un profesor");
-    expect(screen.getByRole("alert").textContent).toContain("al menos un cursista");
-    expect(screen.getByRole("alert").textContent).toContain("datos generales");
+    const blockingMessage = await screen.findByText(/No se puede guardar como pendiente/);
+    expect(blockingMessage.textContent).toContain("al menos un profesor");
+    expect(blockingMessage.textContent).toContain("al menos un cursista");
+    expect(blockingMessage.textContent).toContain("datos generales");
   });
 
   it("permite revisar más de 30 profesores y cursistas", async () => {
@@ -369,9 +369,9 @@ describe("Guardado incompleto y registro del CR-03", () => {
     await screen.findByRole("heading", { name: "Informe CR-03 sin título" });
     await user.click(screen.getByRole("button", { name: "Guardar como pendiente" }));
 
-    const alert = await screen.findByRole("alert");
-    expect(alert.textContent).toContain("al menos un profesor");
-    expect(alert.textContent).toContain("datos generales");
+    const blockingMessage = await screen.findByText(/No se puede guardar como pendiente/);
+    expect(blockingMessage.textContent).toContain("al menos un profesor");
+    expect(blockingMessage.textContent).toContain("datos generales");
     expect(saved.payload).toBeNull();
   });
 
