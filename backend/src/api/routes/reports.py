@@ -1,6 +1,7 @@
 """Expongo la importación CR-03 y la gestión segura de informes pendientes y registrados."""
 
 import re
+from datetime import date
 from decimal import Decimal, InvalidOperation
 from typing import Annotated
 
@@ -288,6 +289,8 @@ def create_report_draft(
         raise HTTPException(status_code=422, detail="La fecha de terminación no puede ser anterior a la fecha de inicio.")
     if payload.end_date is not None and payload.end_date >= date.today():
         raise HTTPException(status_code=422, detail="La fecha de terminación debe ser anterior al día de hoy.")
+    if payload.end_date is not None and payload.end_date >= date.today():
+        raise HTTPException(status_code=422, detail="La fecha de terminación debe ser anterior al día de hoy.")
 
     report = Report(
         academic_year=payload.academic_year,
@@ -462,7 +465,7 @@ def update_report_draft(
                 report_id=report.id, person_type="PROFESSOR",
                 sequence_number=sequence_number, full_name=professor.full_name,
                 identity_card=professor.identity_card, teaching_hours=professor.teaching_hours,
-                credits_awarded=calculate_credits(professor.teaching_hours),
+                credits_awarded=professor.credits_awarded,
             ))
             sequence_number += 1
         for student in payload.students:
