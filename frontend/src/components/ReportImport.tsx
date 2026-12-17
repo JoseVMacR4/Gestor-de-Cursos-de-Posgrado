@@ -256,15 +256,16 @@ export default function ReportImport({ onWorkingChange }: ReportImportProps) {
   const [validationAttempted, setValidationAttempted] = useState(false);
 
   const hasActiveReport = selectedFile !== null || preview !== null;
+  const isReportOpen = preview !== null;
   const activeList = tab === "pending" ? drafts : registered;
   const validationIssues = preview ? collectValidationIssues(preview) : [];
   const activeImportWarnings = preview ? getActiveImportWarnings(preview) : [];
   const visibleValidationIssues = validationIssues;
 
   useEffect(() => {
-    onWorkingChange?.(hasActiveReport && !isReadOnly);
+    onWorkingChange?.(isReportOpen);
     return () => onWorkingChange?.(false);
-  }, [hasActiveReport, isReadOnly, onWorkingChange]);
+  }, [isReportOpen, onWorkingChange]);
 
   async function loadReports() {
     setListsError("");
@@ -559,7 +560,7 @@ export default function ReportImport({ onWorkingChange }: ReportImportProps) {
   const studentPages = Math.max(1, Math.ceil((preview?.data.students.length ?? 0) / PAGE_SIZE));
 
   return (
-    <section className="page-content reports-page page-transition" aria-labelledby="page-title">
+    <section className={`page-content reports-page page-transition${isReportOpen ? " reports-page-editor" : ""}`} aria-labelledby="page-title">
       <div className="page-heading">
         <p className="eyebrow">Gestión de informes CR-03</p>
         <h1 id="page-title">Informes</h1>
@@ -638,11 +639,6 @@ export default function ReportImport({ onWorkingChange }: ReportImportProps) {
                 Quitar archivo
               </button>
             </div>
-          )}
-          {preview && (
-            <p className="report-active-hint" role="status">
-              Hay un informe abierto. Cierra la revisión actual para seleccionar o analizar otro documento.
-            </p>
           )}
         </form>
       </section>

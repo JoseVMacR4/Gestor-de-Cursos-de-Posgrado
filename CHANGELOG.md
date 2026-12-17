@@ -1,3 +1,10 @@
+## [2026-12-17] — Mejoras de navegación y edición exclusiva en INF-01
+
+- La sección activa se conserva al refrescar y se sincroniza con el historial del navegador.
+- La edición y consulta de un informe se muestran en una vista exclusiva, sin importador, listados ni navegación ajena al documento.
+- Se reorganiza la distribución del panel de importación y se corrige el cursor de los botones deshabilitados.
+- Se amplían las pruebas E2E para cubrir persistencia de sección y aislamiento de la edición.
+
 # Changelog
 
 Todos los cambios relevantes de este proyecto se documentan en este archivo siguiendo el formato Keep a Changelog. Las versiones y fechas corresponden a entregas identificadas; no se inventan versiones publicadas.

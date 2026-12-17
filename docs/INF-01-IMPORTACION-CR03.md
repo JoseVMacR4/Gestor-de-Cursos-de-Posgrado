@@ -75,6 +75,13 @@ Se extraen número de fila, nombres y apellidos, carné, procedencia, nota y esp
 - Los errores asociados a campos se muestran en el resumen superior y los controles afectados se marcan en rojo. La marca se retira cuando el dato pasa la validación.
 - El parser conserva advertencias de extracción como observaciones separadas de la validación editable.
 
+## Navegación y vista de edición
+
+- La sección seleccionada se conserva en el parámetro `section` de la URL; al refrescar, la aplicación restaura esa sección y el historial del navegador permite regresar o avanzar entre secciones.
+- Al abrir un informe pendiente o registrado, la interfaz cambia a una vista de trabajo exclusiva. Se ocultan la navegación principal, el resumen, el importador y los listados para evitar distracciones y cambios accidentales de contexto.
+- La vista exclusiva mantiene los controles del informe y ofrece acciones para cerrar o salir de la revisión. Al regresar se recuperan el importador y los listados.
+- Los botones deshabilitados muestran el cursor de acción no disponible, no un indicador de espera. El cursor de espera queda reservado para operaciones realmente en curso.
+
 ## Flujo de trabajo
 
 1. El usuario selecciona un archivo `.doc` o `.docx`, o lo arrastra hasta la zona de carga.

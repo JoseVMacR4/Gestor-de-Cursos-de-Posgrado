@@ -2329,3 +2329,68 @@ button:disabled {
 @media (prefers-reduced-motion: reduce) {
   .report-file-button { transition: none; }
 }
+
+
+/* Correcciones de navegación e interfaz de INF-01 (vista exclusiva de edición). */
+button:disabled,
+.primary-button:disabled { cursor: not-allowed; }
+
+.report-import-panel {
+  grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+  gap: clamp(1rem, 2vw, 1.6rem);
+  align-items: center;
+}
+.upload-dropzone-compact {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 0.85rem;
+  padding: 0.9rem;
+}
+.upload-dropzone-compact .upload-dropzone-copy { min-width: 0; flex: initial; }
+.report-file-picker {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 0.55rem;
+}
+.report-analyze-button { align-self: center; margin-top: 0; }
+
+.reports-page-editor { width: min(100%, 1440px); }
+.reports-page-editor > .page-heading,
+.reports-page-editor > .report-overview,
+.reports-page-editor > .report-import-panel,
+.reports-page-editor > .report-lists-panel { display: none; }
+.reports-page-editor > .report-review-panel {
+  min-height: calc(100vh - 3rem);
+  margin-top: 0;
+  margin-bottom: 0;
+  padding: clamp(1.1rem, 2.4vw, 2rem);
+  box-shadow: 0 8px 30px rgb(22 45 48 / 6%);
+}
+.reports-page-editor .report-review-heading {
+  align-items: center;
+  padding-bottom: 1rem;
+  border-bottom: 1px solid #e8eef3;
+}
+.reports-page-editor .report-review-heading > div:first-child { min-width: 0; }
+.reports-page-editor .report-review-heading h2 { overflow-wrap: anywhere; }
+.reports-page-editor .report-review-actions { flex: 0 0 auto; }
+
+@media (max-width: 900px) {
+  .report-import-panel { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 700px) {
+  .upload-dropzone-compact { grid-template-columns: auto minmax(0, 1fr); }
+  .report-analyze-button {
+    grid-column: 1 / -1;
+    justify-self: stretch;
+    width: 100%;
+  }
+  .reports-page-editor > .report-review-panel { min-height: 0; }
+  .reports-page-editor .report-review-heading {
+    align-items: stretch;
+    flex-direction: column;
+  }
+  .reports-page-editor .report-review-actions { justify-items: start; }
+}

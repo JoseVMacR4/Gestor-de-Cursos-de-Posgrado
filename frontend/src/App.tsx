@@ -10,6 +10,15 @@ const navigationItems = [
 ] as const;
 
 type Section = (typeof navigationItems)[number];
+
+const sectionQueryValues: Record<Section, string> = {
+  "Inicio": "inicio", "Informes": "informes", "Registro físico": "registro-fisico",
+  "Certificados": "certificados", "Configuración": "configuracion",
+};
+function sectionFromLocation(): Section {
+  const value = new URLSearchParams(window.location.search).get("section");
+  return navigationItems.find((item) => sectionQueryValues[item] === value) ?? "Inicio";
+}
 type AuthStatus = {
   setup_required: boolean;
   authenticated: boolean;
@@ -114,7 +123,16 @@ export default function App() {
   const [recoveryPassword, setRecoveryPassword] = useState("");
   const [confirmRecoveryPassword, setConfirmRecoveryPassword] = useState("");
   const [newRecoveryCode, setNewRecoveryCode] = useState("");
-  const [activeSection, setActiveSection] = useState<Section>("Inicio");
+  const [activeSection, setActiveSectionState] = useState<Section>(sectionFromLocation);
+
+  // Sincronizo la sección con la URL para conservarla al refrescar y permitir Atrás/Adelante.
+  function setActiveSection(section: Section) {
+    setActiveSectionState(section);
+    const url = new URL(window.location.href);
+    if (section === "Inicio") url.searchParams.delete("section");
+    else url.searchParams.set("section", sectionQueryValues[section]);
+    window.history.pushState({ section }, "", `${url.pathname}${url.search}${url.hash}`);
+  }
   // Mantengo el aviso de revisión activa para proteger los datos antes de cambiar de sección.
   const [reportWorkActive, setReportWorkActive] = useState(false);
   const [currentPassword, setCurrentPassword] = useState("");
@@ -161,6 +179,12 @@ export default function App() {
 
   useEffect(() => {
     void refreshAuthStatus();
+  }, []);
+
+  useEffect(() => {
+    const syncSectionFromLocation = () => setActiveSectionState(sectionFromLocation());
+    window.addEventListener("popstate", syncSectionFromLocation);
+    return () => window.removeEventListener("popstate", syncSectionFromLocation);
   }, []);
 
   async function handleSetup(event: FormEvent<HTMLFormElement>) {
@@ -594,6 +618,7 @@ export default function App() {
   return (
     <main className="app-shell">
       <a className="skip-link" href="#page-title">Saltar a contenido principal</a>
+      {!reportWorkActive && <>
       <header className="topbar">
         <div className="brand">
           <span className="brand-mark" aria-hidden="true">ASP</span>
@@ -648,6 +673,7 @@ export default function App() {
           );
         })}
       </nav>
+      </>}
 
       {activeSection === "Informes" ? (
         <ReportImport key={activeSection} onWorkingChange={setReportWorkActive} />
