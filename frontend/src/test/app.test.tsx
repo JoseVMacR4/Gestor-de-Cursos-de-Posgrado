@@ -123,6 +123,8 @@ async function openAuthenticatedApp() {
 }
 
 beforeEach(() => {
+  // Cada prueba comienza en Inicio; otras pruebas pueden haber modificado la URL.
+  window.history.replaceState({}, "", "/");
   installApiHandlers();
   fetchMock = vi.spyOn(globalThis, "fetch") as unknown as FetchSpy;
 });

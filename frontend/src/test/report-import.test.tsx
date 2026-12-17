@@ -294,7 +294,8 @@ describe("Protección de la revisión activa", () => {
     await user.click(screen.getByRole("button", { name: "Analizar documento" }));
     expect(await screen.findByRole("heading", { name: "Actividad inicial" })).toBeTruthy();
     expect(fileInput.disabled).toBe(true);
-    expect(screen.getByText(/Cierra la revisión actual/)).toBeTruthy();
+    expect(document.querySelector(".reports-page-editor")).toBeTruthy();
+    expect(document.querySelector(".report-active-hint")).toBeNull();
   });
 });
 
