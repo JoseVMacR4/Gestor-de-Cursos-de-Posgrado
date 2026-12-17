@@ -174,7 +174,7 @@ function collectValidationIssues(preview: ImportPreview): ValidationIssue[] {
   if (report.start_date && report.end_date && report.end_date < report.start_date) {
     issues.push({ path: "report.end_date", message: "La fecha de terminación no puede ser anterior a la fecha de inicio." });
   }
-  if (report.end_date && report.end_date >= yesterdayIsoDate()) {
+  if (report.end_date && report.end_date > yesterdayIsoDate()) {
     issues.push({ path: "report.end_date", message: "La fecha de terminación debe ser anterior al día de hoy." });
   }
   if (!preview.data.approval.vice_director_name?.trim()) {
@@ -785,14 +785,14 @@ export default function ReportImport({ onWorkingChange }: ReportImportProps) {
                   const path = `report.${field.key}`;
                   const message = getIssue(validationIssues, path);
                   return (
-                    <label className={`report-field ${message ? "report-field-invalid" : ""}`} key={field.key}>
+                    <label className={`report-field ${field.key === "title" ? "report-field-title" : ""} ${message ? "report-field-invalid" : ""}`} key={field.key}>
                       <span>{field.label}</span>
                       {field.key === "title" ? (
                         <textarea className="report-title-input" rows={3} aria-label={field.label} value={preview.data.report.title ?? ""} readOnly={isReadOnly} aria-invalid={Boolean(message)} onChange={(event) => updateReportField("title", event.target.value)} />
                       ) : <input
                         type={field.type === "number" || field.key === "academic_year" ? "text" : field.type ?? "text"}
                         aria-label={field.label}
-                        inputMode={field.key === "academic_year" ? "numeric" : field.type === "number" ? "decimal" : undefined}
+                        inputMode={field.key === "academic_year" ? "text" : field.type === "number" ? "decimal" : undefined}
                         max={field.key === "end_date" ? yesterdayIsoDate() : undefined}
                         placeholder={field.key === "academic_year" ? "2025 o 2025-2026" : undefined}
                         value={field.type === "number" ? formatNumber(preview.data.report[field.key]) : preview.data.report[field.key] ?? ""}
