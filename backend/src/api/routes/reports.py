@@ -98,7 +98,7 @@ def _serialize_review(report: Report, people: list[ReportPerson]) -> dict:
     }
 
 
-def _count_report_corrections(report: Report, people: list[ReportPerson]) -> int:
+def _count_report_corrections(session: Session, report: Report, people: list[ReportPerson]) -> int:
     """Cuento los datos que todavía impiden registrar el informe, sin bloquear su guardado."""
     corrections = 0
     required_text = (
@@ -106,6 +106,8 @@ def _count_report_corrections(report: Report, people: list[ReportPerson]) -> int
         report.executing_cems, report.venue, report.execution_level, report.ruling,
     )
     corrections += sum(not value or not value.strip() for value in required_text)
+    if report.academic_year and not is_valid_academic_year(report.academic_year):
+        corrections += 1
 
     if report.teaching_hours is None or report.teaching_hours < 0:
         corrections += 1
@@ -113,7 +115,7 @@ def _count_report_corrections(report: Report, people: list[ReportPerson]) -> int
         corrections += 1
     if report.start_date is None:
         corrections += 1
-    if report.end_date is None:
+    if report.end_date is None or report.end_date >= date.today():
         corrections += 1
     if report.start_date and report.end_date and report.end_date < report.start_date:
         corrections += 1
@@ -121,6 +123,9 @@ def _count_report_corrections(report: Report, people: list[ReportPerson]) -> int
     professors = [person for person in people if person.person_type == "PROFESSOR"]
     students = [person for person in people if person.person_type == "STUDENT"]
     if not professors:
+        corrections += 1
+    approval = session.scalar(select(ReportApproval).where(ReportApproval.report_id == report.id))
+    if approval is None or not approval.vice_director_name or not approval.vice_director_name.strip():
         corrections += 1
 
     if report.participants_count is None or report.participants_count < 0:
@@ -203,7 +208,7 @@ def _list_report_summaries(session: Session, report_status: str) -> list[dict]:
             "status": report.status,
             "professors_count": summary["professors"],
             "students_count": summary["students"],
-            "corrections_count": _count_report_corrections(report, _load_people(session, report.id)) if report_status == "DRAFT" else 0,
+            "corrections_count": _count_report_corrections(session, report, _load_people(session, report.id)) if report_status == "DRAFT" else 0,
             "created_at": report.created_at.isoformat(),
             "registered_at": report.registered_at.isoformat() if report.registered_at else None,
             "book_year": report.book.year if report.book else None,
