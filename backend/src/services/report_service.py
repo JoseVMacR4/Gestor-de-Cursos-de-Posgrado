@@ -45,7 +45,7 @@ def _validate_report(session: Session, report: Report, persons: list[ReportPerso
     for field_name, value in required_fields:
         _require_text(value, field_name)
     if not is_valid_academic_year(report.academic_year):
-        raise ValueError("El curso académico debe tener el formato AAAA-AAAA y corresponder a dos años consecutivos, por ejemplo 2025-2026.")
+        raise ValueError("El curso académico debe contener un año de cuatro cifras o dos años consecutivos separados por un guion.")
 
     if report.book_id is None:
         raise ValueError("El informe debe estar asociado a un libro.")
