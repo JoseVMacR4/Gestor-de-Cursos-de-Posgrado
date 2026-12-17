@@ -17,7 +17,7 @@ def build_cr03(professor_count: int = 1, student_count: int = 1, activity_hours:
         "INFORME FINAL DE LA ACTIVIDAD DE POSTGRADO"
     )
     general.cell(1, 0).merge(general.cell(1, 4)).text = (
-        "CURSO ACADEMICO: 2026-2027 Libro No: 4 Folio No: 1 Dictamen: APROBADO\n"
+        f"CURSO ACADEMICO: {academic_year} Libro No: 4 Folio No: 1 Dictamen: APROBADO\n"
         "Tipo de Actividad: Curso Título: Actualización médica\n"
         "CEMS que ejecutó: Facultad de Ciencias Médicas Sede: Hospital\n"
         f"Nivel ejecución: Provincial No. De horas impartidas: {activity_hours}\n"
