@@ -2,8 +2,8 @@
 
 En el acceso se identifica la Facultad de Ciencias Médicas «Mariana Grajales Cuello» y el Departamento de Investigación y Posgrado.
 
-**Versión del documento:** 0.5  
-**Fecha:** 16 de diciembre de 2026  
+**Versión del documento:** 0.6  
+**Fecha:** 17 de diciembre de 2026  
 **Funcionalidad documentada:** Consulta MAE-02 e importación de borradores CR-03 (INF-01)
 
 ## Índice
@@ -30,7 +30,9 @@ Esta funcionalidad es de solo lectura. No permite crear, modificar, eliminar, an
 1. Inicia la aplicación local en el equipo.
 2. En la pantalla de acceso, introduce el usuario y la contraseña configurados.
 3. Pulsa **Entrar**.
-4. Cuando se muestre la pantalla principal, selecciona **Registro físico** en la navegación superior.
+4. Cuando se muestre la pantalla principal, selecciona la sección que deseas utilizar en la navegación superior.
+
+La sección seleccionada se conserva al actualizar la página. También puedes utilizar los controles Atrás y Adelante del navegador para regresar o avanzar entre las secciones.
 
 La aplicación utiliza la sesión local. Si la sesión no está disponible, vuelve a iniciar sesión.
 
@@ -149,7 +151,9 @@ La pantalla calcula el número de participantes a partir de los cursistas identi
 4. Las relaciones de profesores y cursistas se muestran en páginas de hasta 25 filas.
 5. Pulsa **Actualizar informe pendiente** para guardar los cambios.
 
-Solo puede existir un informe abierto para revisión a la vez. Para comenzar otra importación o consultar otro informe, cierra primero el informe actual. Si existen cambios sin guardar, la aplicación solicitará confirmación antes de descartarlos.
+Al abrir un informe, la aplicación cambia a una vista exclusiva de trabajo: oculta la navegación principal, el resumen, el importador y los listados. Así puedes concentrarte en revisar y editar el documento sin abrir otro informe por accidente.
+
+Para regresar al listado y al importador, utiliza **Cerrar informe** o **Salir de la revisión**. Si existen cambios sin guardar, la aplicación solicitará confirmación antes de descartarlos.
 
 ### Eliminar un pendiente
 
