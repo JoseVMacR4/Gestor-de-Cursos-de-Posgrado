@@ -41,7 +41,7 @@ def create_report(session, book, professor_count=1, student_count=0):
     """Creo un borrador completo con profesores antes que cursistas."""
     report = Report(
         book=book,
-        academic_year="2026",
+        academic_year="2026-2027",
         activity_type="Curso",
         title="Informe de prueba",
         executing_cems="CEMS de prueba",
@@ -268,7 +268,7 @@ def test_registration_rejects_missing_student_data(prepared_session):
     student.specialty = None
     prepared_session.commit()
 
-    with pytest.raises(ValueError, match="specialty"):
+    with pytest.raises(ValueError, match="especialidad"):
         register_report(prepared_session, report.id)
 
     assert prepared_session.get(Report, report.id).status == "DRAFT"
@@ -353,8 +353,8 @@ def test_registered_participant_count_is_only_students(prepared_session):
     assert len(get_assignments(prepared_session, report.id)) == 5
 
 
-def test_registration_preserves_credits_declared_in_report(prepared_session):
-    """Conservo los créditos declarados aunque las horas sean distintas."""
+def test_registration_recalculates_credits_from_report_and_professor_hours(prepared_session):
+    """Recalculo los créditos con las horas al registrar el informe."""
     book = create_book(prepared_session)
     report = create_report(prepared_session, book)
     professor = prepared_session.scalar(
@@ -371,8 +371,8 @@ def test_registration_preserves_credits_declared_in_report(prepared_session):
 
     prepared_session.refresh(report)
     prepared_session.refresh(professor)
-    assert report.student_credits == Decimal("2")
-    assert professor.credits_awarded == Decimal("2")
+    assert report.student_credits == Decimal("1")
+    assert professor.credits_awarded == Decimal("0")
 
 
 def test_registration_rejects_student_grade_outside_three_to_five(prepared_session):

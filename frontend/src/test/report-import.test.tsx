@@ -124,10 +124,6 @@ describe("Importación CR-03 (INF-01)", () => {
     expect(await screen.findByRole("heading", { name: "Actividad inicial" })).toBeTruthy();
     await user.clear(screen.getByLabelText("Título"));
     await user.type(screen.getByLabelText("Título"), "Título corregido");
-    await user.clear(screen.getByLabelText("Créditos a otorgar a los cursistas"));
-    await user.type(screen.getByLabelText("Créditos a otorgar a los cursistas"), "7");
-    await user.clear(screen.getByLabelText("Créditos otorgados al profesor 1"));
-    await user.type(screen.getByLabelText("Créditos otorgados al profesor 1"), "3");
     await user.click(screen.getByRole("button", { name: "Guardar como pendiente" }));
 
     expect(await screen.findByRole("status")).toBeTruthy();
@@ -137,9 +133,9 @@ describe("Importación CR-03 (INF-01)", () => {
     expect(savedPayload.value?.book_id).toBeUndefined();
     expect(savedPayload.value?.professors).toHaveLength(1);
     expect(savedPayload.value?.students).toHaveLength(1);
-    expect(savedPayload.value?.student_credits).toBe("7");
+    expect(savedPayload.value?.student_credits).toBe("1");
     expect(savedPayload.value?.participants_count).toBe(1);
-    expect((savedPayload.value?.professors as Array<Record<string, unknown>>)[0].credits_awarded).toBe("3");
+    expect((savedPayload.value?.professors as Array<Record<string, unknown>>)[0].credits_awarded).toBe("1");
   });
 
   it("no permite guardar como pendiente si faltan profesor, cursista o datos generales", async () => {
@@ -467,6 +463,6 @@ describe("Cálculos automáticos y curso académico", () => {
     await user.clear(year);
     await user.type(year, "2025-2027");
     await user.click(screen.getByRole("button", { name: "Guardar como pendiente" }));
-    expect(await screen.findByText(/dos años consecutivos/)).toBeTruthy();
+    expect((await screen.findAllByText(/dos años consecutivos/)).length).toBeGreaterThan(0);
   });
 });
