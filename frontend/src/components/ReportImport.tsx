@@ -826,7 +826,7 @@ export default function ReportImport({ onWorkingChange }: ReportImportProps) {
                               <td><input aria-label={`Nombres y apellidos del profesor ${rowIndex + 1}`} className={nameError ? "report-input-invalid" : ""} value={person.full_name ?? ""} readOnly={isReadOnly} onChange={(event) => updateProfessor(rowIndex, "full_name", event.target.value)} /></td>
                               <td><input aria-label={`Carné de identidad del profesor ${rowIndex + 1}`} className={idError ? "report-input-invalid" : ""} value={person.identity_card ?? ""} maxLength={11} inputMode="numeric" readOnly={isReadOnly} onChange={(event) => updateProfessor(rowIndex, "identity_card", event.target.value)} /></td>
                               <td><input aria-label={`Horas impartidas del profesor ${rowIndex + 1}`} className={hoursError ? "report-input-invalid" : ""} type="number" step="any" value={formatNumber(person.teaching_hours)} readOnly={isReadOnly} onChange={(event) => updateProfessor(rowIndex, "teaching_hours", event.target.value)} /></td>
-                              <td><input aria-label={`Créditos otorgados al profesor ${rowIndex + 1}`} className={creditsError ? "report-input-invalid" : ""} type="number" step="1" inputMode="numeric" value={formatNumber(calculateCredits(person.teaching_hours))} readOnly} /></td>
+                              <td><input aria-label={`Créditos otorgados al profesor ${rowIndex + 1}`} className={creditsError ? "report-input-invalid" : ""} type="number" step="1" inputMode="numeric" value={formatNumber(calculateCredits(person.teaching_hours))} readOnly /></td>
                             </tr>
                           );
                         })}
