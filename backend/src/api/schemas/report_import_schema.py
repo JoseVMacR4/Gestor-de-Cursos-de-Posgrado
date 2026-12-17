@@ -1,45 +1,35 @@
-"""Defino los datos corregidos que se guardan como borrador CR-03."""
+"""Defino los datos CR-03 que pueden conservarse aunque el borrador esté incompleto."""
 
 from datetime import date
 from decimal import Decimal
 
-from pydantic import BaseModel, ConfigDict, Field, model_validator
-
-
-def _complete_credits(hours: Decimal) -> Decimal:
-    """Calculo únicamente los créditos completos acumulados en bloques de 30 horas."""
-    return Decimal(int(hours // Decimal("30")))
+from pydantic import BaseModel, ConfigDict, Field, field_validator
+import re
 
 
 class ProfessorDraftInput(BaseModel):
-    """Valido una fila de profesor y derivo sus créditos desde las horas impartidas."""
+    """Conservo los datos disponibles del profesor y permito completar el resto después."""
 
     model_config = ConfigDict(str_strip_whitespace=True)
-    full_name: str = Field(min_length=1, max_length=250)
-    identity_card: str = Field(pattern=r"^\d{11}$")
-    teaching_hours: Decimal = Field(ge=0)
-    credits_awarded: Decimal | None = Field(default=None, ge=0)
-
-    @model_validator(mode="after")
-    def calculate_professor_credits(self):
-        """No permito que los créditos escritos contradigan las horas impartidas."""
-        self.credits_awarded = _complete_credits(self.teaching_hours)
-        return self
+    full_name: str | None = Field(default=None, max_length=250)
+    identity_card: str | None = Field(default=None, max_length=50)
+    teaching_hours: Decimal | None = None
+    credits_awarded: Decimal | None = None
 
 
 class StudentDraftInput(BaseModel):
-    """Valido una fila de cursista y conservo su carné como texto."""
+    """Conservo los datos disponibles del cursista sin bloquear un borrador incompleto."""
 
     model_config = ConfigDict(str_strip_whitespace=True)
-    full_name: str = Field(min_length=1, max_length=250)
-    identity_card: str = Field(pattern=r"^\d{11}$")
-    origin: str = Field(min_length=1, max_length=250)
-    grade: str = Field(min_length=1, max_length=100)
-    specialty: str = Field(min_length=1, max_length=250)
+    full_name: str | None = Field(default=None, max_length=250)
+    identity_card: str | None = Field(default=None, max_length=50)
+    origin: str | None = Field(default=None, max_length=250)
+    grade: str | None = Field(default=None, max_length=100)
+    specialty: str | None = Field(default=None, max_length=250)
 
 
 class ReportDraftInput(BaseModel):
-    """Acepto datos generales pendientes y personas revisadas por el usuario."""
+    """Acepto datos generales, participantes y créditos tal como se revisan en el CR-03."""
 
     model_config = ConfigDict(str_strip_whitespace=True)
     academic_year: str | None = Field(default=None, max_length=50)
@@ -48,18 +38,23 @@ class ReportDraftInput(BaseModel):
     executing_cems: str | None = Field(default=None, max_length=250)
     venue: str | None = Field(default=None, max_length=250)
     execution_level: str | None = Field(default=None, max_length=150)
-    teaching_hours: Decimal | None = Field(default=None, ge=0)
+    teaching_hours: Decimal | None = None
     start_date: date | None = None
     end_date: date | None = None
-    student_credits: Decimal | None = Field(default=None, ge=0)
+    student_credits: Decimal | None = None
+    participants_count: int | None = None
     ruling: str | None = Field(default=None, max_length=250)
-    professors: list[ProfessorDraftInput] = Field(min_length=1)
+    professors: list[ProfessorDraftInput] = Field(default_factory=list)
     students: list[StudentDraftInput] = Field(default_factory=list)
     vice_director_name: str | None = Field(default=None, max_length=250)
 
-    @model_validator(mode="after")
-    def calculate_student_credits(self):
-        """Derivo los créditos para cursistas de las horas totales de la actividad."""
-        if self.teaching_hours is not None:
-            self.student_credits = _complete_credits(self.teaching_hours)
-        return self
+    @field_validator("academic_year")
+    @classmethod
+    def validate_academic_year(cls, value: str | None) -> str | None:
+        """Solo acepto dos años consecutivos en formato AAAA-AAAA."""
+        if value is None or value == "":
+            return value
+        match = re.fullmatch("[0-9]{4}-[0-9]{4}", value)
+        if not match or int(value.split("-")[1]) != int(value.split("-")[0]) + 1:
+            raise ValueError("El curso académico debe tener el formato AAAA-AAAA y corresponder a dos años consecutivos, por ejemplo 2025-2026.")
+        return value

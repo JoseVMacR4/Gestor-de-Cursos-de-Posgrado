@@ -97,17 +97,20 @@ const cr03Preview = {
 
 // Simulo la API local para que las pruebas no dependan de FastAPI ni de datos reales.
 async function mockApi(page: Page, status = authenticatedStatus) {
+  let currentStatus = status;
   let savedDrafts: Array<{ id: number; title: string; academic_year: string; status: string; professors_count: number; students_count: number; created_at: string }> = [];
   await page.route("**/api/**", async (route) => {
     const { pathname } = new URL(route.request().url());
 
     if (pathname === "/api/auth/status") {
-      return route.fulfill({ json: status });
+      return route.fulfill({ json: currentStatus });
     }
     if (pathname === "/api/auth/login") {
+      currentStatus = authenticatedStatus;
       return route.fulfill({ json: { authenticated: true, username: "admin" } });
     }
     if (pathname === "/api/auth/setup") {
+      currentStatus = authenticatedStatus;
       return route.fulfill({ json: { username: "admin", recovery_code: "CODIGO-E2E-PRUEBA" } });
     }
     if (pathname === "/api/auth/logout") {
@@ -200,6 +203,8 @@ test("permite iniciar sesión y consultar el registro físico sin modificarlo", 
   await expect(page.getByText("Sesión: admin")).toBeVisible();
   await expect(page.getByText("Gestor de Actividades de Superación Profesional")).toBeVisible();
   await page.getByRole("button", { name: "Abrir registro físico" }).click();
+  await expect(page).toHaveURL(/section=registro-fisico/);
+  await page.reload();
   await expect(page.getByRole("button", { name: "Registro físico" })).toHaveAttribute("aria-current", "page");
   await expect(page.locator(".physical-page")).toHaveClass(/page-transition/);
   await expect(page.getByRole("heading", { name: "Folio 1" })).toBeVisible();
@@ -256,9 +261,13 @@ test("permite importar, revisar y guardar un informe CR-03 como borrador", async
 
   await page.getByRole("button", { name: "Abrir y editar: Informe E2E" }).click();
   await expect(page.getByRole("heading", { name: "Informe E2E", exact: true })).toBeVisible();
+  await expect(page.locator(".report-import-panel")).toBeHidden();
+  await expect(page.locator(".report-lists-panel")).toBeHidden();
+  await expect(page.getByRole("navigation", { name: "Navegación principal" })).toHaveCount(0);
   await page.getByLabel("Título").fill("Informe E2E corregido");
-  await page.getByRole("button", { name: "Actualizar informe pendiente" }).click();
+  await page.getByRole("button", { name: "Guardar como pendiente" }).click();
   await expect(page.locator(".form-feedback-success")).toContainText("pendiente N.º 9 se actualizó");
+  await expect(page.locator(".report-lists-panel")).toBeVisible();
 });
 
 

@@ -46,6 +46,7 @@ def create_registered_report(session):
         start_date=date(2026, 1, 10),
         end_date=date(2026, 1, 12),
         student_credits=Decimal("2"),
+        participants_count=1,
         ruling="Dictamen de prueba",
     )
     session.add(report)

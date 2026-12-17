@@ -41,7 +41,7 @@ def create_report(session, book, professor_count=1, student_count=0):
     """Creo un borrador completo con profesores antes que cursistas."""
     report = Report(
         book=book,
-        academic_year="2026",
+        academic_year="2026-2027",
         activity_type="Curso",
         title="Informe de prueba",
         executing_cems="CEMS de prueba",
@@ -51,6 +51,7 @@ def create_report(session, book, professor_count=1, student_count=0):
         start_date=date(2026, 1, 10),
         end_date=date(2026, 1, 12),
         student_credits=Decimal("2"),
+        participants_count=student_count,
         ruling="Dictamen de prueba",
     )
     session.add(report)
@@ -64,7 +65,7 @@ def create_report(session, book, professor_count=1, student_count=0):
                 person_type="PROFESSOR",
                 sequence_number=index + 1,
                 full_name=f"Profesor {index + 1}",
-                identity_card=f"PROF-{index + 1}",
+                identity_card=f"{index + 1:011d}",
                 teaching_hours=Decimal("10"),
                 credits_awarded=Decimal("2"),
             )
@@ -78,9 +79,9 @@ def create_report(session, book, professor_count=1, student_count=0):
                 person_type="STUDENT",
                 sequence_number=professor_count + index + 1,
                 full_name=f"Cursista {index + 1}",
-                identity_card=f"STUD-{index + 1}",
+                identity_card=f"{index + 1000:011d}",
                 origin="Centro de procedencia",
-                grade="Aprobado",
+                grade="5",
                 specialty="Especialidad de prueba",
             )
         )
@@ -219,7 +220,7 @@ def test_registration_rejects_report_without_professors(prepared_session):
         student_count=1,
     )
 
-    with pytest.raises(ValueError, match="profesor principal"):
+    with pytest.raises(ValueError, match="al menos un profesor"):
         register_report(prepared_session, report.id)
 
     assert prepared_session.get(Report, report.id).status == "DRAFT"
@@ -267,7 +268,7 @@ def test_registration_rejects_missing_student_data(prepared_session):
     student.specialty = None
     prepared_session.commit()
 
-    with pytest.raises(ValueError, match="specialty"):
+    with pytest.raises(ValueError, match="especialidad"):
         register_report(prepared_session, report.id)
 
     assert prepared_session.get(Report, report.id).status == "DRAFT"
@@ -352,8 +353,8 @@ def test_registered_participant_count_is_only_students(prepared_session):
     assert len(get_assignments(prepared_session, report.id)) == 5
 
 
-def test_registration_calculates_credits_from_complete_thirty_hour_blocks(prepared_session):
-    """Recalculo créditos generales e individuales antes de confirmar el registro."""
+def test_registration_recalculates_credits_from_report_and_professor_hours(prepared_session):
+    """Recalculo los créditos con las horas al registrar el informe."""
     book = create_book(prepared_session)
     report = create_report(prepared_session, book)
     professor = prepared_session.scalar(
@@ -372,3 +373,22 @@ def test_registration_calculates_credits_from_complete_thirty_hour_blocks(prepar
     prepared_session.refresh(professor)
     assert report.student_credits == Decimal("1")
     assert professor.credits_awarded == Decimal("0")
+
+
+def test_registration_rejects_student_grade_outside_three_to_five(prepared_session):
+    """No permito registrar notas distintas de 3, 4 o 5."""
+    book = create_book(prepared_session)
+    report = create_report(prepared_session, book, student_count=1)
+    student = prepared_session.scalar(
+        select(ReportPerson).where(
+            ReportPerson.report_id == report.id,
+            ReportPerson.person_type == "STUDENT",
+        )
+    )
+    student.grade = "2"
+    prepared_session.commit()
+
+    with pytest.raises(ValueError, match="3, 4 o 5"):
+        register_report(prepared_session, report.id)
+
+    assert prepared_session.get(Report, report.id).status == "DRAFT"

@@ -7,7 +7,7 @@ from docx import Document
 from backend.src.services.docx_import_service import parse_cr03_document
 
 
-def build_cr03(professor_count: int = 1, student_count: int = 1, activity_hours: str = "40", professor_hours: str = "40", student_credits: str = "1", professor_credits: str = "1", professor_identity_card: str = "00000000001", header_variant: bool = False) -> bytes:
+def build_cr03(professor_count: int = 1, student_count: int = 1, activity_hours: str = "40", professor_hours: str = "40", student_credits: str = "1", professor_credits: str = "1", professor_identity_card: str = "00000000001", header_variant: bool = False, academic_year: str = "2026-2027") -> bytes:
     """Construyo un DOCX sintético con la misma organización de las dos tablas CR-03."""
     document = Document()
 
@@ -17,7 +17,7 @@ def build_cr03(professor_count: int = 1, student_count: int = 1, activity_hours:
         "INFORME FINAL DE LA ACTIVIDAD DE POSTGRADO"
     )
     general.cell(1, 0).merge(general.cell(1, 4)).text = (
-        "CURSO ACADEMICO: 2026-2027 Libro No: 4 Folio No: 1 Dictamen: APROBADO\n"
+        f"CURSO ACADEMICO: {academic_year} Libro No: 4 Folio No: 1 Dictamen: APROBADO\n"
         "Tipo de Actividad: Curso Título: Actualización médica\n"
         "CEMS que ejecutó: Facultad de Ciencias Médicas Sede: Hospital\n"
         f"Nivel ejecución: Provincial No. De horas impartidas: {activity_hours}\n"
@@ -119,8 +119,8 @@ def test_parser_rejects_non_docx_and_oversized_documents():
         parse_cr03_document(b"PK" + b"x" * (10 * 1024 * 1024))
 
 
-def test_parser_calculates_only_completed_credit_blocks():
-    """Compruebo que 29 horas no completen crédito y que las 30 horas sí."""
+def test_parser_preserves_declared_credits_independently_of_hours():
+    """Conservo los créditos escritos aunque las horas no formen bloques de treinta."""
     below = parse_cr03_document(build_cr03(activity_hours="29", professor_hours="29", student_credits="0", professor_credits="0"))
     completed = parse_cr03_document(build_cr03(activity_hours="30", professor_hours="30", student_credits="1", professor_credits="1"))
     assert below["data"]["report"]["student_credits"] == "0"
@@ -139,7 +139,7 @@ def test_parser_accepts_decimal_comma_and_reports_invalid_identity_card():
     assert any("exactamente 11 dígitos" in warning for warning in invalid_card["warnings"])
 
 
-def test_parser_uses_sixty_hour_threshold_for_two_credits():
+def test_parser_preserves_two_credits_declared_in_cr03():
     """Compruebo que el segundo crédito se complete exactamente a las sesenta horas."""
     result = parse_cr03_document(build_cr03(activity_hours="60", professor_hours="60", student_credits="2", professor_credits="2"))
     assert result["data"]["report"]["student_credits"] == "2"
@@ -151,3 +151,40 @@ def test_parser_recognizes_header_name_and_number_variants():
     result = parse_cr03_document(build_cr03(header_variant=True))
     assert result["data"]["professors"][0]["full_name"] == "Profesor 1"
     assert result["data"]["students"][0]["full_name"] == "Cursista 1"
+
+
+def test_parser_calculates_credits_from_hours_and_ignores_declared_values():
+    """Calculo los créditos por cada bloque completo de treinta horas impartidas."""
+    result = parse_cr03_document(
+        build_cr03(
+            activity_hours="90",
+            professor_hours="90",
+            student_credits="2",
+            professor_credits="4",
+        )
+    )
+    assert result["data"]["report"]["student_credits"] == "3"
+    assert result["data"]["professors"][0]["credits_awarded"] == "3"
+
+
+def test_parser_counts_participants_from_detected_student_rows():
+    """Calculo participantes contando las filas reales de cursistas."""
+    result = parse_cr03_document(build_cr03(student_count=1))
+    assert result["data"]["report"]["participants_count"] == 1
+    assert not any("no coincide" in warning for warning in result["warnings"])
+
+
+def test_parser_rejects_documents_without_professors_or_students():
+    """No permito analizar un CR-03 que carezca de una de las dos relaciones."""
+    import pytest
+
+    with pytest.raises(ValueError, match="al menos un profesor"):
+        parse_cr03_document(build_cr03(professor_count=0))
+    with pytest.raises(ValueError, match="al menos un cursista"):
+        parse_cr03_document(build_cr03(student_count=0))
+
+
+def test_parser_warns_when_academic_year_is_not_two_consecutive_years():
+    """Advierto si el curso académico no respeta el patrón AAAA-AAAA."""
+    result = parse_cr03_document(build_cr03(academic_year="2025-2027"))
+    assert any("curso académico" in warning and "2025-2026" in warning for warning in result["warnings"])

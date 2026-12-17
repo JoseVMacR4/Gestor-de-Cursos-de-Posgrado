@@ -2,8 +2,8 @@
 
 En el acceso se identifica la Facultad de Ciencias Médicas «Mariana Grajales Cuello» y el Departamento de Investigación y Posgrado.
 
-**Versión del documento:** 0.5  
-**Fecha:** 16 de diciembre de 2026  
+**Versión del documento:** 0.7  
+**Fecha:** 17 de diciembre de 2026
 **Funcionalidad documentada:** Consulta MAE-02 e importación de borradores CR-03 (INF-01)
 
 ## Índice
@@ -30,7 +30,9 @@ Esta funcionalidad es de solo lectura. No permite crear, modificar, eliminar, an
 1. Inicia la aplicación local en el equipo.
 2. En la pantalla de acceso, introduce el usuario y la contraseña configurados.
 3. Pulsa **Entrar**.
-4. Cuando se muestre la pantalla principal, selecciona **Registro físico** en la navegación superior.
+4. Cuando se muestre la pantalla principal, selecciona la sección que deseas utilizar en la navegación superior.
+
+La sección seleccionada se conserva al actualizar la página. También puedes utilizar los controles Atrás y Adelante del navegador para regresar o avanzar entre las secciones.
 
 La aplicación utiliza la sesión local. Si la sesión no está disponible, vuelve a iniciar sesión.
 
@@ -137,9 +139,10 @@ Permite cargar un documento CR-03 oficial en formato `.docx` o en el formato her
 5. Pulsa **Analizar documento**.
 6. Revisa los datos generales, profesores y cursistas.
 7. Corrige los campos marcados en rojo y atiende las observaciones del análisis.
-8. Pulsa **Guardar como pendiente**.
+8. Pulsa **Guardar como pendiente** para conservar el informe aunque todavía falten datos o correcciones. El pendiente mostrará en el listado cuántas correcciones quedan.
+9. Cuando todos los datos estén completos y válidos, pulsa **Registrar** para asignar el informe al Libro del año vigente y crear sus ubicaciones físicas.
 
-La pantalla calcula el número de participantes a partir de los cursistas identificados. Los números de Libro y Folio que aparezcan impresos en el documento no se importan como asignaciones físicas.
+Los créditos generales y los de cada profesor se calculan automáticamente a partir de las horas; no se pueden editar. El número de participantes se calcula contando las filas reales de cursistas. No se impone un máximo de 30 filas. Los números de Libro y Folio impresos no se importan como asignaciones físicas.
 
 ### Revisar y editar un pendiente
 
@@ -147,9 +150,12 @@ La pantalla calcula el número de participantes a partir de los cursistas identi
 2. Localiza el informe y pulsa **Abrir y editar**.
 3. Revisa los datos y corrige los campos necesarios.
 4. Las relaciones de profesores y cursistas se muestran en páginas de hasta 25 filas.
-5. Pulsa **Actualizar informe pendiente** para guardar los cambios.
+5. Pulsa **Guardar como pendiente** para conservar las correcciones, aunque todavía falten datos.
+6. Pulsa **Registrar** cuando no queden correcciones. La aplicación validará nuevamente los datos y asignará las posiciones físicas.
 
-Solo puede existir un informe abierto para revisión a la vez. Para comenzar otra importación o consultar otro informe, cierra primero el informe actual. Si existen cambios sin guardar, la aplicación solicitará confirmación antes de descartarlos.
+Al abrir un informe, la aplicación cambia a una vista exclusiva de trabajo: oculta la navegación principal, el resumen, el importador y los listados. Así puedes concentrarte en revisar y editar el documento sin abrir otro informe por accidente.
+
+Para regresar al listado y al importador, utiliza **Salir de revisión** o **Cerrar informe** desde el encabezado. Si existen cambios sin guardar, la aplicación solicitará confirmación antes de descartarlos.
 
 ### Eliminar un pendiente
 
@@ -181,7 +187,8 @@ Los carnés de identidad deben tener exactamente 11 dígitos. Se almacenan como 
 - Debe existir al menos un profesor principal.
 - Cada profesor y cursista debe tener un carné válido de 11 dígitos.
 - El número de participantes se calcula contando los cursistas.
-- Los créditos se calculan automáticamente a partir de las horas.
+- Los créditos se calculan automáticamente a razón de un crédito por cada 30 horas completas.
+- El curso académico debe tener el formato AAAA-AAAA y representar dos años consecutivos, por ejemplo 2025-2026.
 - Los borradores no tienen libro, tomo, folio ni posiciones físicas asignadas.
 - Un informe registrado no se puede eliminar ni devolver al estado pendiente.
 

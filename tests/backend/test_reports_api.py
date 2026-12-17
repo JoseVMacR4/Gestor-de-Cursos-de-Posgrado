@@ -201,6 +201,9 @@ def test_save_draft_does_not_create_physical_assignments(tmp_path):
             json={
                 "academic_year": "2026-2027",
                 "title": "Informe importado",
+                "teaching_hours": "40",
+                "student_credits": "99",
+                "participants_count": 99,
                 "professors": [{
                     "full_name": "Profesora Principal",
                     "identity_card": "00000000001",
@@ -230,6 +233,9 @@ def test_save_draft_does_not_create_physical_assignments(tmp_path):
             assignments = session.scalars(select(FolioEntry)).all()
             assert report.status == "DRAFT"
             assert report.book_id is None
+            assert report.student_credits == 1
+            assert report.participants_count == 1
+            assert people[0].credits_awarded == 1
             assert [person.sequence_number for person in people] == [1, 2]
             assert [person.person_type for person in people] == ["PROFESSOR", "STUDENT"]
             assert assignments == []
@@ -237,15 +243,18 @@ def test_save_draft_does_not_create_physical_assignments(tmp_path):
         client.__exit__(None, None, None)
 
 
-def test_draft_requires_at_least_one_professor(tmp_path):
-    """No permito guardar un borrador sin profesor principal."""
+def test_incomplete_draft_can_be_saved_without_professors_or_required_fields(tmp_path):
+    """Conservo un borrador incompleto para que el usuario pueda corregirlo después."""
     app, client = authenticated_client(tmp_path)
     try:
         response = client.post(
             "/api/reports/drafts",
             json={"professors": []},
         )
-        assert response.status_code == 422
+        assert response.status_code == 201
+        assert response.json()["status"] == "DRAFT"
+        drafts = client.get("/api/reports/drafts").json()
+        assert drafts[0]["corrections_count"] > 0
     finally:
         client.__exit__(None, None, None)
 
@@ -393,6 +402,7 @@ def test_registered_report_cannot_be_reopened_as_a_draft(tmp_path):
                 start_date=date(2026, 2, 1),
                 end_date=date(2026, 2, 2),
                 student_credits=2,
+                participants_count=0,
                 ruling="Aprobado",
             )
             session.add(report)
@@ -435,6 +445,7 @@ def _create_registered_report(app) -> int:
             start_date=date(2026, 2, 1),
             end_date=date(2026, 2, 2),
             student_credits=1,
+            participants_count=0,
             ruling="Aprobado",
         )
         session.add(report)
@@ -454,8 +465,8 @@ def _create_registered_report(app) -> int:
         return report_id
 
 
-def test_identity_card_requires_exactly_eleven_digits(tmp_path):
-    """Rechazo carnés que no cumplen el formato nacional de once dígitos."""
+def test_invalid_identity_card_is_kept_as_pending_correction(tmp_path):
+    """Permito guardar el carné incompleto y reflejo la corrección pendiente."""
     _app, client = authenticated_client(tmp_path)
     try:
         response = client.post("/api/reports/drafts", json={
@@ -466,13 +477,15 @@ def test_identity_card_requires_exactly_eleven_digits(tmp_path):
             }],
             "students": [],
         })
-        assert response.status_code == 422
+        assert response.status_code == 201
+        listed = client.get("/api/reports/drafts").json()
+        assert listed[0]["corrections_count"] > 0
     finally:
         client.__exit__(None, None, None)
 
 
-def test_server_calculates_credits_from_completed_hours(tmp_path):
-    """Calculo créditos de actividad y profesor en el backend sin aceptar valores manuales."""
+def test_server_calculates_credits_from_hours(tmp_path):
+    """El servidor calcula los créditos aunque el cliente envíe otros valores."""
     app, client = authenticated_client(tmp_path)
     try:
         response = client.post("/api/reports/drafts", json={
@@ -548,3 +561,54 @@ def test_registered_report_cannot_be_deleted_from_pending_endpoint(tmp_path):
         assert response.status_code == 409
     finally:
         client.__exit__(None, None, None)
+
+
+def test_register_draft_assigns_physical_positions_from_current_book(tmp_path):
+    """Registro un borrador válido y compruebo que recibe posiciones físicas."""
+    _app, client = authenticated_client(tmp_path)
+    try:
+        created = client.post("/api/reports/drafts", json={
+            "academic_year": "2026-2027",
+            "activity_type": "Curso",
+            "title": "Informe listo para registrar",
+            "executing_cems": "Facultad",
+            "venue": "Hospital",
+            "execution_level": "Provincial",
+            "teaching_hours": "30",
+            "start_date": "2026-02-01",
+            "end_date": "2026-02-10",
+            "student_credits": "1",
+            "participants_count": 0,
+            "ruling": "Aprobado",
+            "professors": [{
+                "full_name": "Profesora Principal",
+                "identity_card": "00000000001",
+                "teaching_hours": "30",
+                "credits_awarded": "1",
+            }],
+            "students": [],
+        })
+        assert created.status_code == 201
+        report_id = created.json()["id"]
+
+        registered = client.post(f"/api/reports/drafts/{report_id}/register")
+        assert registered.status_code == 200
+        assert registered.json()["status"] == "REGISTERED"
+        assert registered.json()["physical_assignments_created"] == 1
+        assert client.get(f"/api/reports/drafts/{report_id}").status_code == 404
+        assert any(item["id"] == report_id for item in client.get("/api/reports/registered").json())
+    finally:
+        client.__exit__(None, None, None)
+
+
+def test_report_draft_schema_rejects_invalid_academic_year_and_non_numeric_credits():
+    """Rechazo cursos académicos incorrectos y créditos que no sean numéricos."""
+    import pytest
+    from pydantic import ValidationError
+    from backend.src.api.schemas.report_import_schema import ReportDraftInput
+
+    with pytest.raises(ValidationError):
+        ReportDraftInput(academic_year="2025-2027")
+    with pytest.raises(ValidationError):
+        ReportDraftInput(professors=[{"credits_awarded": "muchos"}])
+    assert ReportDraftInput(academic_year="2025-2026").academic_year == "2025-2026"

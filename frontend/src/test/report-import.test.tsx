@@ -133,6 +133,33 @@ describe("Importación CR-03 (INF-01)", () => {
     expect(savedPayload.value?.book_id).toBeUndefined();
     expect(savedPayload.value?.professors).toHaveLength(1);
     expect(savedPayload.value?.students).toHaveLength(1);
+    expect(savedPayload.value?.student_credits).toBe("1");
+    expect(savedPayload.value?.participants_count).toBe(1);
+    expect((savedPayload.value?.professors as Array<Record<string, unknown>>)[0].credits_awarded).toBe("1");
+  });
+
+  it("no permite guardar como pendiente si faltan profesor, cursista o datos generales", async () => {
+    const user = userEvent.setup();
+    const preview = makePreview();
+    preview.data.professors = [];
+    preview.data.students = [];
+    preview.data.report.title = "";
+    server.use(
+      emptyDrafts,
+      emptyRegistered,
+      http.post(`${api}/api/reports/import/preview`, () => HttpResponse.json(preview)),
+    );
+
+    render(<ReportImport />);
+    await user.upload(screen.getByLabelText("Documento CR-03 (.doc o .docx)"), selectDocx());
+    await user.click(screen.getByRole("button", { name: "Analizar documento" }));
+    await screen.findByRole("heading", { name: "Informe CR-03 sin título" });
+    await user.click(screen.getByRole("button", { name: "Guardar como pendiente" }));
+
+    const blockingMessage = await screen.findByText(/No se puede guardar como pendiente/);
+    expect(blockingMessage.textContent).toContain("al menos un profesor");
+    expect(blockingMessage.textContent).toContain("al menos un cursista");
+    expect(blockingMessage.textContent).toContain("datos generales");
   });
 
   it("permite revisar más de 30 profesores y cursistas", async () => {
@@ -218,7 +245,7 @@ describe("Importación CR-03 (INF-01)", () => {
         await delay(100);
         return HttpResponse.json([{
           id: 7, title: "Borrador existente", academic_year: "2026-2027",
-          status: "DRAFT", professors_count: 1, students_count: 1, created_at: "2026-12-10T10:00:00",
+          status: "DRAFT", professors_count: 1, students_count: 1, corrections_count: 4, created_at: "2026-12-10T10:00:00",
         }]);
       }),
       emptyRegistered,
@@ -232,6 +259,7 @@ describe("Importación CR-03 (INF-01)", () => {
     expect(screen.getByRole("status").textContent).toContain("Cargando informes");
     const openButton = await screen.findByRole("button", { name: "Abrir y editar: Borrador existente" });
     expect(document.querySelector(".draft-created")?.textContent).toContain("Importado el");
+    expect(screen.getByText("4 correcciones pendientes")).toBeTruthy();
     await user.click(openButton);
     expect(screen.getByRole("button", { name: "Abriendo Borrador existente" }).hasAttribute("disabled")).toBe(true);
     expect(await screen.findByRole("heading", { name: "Actividad inicial" })).toBeTruthy();
@@ -267,7 +295,7 @@ describe("Importación CR-03 (INF-01)", () => {
 
     await user.clear(screen.getByLabelText("Título"));
     await user.type(screen.getByLabelText("Título"), "Borrador corregido");
-    await user.click(screen.getByRole("button", { name: "Actualizar informe pendiente" }));
+    await user.click(screen.getByRole("button", { name: "Guardar como pendiente" }));
 
     expect(await screen.findByRole("status")).toBeTruthy();
     expect((await screen.findByRole("status")).textContent).toContain("pendiente N.º 7 se actualizó");
@@ -294,7 +322,8 @@ describe("Protección de la revisión activa", () => {
     await user.click(screen.getByRole("button", { name: "Analizar documento" }));
     expect(await screen.findByRole("heading", { name: "Actividad inicial" })).toBeTruthy();
     expect(fileInput.disabled).toBe(true);
-    expect(screen.getByText(/Cierra la revisión actual/)).toBeTruthy();
+    expect(document.querySelector(".reports-page-editor")).toBeTruthy();
+    expect(document.querySelector(".report-active-hint")).toBeNull();
   });
 });
 
@@ -310,5 +339,130 @@ describe("Selección de documento", () => {
     await user.click(screen.getByRole("button", { name: "Quitar archivo" }));
     expect(fileInput.disabled).toBe(false);
     expect(screen.getByText("Ningún archivo seleccionado")).toBeTruthy();
+  });
+});
+
+
+describe("Guardado incompleto y registro del CR-03", () => {
+  it("bloquea el guardado si falta un profesor o un dato general", async () => {
+    const user = userEvent.setup();
+    const preview = makePreview(0, 1);
+    preview.data.report.title = "";
+    const saved: { payload: Record<string, unknown> | null } = { payload: null };
+    server.use(
+      emptyDrafts,
+      emptyRegistered,
+      http.post(`${api}/api/reports/import/preview`, () => HttpResponse.json(preview)),
+      http.post(`${api}/api/reports/drafts`, async ({ request }) => {
+        saved.payload = await request.json() as Record<string, unknown>;
+        return HttpResponse.json({ id: 22, status: "DRAFT" }, { status: 201 });
+      }),
+    );
+
+    render(<ReportImport />);
+    await user.upload(screen.getByLabelText("Documento CR-03 (.doc o .docx)"), selectDocx());
+    await user.click(screen.getByRole("button", { name: "Analizar documento" }));
+    await screen.findByRole("heading", { name: "Informe CR-03 sin título" });
+    await user.click(screen.getByRole("button", { name: "Guardar como pendiente" }));
+
+    const blockingMessage = await screen.findByText(/No se puede guardar como pendiente/);
+    expect(blockingMessage.textContent).toContain("al menos un profesor");
+    expect(blockingMessage.textContent).toContain("datos generales");
+    expect(saved.payload).toBeNull();
+  });
+
+  it("registra un informe completo después de guardar sus correcciones", async () => {
+    const user = userEvent.setup();
+    let registrationRequested = false;
+    server.use(
+      emptyDrafts,
+      emptyRegistered,
+      http.post(`${api}/api/reports/import/preview`, () => HttpResponse.json(makePreview())),
+      http.post(`${api}/api/reports/drafts`, () => HttpResponse.json({ id: 31, status: "DRAFT" }, { status: 201 })),
+      http.post(`${api}/api/reports/drafts/31/register`, () => {
+        registrationRequested = true;
+        return HttpResponse.json({ id: 31, status: "REGISTERED", book_year: 2026 });
+      }),
+    );
+
+    render(<ReportImport />);
+    await user.upload(screen.getByLabelText("Documento CR-03 (.doc o .docx)"), selectDocx());
+    await user.click(screen.getByRole("button", { name: "Analizar documento" }));
+    await screen.findByRole("heading", { name: "Actividad inicial" });
+
+    const actions = document.querySelectorAll(".report-editor-actions .report-action-button");
+    expect(actions).toHaveLength(3);
+    actions.forEach((button) => expect(button.classList.contains("report-action-button")).toBe(true));
+
+    await user.click(screen.getByRole("button", { name: "Registrar" }));
+    expect((await screen.findByRole("status")).textContent).toContain("se registró correctamente en el Libro 2026");
+    expect(registrationRequested).toBe(true);
+  });
+
+  it("no permite registrar una nota fuera del intervalo 3 a 5", async () => {
+    const user = userEvent.setup();
+    const preview = makePreview();
+    preview.data.students[0].grade = "2";
+    let registrationRequested = false;
+    server.use(
+      emptyDrafts,
+      emptyRegistered,
+      http.post(`${api}/api/reports/import/preview`, () => HttpResponse.json(preview)),
+      http.post(`${api}/api/reports/drafts`, () => HttpResponse.json({ id: 32, status: "DRAFT" }, { status: 201 })),
+      http.post(`${api}/api/reports/drafts/32/register`, () => {
+        registrationRequested = true;
+        return HttpResponse.json({ id: 32, status: "REGISTERED", book_year: 2026 });
+      }),
+    );
+
+    render(<ReportImport />);
+    await user.upload(screen.getByLabelText("Documento CR-03 (.doc o .docx)"), selectDocx());
+    await user.click(screen.getByRole("button", { name: "Analizar documento" }));
+    await screen.findByRole("heading", { name: "Actividad inicial" });
+    await user.click(screen.getByRole("button", { name: "Registrar" }));
+
+    expect(await screen.findByText(/No se puede registrar todavía/)).toBeTruthy();
+    expect(registrationRequested).toBe(false);
+    const grade = screen.getByLabelText("Nota del cursista 1");
+    await user.clear(grade);
+    await user.type(grade, "4");
+    expect((grade as HTMLInputElement).value).toBe("4");
+  });
+});
+
+
+describe("Cálculos automáticos y curso académico", () => {
+  it("calcula créditos y participantes sin permitir su edición manual", async () => {
+    const user = userEvent.setup();
+    server.use(emptyDrafts, emptyRegistered, http.post(`${api}/api/reports/import/preview`, () => HttpResponse.json(makePreview(1, 2))));
+    render(<ReportImport />);
+    await user.upload(screen.getByLabelText("Documento CR-03 (.doc o .docx)"), selectDocx());
+    await user.click(screen.getByRole("button", { name: "Analizar documento" }));
+    await screen.findByRole("heading", { name: "Actividad inicial" });
+    const studentCredits = screen.getByLabelText("Créditos a otorgar a los cursistas") as HTMLInputElement;
+    const participantCount = screen.getByLabelText("No. de participantes") as HTMLInputElement;
+    const professorCredits = screen.getByLabelText("Créditos otorgados al profesor 1") as HTMLInputElement;
+    expect(studentCredits.readOnly).toBe(true);
+    expect(participantCount.readOnly).toBe(true);
+    expect(participantCount.value).toBe("2");
+    expect(professorCredits.readOnly).toBe(true);
+    await user.clear(screen.getByLabelText("No. de horas impartidas"));
+    await user.type(screen.getByLabelText("No. de horas impartidas"), "65");
+    expect(studentCredits.value).toBe("2");
+    expect(professorCredits.value).toBe("1");
+  });
+
+  it("rechaza cursos académicos que no sean dos años consecutivos", async () => {
+    const user = userEvent.setup();
+    server.use(emptyDrafts, emptyRegistered, http.post(`${api}/api/reports/import/preview`, () => HttpResponse.json(makePreview())));
+    render(<ReportImport />);
+    await user.upload(screen.getByLabelText("Documento CR-03 (.doc o .docx)"), selectDocx());
+    await user.click(screen.getByRole("button", { name: "Analizar documento" }));
+    await screen.findByRole("heading", { name: "Actividad inicial" });
+    const year = screen.getByLabelText("Curso académico");
+    await user.clear(year);
+    await user.type(year, "2025-2027");
+    await user.click(screen.getByRole("button", { name: "Guardar como pendiente" }));
+    expect((await screen.findAllByText(/dos años consecutivos/)).length).toBeGreaterThan(0);
   });
 });

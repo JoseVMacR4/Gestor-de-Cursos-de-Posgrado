@@ -58,6 +58,7 @@ class Report(Base):
     start_date: Mapped[date | None] = mapped_column(Date, nullable=True)
     end_date: Mapped[date | None] = mapped_column(Date, nullable=True)
     student_credits: Mapped[Decimal | None] = mapped_column(Numeric, nullable=True)
+    participants_count: Mapped[int | None] = mapped_column(Integer, nullable=True)
     ruling: Mapped[str | None] = mapped_column(String(250), nullable=True)
     status: Mapped[str] = mapped_column(String(20), nullable=False, default="DRAFT")
     registered_at: Mapped[datetime | None] = mapped_column(

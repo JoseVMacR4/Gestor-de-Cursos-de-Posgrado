@@ -1,5 +1,25 @@
 # Changelog
 
+## [2026-12-17] — Correcciones de edición y registro en INF-01
+
+- Los borradores pueden guardarse aunque falten profesores o campos obligatorios; el listado muestra cuántas correcciones faltan.
+- Los créditos de cursistas y profesores se calculan automáticamente: un crédito por cada 30 horas completas; los campos son de solo lectura.
+- El número de participantes se calcula contando las filas reales de cursistas.
+- Se valida el curso académico con el formato AAAA-AAAA y dos años consecutivos.
+- Los mensajes de validación traducen los nombres internos de los campos a etiquetas en español.
+- Las notas solo admiten 3, 4 o 5.
+- Se incorpora la acción Registrar, conectada con el servicio transaccional de asignación física al Libro vigente.
+- Las tres acciones del editor tienen el mismo tamaño y distribución.
+- Se amplían las pruebas de importación, guardado parcial, validación y registro físico.
+
+## [2026-12-17] — Mejoras de navegación y edición exclusiva en INF-01
+
+- La sección activa se conserva al refrescar y se sincroniza con el historial del navegador.
+- La edición y consulta de un informe se muestran en una vista exclusiva, sin importador, listados ni navegación ajena al documento.
+- Se reorganiza la distribución del panel de importación y se corrige el cursor de los botones deshabilitados.
+- Se amplían las pruebas E2E para cubrir persistencia de sección y aislamiento de la edición.
+
+
 Todos los cambios relevantes de este proyecto se documentan en este archivo siguiendo el formato Keep a Changelog. Las versiones y fechas corresponden a entregas identificadas; no se inventan versiones publicadas.
 
 ## [Unreleased]
