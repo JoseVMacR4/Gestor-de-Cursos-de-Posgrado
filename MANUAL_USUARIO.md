@@ -138,6 +138,8 @@ Permite cargar un documento CR-03 oficial en formato `.docx` o en el formato her
 4. Comprueba que el nombre completo del archivo aparezca en el selector. Para convertir archivos `.doc`, debe estar instalado LibreOffice Writer en el equipo; la conversión se realiza localmente, sin Internet.
 5. Pulsa **Analizar documento**.
 6. Revisa los datos generales, profesores y cursistas.
+
+Los datos generales se presentan en este orden: título; curso académico, tipo y nivel; CEMS, sede y dictamen; horas impartidas, créditos y participantes; y, por último, las fechas.
 7. Corrige los campos marcados en rojo y atiende las observaciones del análisis.
 8. Pulsa **Guardar como pendiente** para conservar el informe aunque todavía falten datos o correcciones. El pendiente mostrará en el listado cuántas correcciones quedan.
 9. Cuando todos los datos estén completos y válidos, pulsa **Registrar** para asignar el informe al Libro del año vigente y crear sus ubicaciones físicas.
@@ -188,7 +190,7 @@ Los carnés de identidad deben tener exactamente 11 dígitos. Se almacenan como 
 - Cada profesor y cursista debe tener un carné válido de 11 dígitos.
 - El número de participantes se calcula contando los cursistas.
 - Los créditos de los cursistas se calculan automáticamente a razón de un crédito por cada 30 horas completas; los créditos de profesores se conservan según el CR-03 y son editables.
-- La fecha de terminación debe ser anterior al día actual.
+- La fecha de inicio no puede ser posterior al día actual ni posterior a la fecha de terminación. La fecha de terminación debe ser anterior al día actual.
 - Para registrar es obligatorio completar el nombre del Vice Director Docente de la Institución Sede.
 - El curso académico admite un año de cuatro cifras (por ejemplo, 2025) o dos años consecutivos separados por un guion (por ejemplo, 2025-2026).
 - Los borradores no tienen libro, tomo, folio ni posiciones físicas asignadas.
