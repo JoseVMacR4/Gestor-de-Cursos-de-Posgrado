@@ -289,8 +289,6 @@ def create_report_draft(
         raise HTTPException(status_code=422, detail="La fecha de terminación no puede ser anterior a la fecha de inicio.")
     if payload.end_date is not None and payload.end_date >= date.today():
         raise HTTPException(status_code=422, detail="La fecha de terminación debe ser anterior al día de hoy.")
-    if payload.end_date is not None and payload.end_date >= date.today():
-        raise HTTPException(status_code=422, detail="La fecha de terminación debe ser anterior al día de hoy.")
 
     report = Report(
         academic_year=payload.academic_year,
@@ -442,6 +440,8 @@ def update_report_draft(
         raise HTTPException(status_code=422, detail="El curso académico debe tener el formato AAAA-AAAA y corresponder a dos años consecutivos, por ejemplo 2025-2026.")
     if payload.start_date is not None and payload.end_date is not None and payload.end_date < payload.start_date:
         raise HTTPException(status_code=422, detail="La fecha de terminación no puede ser anterior a la fecha de inicio.")
+    if payload.end_date is not None and payload.end_date >= date.today():
+        raise HTTPException(status_code=422, detail="La fecha de terminación debe ser anterior al día de hoy.")
 
     try:
         for field_name in (
