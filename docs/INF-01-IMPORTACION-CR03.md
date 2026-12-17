@@ -2,7 +2,7 @@
 
 ## Objetivo
 
-Importar documentos CR-03 en formato DOCX, extraer sus datos, permitir su revisión y corrección, conservar informes pendientes, y consultar informes que ya estén registrados. INF-01 no ejecuta el registro físico definitivo.
+Importar documentos CR-03 en formato DOCX o en el formato heredado DOC, extraer sus datos, permitir su revisión y corrección, conservar informes pendientes, y consultar informes que ya estén registrados. INF-01 no ejecuta el registro físico definitivo.
 
 ## Estados de los informes
 
@@ -14,6 +14,8 @@ Importar documentos CR-03 en formato DOCX, extraer sus datos, permitir su revisi
 El modelo de datos utiliza los estados existentes. No se agrega un tercer estado para el flujo de revisión.
 
 ## Documento CR-03
+
+Se admiten archivos `.docx` y `.doc`. El formato `.docx` se analiza directamente con `python-docx`; el formato `.doc` se convierte temporalmente a `.docx` mediante LibreOffice Writer instalado localmente y después pasa por el mismo parser. La conversión no envía el archivo a servicios externos ni necesita Internet. En desarrollo, LibreOffice se detecta mediante `PATH`, las ubicaciones habituales o la variable `GESTOR_LIBREOFFICE_PATH`.
 
 La referencia es el documento oficial de dos tablas:
 
@@ -75,16 +77,16 @@ Se extraen número de fila, nombres y apellidos, carné, procedencia, nota y esp
 
 ## Flujo de trabajo
 
-1. El usuario selecciona un DOCX o lo arrastra hasta la zona de carga.
-2. La API valida extensión, tamaño y estructura del archivo.
-3. El parser localiza las tablas por sus secciones, extrae datos y devuelve advertencias.
-4. El usuario revisa y corrige el informe.
-5. El usuario guarda los datos como pendiente (`DRAFT`). No se reserva libro ni posición física.
-6. El usuario puede recuperar y actualizar el informe mientras siga pendiente.
-7. Solo puede existir un informe activo en la pantalla de revisión. No se inicia otra importación ni se abre otro informe hasta cerrar el actual.
-8. Las relaciones de profesores y cursistas se muestran en listas compactas de hasta 25 filas por página.
-9. El usuario puede eliminar un pendiente únicamente si no tiene asignaciones físicas.
-10. Los informes registrados se consultan desde la pestaña Registrados, en modo de solo lectura, incluyendo sus ubicaciones físicas.
+1. El usuario selecciona un archivo `.doc` o `.docx`, o lo arrastra hasta la zona de carga.
+2. La API valida extensión y tamaño (máximo 10 MB).
+3. Si el archivo es `.doc`, el backend lo convierte en un directorio temporal aislado, usando un perfil exclusivo y un tiempo máximo de conversión; después analiza el DOCX resultante. Si falta LibreOffice, la API informa que se necesita instalarlo localmente.
+5. El usuario revisa y corrige el informe.
+6. El usuario guarda los datos como pendiente (`DRAFT`). No se reserva libro ni posición física.
+7. El usuario puede recuperar y actualizar el informe mientras siga pendiente.
+8. Solo puede existir un informe activo en la pantalla de revisión. No se inicia otra importación ni se abre otro informe hasta cerrar el actual.
+9. Las relaciones de profesores y cursistas se muestran en listas compactas de hasta 25 filas por página.
+10. El usuario puede eliminar un pendiente únicamente si no tiene asignaciones físicas.
+11. Los informes registrados se consultan desde la pestaña Registrados, en modo de solo lectura, incluyendo sus ubicaciones físicas.
 
 ## Seguridad de eliminación
 
@@ -94,7 +96,7 @@ El endpoint de eliminación comprueba el estado y la ausencia de asignaciones f�
 
 | Método | Ruta | Función |
 |---|---|---|
-| POST | `/api/reports/import/preview` | Analizar DOCX y devolver una vista previa sin persistir |
+| POST | `/api/reports/import/preview` | Analizar DOC/DOCX y devolver una vista previa sin persistir |
 | POST | `/api/reports/drafts` | Crear informe pendiente |
 | GET | `/api/reports/drafts` | Consultar informes pendientes |
 | GET | `/api/reports/drafts/{report_id}` | Recuperar un pendiente completo |
@@ -107,10 +109,12 @@ Todas las rutas requieren autenticación local.
 
 ## Límites y funcionamiento
 
-- Solo se admite DOCX.
-- Tamaño máximo inicial: 10 MB.
-- El parser utiliza python-docx y procesa el documento localmente.
+- Se admiten `.doc` y `.docx`; ambos deben corresponder al modelo CR-03 reconocido.
+- Tamaño máximo de archivo recibido: 10 MB.
+- El parser utiliza `python-docx`; los archivos `.doc` requieren LibreOffice Writer para la conversión local a DOCX.
+- Si no se encuentra LibreOffice, la vista previa `.doc` devuelve un error que indica que el conversor local no está disponible y no guarda datos.
 - No se envían documentos a servicios externos.
+- Para el ejecutable final de Windows, SYS-05 deberá incluir una instalación local de LibreOffice junto a la aplicación o configurar `GESTOR_LIBREOFFICE_PATH`.
 - La importación no crea asignaciones físicas.
 - Los listados no exponen carnés de identidad ni otros datos personales.
 - La pantalla permite 25 filas por página y no limita el total de personas.
@@ -121,6 +125,8 @@ Todas las rutas requieren autenticación local.
 - Reconocimiento de encabezados con variantes habituales.
 - Lectura de filas adicionales y de más de 30 personas.
 - Validación de estructura DOCX, tamaño y formato.
+- Conversión local real de DOC a DOCX y análisis de un CR-03 heredado mediante LibreOffice Writer.
+- Respuesta controlada cuando LibreOffice no está instalado o la conversión no puede completarse.
 - Cálculo de créditos en límites de 30 horas.
 - Validación del carné de 11 dígitos.
 - Creación y actualización de pendientes sin asignaciones físicas.

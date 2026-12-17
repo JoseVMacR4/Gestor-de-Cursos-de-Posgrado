@@ -240,7 +240,7 @@ test("permite importar, revisar y guardar un informe CR-03 como borrador", async
   await page.getByRole("navigation", { name: "Navegación principal" }).getByRole("button", { name: "Informes" }).click();
   await expect(page.getByRole("heading", { name: "Informes", exact: true })).toBeVisible();
 
-  await page.getByLabel("Documento CR-03 (.docx)").setInputFiles({
+  await page.getByLabel("Documento CR-03 (.doc o .docx)").setInputFiles({
     name: "informe.docx",
     mimeType: "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
     buffer: Buffer.from("DOCX simulado para la prueba"),
@@ -261,6 +261,22 @@ test("permite importar, revisar y guardar un informe CR-03 como borrador", async
   await expect(page.locator(".form-feedback-success")).toContainText("pendiente N.º 9 se actualizó");
 });
 
+
+
+test("permite seleccionar un CR-03 heredado en formato DOC", async ({ page }) => {
+  await mockApi(page);
+  await page.goto("/");
+  await page.getByRole("navigation", { name: "Navegación principal" }).getByRole("button", { name: "Informes" }).click();
+
+  await page.getByLabel("Documento CR-03 (.doc o .docx)").setInputFiles({
+    name: "informe-antiguo.doc",
+    mimeType: "application/msword",
+    buffer: Buffer.from("DOC simulado para la prueba"),
+  });
+  await expect(page.getByText("Archivo seleccionado: informe-antiguo.doc")).toBeVisible();
+  await page.getByRole("button", { name: "Analizar documento" }).click();
+  await expect(page.getByRole("heading", { name: "Informe E2E", exact: true })).toBeVisible();
+});
 
 test("mantiene la interfaz utilizable en móvil y permite saltar al contenido", async ({ page }) => {
   await page.setViewportSize({ width: 360, height: 800 });

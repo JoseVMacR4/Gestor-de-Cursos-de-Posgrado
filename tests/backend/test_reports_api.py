@@ -1,5 +1,7 @@
 """Compruebo la importación CR-03 y el guardado seguro de borradores."""
 
+import shutil
+import subprocess
 from datetime import date
 from decimal import Decimal
 
@@ -33,6 +35,126 @@ def test_preview_requires_authentication(tmp_path):
             files={"document": ("cr03.docx", build_cr03(), "application/vnd.openxmlformats-officedocument.wordprocessingml.document")},
         )
     assert response.status_code == 401
+
+
+def _create_legacy_doc_file(tmp_path):
+    """Genero un DOC binario con tablas HTML para conservar la estructura del CR-03."""
+    import pytest
+
+    executable = shutil.which("soffice") or shutil.which("libreoffice")
+    if executable is None:
+        pytest.skip("LibreOffice Writer no está instalado en este entorno de pruebas.")
+
+    source_directory = tmp_path / "doc-source"
+    output_directory = tmp_path / "doc-output"
+    source_directory.mkdir()
+    output_directory.mkdir()
+    source_path = source_directory / "cr03.html"
+    source_path.write_text(
+        """<!doctype html>
+<html lang="es">
+<head><meta charset="utf-8"><title>CR-03</title></head>
+<body>
+<table border="1">
+  <tr><td colspan="5">CR-03 República de Cuba Ministerio de Salud Pública INFORME FINAL DE LA ACTIVIDAD DE POSTGRADO</td></tr>
+  <tr><td colspan="5">
+    CURSO ACADEMICO: 2026-2027 Libro No: 4 Folio No: 1 Dictamen: APROBADO<br>
+    Tipo de Actividad: Curso Título: Actualización médica<br>
+    CEMS que ejecutó: Facultad de Ciencias Médicas Sede: Hospital<br>
+    Nivel ejecución: Provincial No. De horas impartidas: 40<br>
+    No. Participantes: 1 Fecha inicio: 01/02/2026 Fecha terminación: 10/02/2026<br>
+    No créditos a otorgar a los cursistas: 1
+  </td></tr>
+  <tr><td colspan="5">PROFESORES QUE IMPARTIERON LA ACTIVIDAD</td></tr>
+  <tr><th>No.</th><th>Nombres y Apellidos</th><th>Carné Identidad</th><th>No. Horas Impartidas</th><th>No. Créditos otorgados</th></tr>
+  <tr><td>1</td><td>Profesor 1</td><td>00000000001</td><td>40</td><td>1</td></tr>
+  <tr><td colspan="5">Vto. Bno. D. Dra. Directora Firma:</td></tr>
+</table>
+<table border="1">
+  <tr><td colspan="6">RELACIÓN DE LOS CURSISTAS CON EVALUACIÓN SATISFACTORIA</td></tr>
+  <tr><th>No.</th><th>Nombres y Apellidos</th><th>Carné Identidad</th><th>Procedencia</th><th>Nota</th><th>Especialidad</th></tr>
+  <tr><td>1</td><td>Cursista 1</td><td>00000100001</td><td>Hospital</td><td>5</td><td>Medicina</td></tr>
+  <tr><td colspan="6">Certifico: La veracidad de los datos expresados en este informe final</td></tr>
+</table>
+</body>
+</html>
+""",
+        encoding="utf-8",
+    )
+    profile_path = (tmp_path / "libreoffice-profile").resolve()
+    result = subprocess.run(
+        [
+            executable,
+            f"-env:UserInstallation={profile_path.as_uri()}",
+            "--headless",
+            "--nologo",
+            "--nodefault",
+            "--nolockcheck",
+            "--nofirststartwizard",
+            "--convert-to",
+            "doc:MS Word 97",
+            "--outdir",
+            str(output_directory),
+            str(source_path),
+        ],
+        capture_output=True,
+        text=True,
+        timeout=60,
+        check=False,
+    )
+    legacy_path = output_directory / "cr03.doc"
+    assert result.returncode == 0, result.stderr or result.stdout
+    assert legacy_path.is_file()
+    return legacy_path.read_bytes()
+
+
+def test_preview_accepts_legacy_doc_and_returns_extracted_data(tmp_path):
+    """Convierto un CR-03 a DOC binario y verifico su importación real mediante la API."""
+    _app, client = authenticated_client(tmp_path)
+    try:
+        legacy_doc = _create_legacy_doc_file(tmp_path)
+        response = client.post(
+            "/api/reports/import/preview",
+            files={"document": ("cr03.doc", legacy_doc, "application/msword")},
+        )
+        assert response.status_code == 200, response.json()
+        assert response.json()["format"] == "CR-03"
+        assert response.json()["data"]["report"]["title"] == "Actualización médica"
+        assert len(response.json()["data"]["professors"]) == 1
+        assert len(response.json()["data"]["students"]) == 1
+    finally:
+        client.__exit__(None, None, None)
+
+
+def test_preview_reports_missing_local_converter_for_legacy_doc(tmp_path, monkeypatch):
+    """Devuelvo un mensaje claro cuando el equipo no tiene LibreOffice instalado."""
+    from backend.src.services import legacy_doc_conversion
+
+    monkeypatch.setattr(legacy_doc_conversion, "find_libreoffice_executable", lambda: None)
+    _app, client = authenticated_client(tmp_path)
+    try:
+        response = client.post(
+            "/api/reports/import/preview",
+            files={"document": ("cr03.doc", b"contenido DOC", "application/msword")},
+        )
+        assert response.status_code == 503
+        assert "LibreOffice Writer" in response.json()["detail"]
+    finally:
+        client.__exit__(None, None, None)
+
+
+def test_preview_rejects_unsupported_document_extension(tmp_path):
+    """Rechazo formatos que no forman parte de la importación CR-03."""
+    _app, client = authenticated_client(tmp_path)
+    try:
+        response = client.post(
+            "/api/reports/import/preview",
+            files={"document": ("cr03.pdf", b"%PDF-1.4", "application/pdf")},
+        )
+        assert response.status_code == 415
+        assert ".doc o .docx" in response.json()["detail"]
+    finally:
+        client.__exit__(None, None, None)
 
 
 def test_preview_returns_extracted_data_without_persisting(tmp_path):

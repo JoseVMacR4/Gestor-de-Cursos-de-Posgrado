@@ -52,14 +52,14 @@ La matriz completa y sus evidencias están en [docs/MATRIZ-TRAZABILIDAD.md](docs
 | Persistencia | SQLite 3 + SQLAlchemy |
 | Escritorio | pywebview |
 | Empaquetado previsto | PyInstaller |
-| Procesamiento DOCX | python-docx + python-multipart |
+| Procesamiento de documentos Word | python-docx + LibreOffice Writer para convertir .doc heredado localmente + python-multipart |
 | PDF previsto | ReportLab |
 | Seguridad | Argon2id (argon2-cffi) |
 | Pruebas backend | pytest |
 | Pruebas frontend | Vitest, React Testing Library, MSW y Playwright |
 | Calidad Python | Ruff |
 
-El procesamiento DOCX se realiza localmente con python-docx. Las dependencias de frontend para pruebas son exclusivas de desarrollo. El empaquetado final y la ejecución offline en un equipo limpio siguen pendientes de aceptación.
+Los archivos `.docx` se procesan localmente con python-docx. Los `.doc` heredados se convierten primero a DOCX con LibreOffice Writer instalado localmente; no se requiere Internet ni se envían documentos a servicios externos. La versión empaquetada deberá incluir LibreOffice Writer o configurar su ruta local como parte del alcance SYS-05. Las dependencias de frontend para pruebas son exclusivas de desarrollo. El empaquetado final y la ejecución offline en un equipo limpio siguen pendientes de aceptación.
 
 ## Requisitos para desarrollo
 

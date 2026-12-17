@@ -5,6 +5,7 @@ on:
   push:
     branches:
       - feature/inf-01-cr03-docx-import
+      - feature/inf-01-legacy-doc-import
   pull_request:
     branches:
       - main
@@ -14,7 +15,7 @@ permissions:
 
 jobs:
   backend:
-    name: Comprobar importación DOCX y API de informes
+    name: Comprobar importación DOC/DOCX y API de informes
     runs-on: ubuntu-latest
 
     steps:
@@ -25,6 +26,11 @@ jobs:
         uses: actions/setup-python@v7.1.0
         with:
           python-version: "3.12"
+
+      - name: Instalar LibreOffice Writer para probar la conversión de DOC heredado
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends libreoffice-writer
 
       - name: Instalar dependencias
         run: |

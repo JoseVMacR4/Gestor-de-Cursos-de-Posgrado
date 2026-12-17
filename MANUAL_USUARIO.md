@@ -2,7 +2,7 @@
 
 En el acceso se identifica la Facultad de Ciencias Médicas «Mariana Grajales Cuello» y el Departamento de Investigación y Posgrado.
 
-**Versión del documento:** 0.4  
+**Versión del documento:** 0.5  
 **Fecha:** 16 de diciembre de 2026  
 **Funcionalidad documentada:** Consulta MAE-02 e importación de borradores CR-03 (INF-01)
 
@@ -115,7 +115,7 @@ El procedimiento de mantenimiento para la pérdida simultánea de ambos elemento
 
 ## 9. Versión y alcance del manual
 
-- Versión del documento: 0.4.
+- Versión del documento: 0.5.
 - Fecha: 16 de diciembre de 2026.
 - Funcionalidad documentada: autenticación local, consulta del registro físico MAE-02 e importación de borradores CR-03 (INF-01).
 - El registro definitivo de informes, los respaldos y los certificados se documentarán cuando sus respectivos flujos estén implementados y validados.
@@ -126,14 +126,14 @@ El procedimiento de mantenimiento para la pérdida simultánea de ambos elemento
 
 ### Qué hace
 
-Permite cargar un documento CR-03 oficial en formato DOCX, revisar los datos reconocidos, corregirlos y conservarlos como informe pendiente. La importación se procesa en el equipo local y no asigna posiciones físicas.
+Permite cargar un documento CR-03 oficial en formato `.docx` o en el formato heredado `.doc`, revisar los datos reconocidos, corregirlos y conservarlos como informe pendiente. La importación se procesa en el equipo local y no asigna posiciones físicas.
 
 ### Importar un documento
 
 1. Inicia sesión en la aplicación.
 2. En la navegación principal, selecciona **Informes**.
-3. En el panel **Importar informe CR-03**, selecciona el archivo DOCX o arrástralo al área de carga.
-4. Comprueba que el nombre completo del archivo aparezca en el selector.
+3. En el panel **Importar informe CR-03**, selecciona el archivo `.doc` o `.docx`, o arrástralo al área de carga.
+4. Comprueba que el nombre completo del archivo aparezca en el selector. Para convertir archivos `.doc`, debe estar instalado LibreOffice Writer en el equipo; la conversión se realiza localmente, sin Internet.
 5. Pulsa **Analizar documento**.
 6. Revisa los datos generales, profesores y cursistas.
 7. Corrige los campos marcados en rojo y atiende las observaciones del análisis.
@@ -175,7 +175,8 @@ Los carnés de identidad deben tener exactamente 11 dígitos. Se almacenan como 
 
 ### Reglas importantes
 
-- El archivo debe ser DOCX y corresponder al modelo CR-03 reconocido.
+- El archivo debe ser `.doc` o `.docx` y corresponder al modelo CR-03 reconocido.
+- Los documentos `.doc` se convierten localmente con LibreOffice Writer. Durante el desarrollo, la aplicación lo busca en el PATH o en las ubicaciones habituales; también puede indicarse su ejecutable mediante `GESTOR_LIBREOFFICE_PATH`.
 - Las 30 filas del documento modelo no constituyen un límite. Se aceptan más profesores y cursistas.
 - Debe existir al menos un profesor principal.
 - Cada profesor y cursista debe tener un carné válido de 11 dígitos.
@@ -188,7 +189,8 @@ Los carnés de identidad deben tener exactamente 11 dígitos. Se almacenan como 
 
 | Situación | Qué hacer |
 |---|---|
-| El archivo no se reconoce | Comprueba que sea DOCX y que corresponda al modelo CR-03. El parser reconoce variaciones de espacios, tildes y rótulos habituales, pero no sustituye la revisión del documento. |
+| El archivo no se reconoce | Comprueba que sea `.doc` o `.docx` y que corresponda al modelo CR-03. El parser reconoce variaciones de espacios, tildes y rótulos habituales, pero no sustituye la revisión del documento. |
+| No se puede abrir un `.doc` | Comprueba que LibreOffice Writer esté instalado y que su ejecutable sea localizable. La conversión no requiere Internet. |
 | Aparecen campos en rojo | Comprueba el mensaje del resumen superior y corrige el campo señalado. |
 | El carné no se acepta | Introduce exactamente 11 dígitos, sin espacios ni guiones. |
 | Los créditos no coinciden con el documento | Revisa las horas; el sistema calcula únicamente bloques completos de 30 horas. |
