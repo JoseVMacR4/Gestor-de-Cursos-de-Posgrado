@@ -47,13 +47,13 @@ Los campos Libro No. y Folio No. impresos en el DOCX no se aceptan como asignaci
 ## Créditos
 
 - Los créditos de la actividad se calculan automáticamente: se otorga un crédito por cada treinta horas completas impartidas.
-- Los créditos de cada profesor se calculan de igual forma a partir de sus horas individuales.
-- Los campos de créditos son de solo lectura; no se aceptan valores introducidos manualmente.
+- Los créditos de cada profesor se toman del valor declarado en el CR-03 y pueden editarse durante la revisión.
+- Solo los créditos generales de los cursistas se calculan automáticamente a partir de las horas totales.
 - Las horas y los créditos se almacenan como valores numéricos y se muestran sin ceros decimales innecesarios.
 
 ## Profesores
 
-Se extraen número de fila, nombres y apellidos, carné y horas impartidas. Los créditos se calculan automáticamente a partir de las horas individuales. El primer profesor es el principal. Se conserva el orden de profesores antes de los cursistas.
+Se extraen número de fila, nombres y apellidos, carné y horas impartidas. Los créditos se importan del documento CR-03 y pueden corregirse manualmente. El primer profesor es el principal. Se conserva el orden de profesores antes de los cursistas.
 
 ## Cursistas
 
@@ -63,14 +63,14 @@ Se extraen número de fila, nombres y apellidos, carné, procedencia, nota y esp
 
 - Carné de identidad: exactamente 11 dígitos numéricos; se conserva como texto para mantener ceros iniciales.
 - Horas: valor numérico igual o mayor que cero.
-- Créditos generales y de profesores: se calculan automáticamente a razón de un crédito por cada treinta horas completas; no son editables.
+- Créditos de cursistas: se calculan automáticamente a razón de un crédito por cada treinta horas completas. Créditos de profesores: se importan del CR-03 y son editables; deben ser numéricos y no negativos.
 - Participantes: se calculan automáticamente contando las filas de cursistas detectadas.
-- Curso académico: únicamente dos años consecutivos con el formato AAAA-AAAA, por ejemplo 2025-2026.
+- Curso académico: un año de cuatro cifras o dos años consecutivos separados por guion (por ejemplo, 2025 o 2025-2026).
 - Notas: únicamente se admiten los valores 3, 4 y 5.
-- Fechas: formato ISO interno y fecha de terminación no anterior a la de inicio.
+- Fechas: formato ISO interno; la fecha de terminación no puede ser anterior a la de inicio ni igual o posterior al día actual.
 - Para guardar como pendiente se exige al menos un profesor, un cursista y todos los datos generales de la parte superior; los campos individuales de las filas pueden quedar pendientes de corrección.
 - El análisis del documento se rechaza si no se detecta al menos un profesor y un cursista con datos; las filas vacías de la plantilla no se convierten en personas.
-- Antes de registrar se exige que las filas de profesores y cursistas tengan sus datos obligatorios completos.
+- Antes de registrar se exige que las filas de profesores y cursistas tengan sus datos obligatorios completos y que esté informado el Vice Director Docente de la Institución Sede.
 - Los errores asociados a campos se muestran en el resumen superior y los controles afectados se marcan en rojo. La marca se retira cuando el dato pasa la validación.
 - El parser conserva advertencias de extracción como observaciones separadas de la validación editable.
 
@@ -89,7 +89,7 @@ Se extraen número de fila, nombres y apellidos, carné, procedencia, nota y esp
 4. El usuario revisa los datos importados y corrige lo necesario. No se impone un máximo de 30 profesores o cursistas; las relaciones se muestran en páginas de hasta 25 filas.
 5. **Guardar como pendiente** exige los datos generales y al menos un profesor y un cursista; permite conservar filas de personas con campos por corregir y no crea asignaciones físicas.
 6. El listado de pendientes muestra la cantidad de correcciones que faltan en cada informe.
-7. Al continuar la revisión se pueden editar los datos generales, los créditos declarados y los créditos de cada profesor.
+7. Al continuar la revisión se pueden editar los datos generales y los créditos declarados de cada profesor.
 8. **Registrar** solo está disponible como acción cuando no quedan correcciones. El backend vuelve a validar los datos, asocia el libro del año vigente y asigna las posiciones físicas dentro de una transacción.
 9. El usuario puede recuperar y actualizar un pendiente mientras siga en ese estado.
 10. Solo puede existir un informe activo en la pantalla de revisión. Para volver al listado se utiliza **Salir de revisión**.
