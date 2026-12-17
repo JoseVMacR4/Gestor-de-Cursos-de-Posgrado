@@ -97,17 +97,20 @@ const cr03Preview = {
 
 // Simulo la API local para que las pruebas no dependan de FastAPI ni de datos reales.
 async function mockApi(page: Page, status = authenticatedStatus) {
+  let currentStatus = status;
   let savedDrafts: Array<{ id: number; title: string; academic_year: string; status: string; professors_count: number; students_count: number; created_at: string }> = [];
   await page.route("**/api/**", async (route) => {
     const { pathname } = new URL(route.request().url());
 
     if (pathname === "/api/auth/status") {
-      return route.fulfill({ json: status });
+      return route.fulfill({ json: currentStatus });
     }
     if (pathname === "/api/auth/login") {
+      currentStatus = authenticatedStatus;
       return route.fulfill({ json: { authenticated: true, username: "admin" } });
     }
     if (pathname === "/api/auth/setup") {
+      currentStatus = authenticatedStatus;
       return route.fulfill({ json: { username: "admin", recovery_code: "CODIGO-E2E-PRUEBA" } });
     }
     if (pathname === "/api/auth/logout") {
