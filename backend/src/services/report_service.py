@@ -1,6 +1,6 @@
 """Gestiono el registro definitivo y la asignación física de informes."""
 
-from datetime import datetime, timezone
+from datetime import date, datetime, timedelta, timezone
 from decimal import Decimal, InvalidOperation
 import re
 
@@ -12,6 +12,7 @@ from backend.src.models.folio import Folio
 from backend.src.models.folio_entry import FolioEntry
 from backend.src.models.folio_slot import FolioSlot
 from backend.src.models.report import Report
+from backend.src.models.report_approval import ReportApproval
 from backend.src.models.report_person import ReportPerson
 from backend.src.models.volume import Volume
 from backend.src.services.report_calculations import calculate_credits, is_valid_academic_year
@@ -60,6 +61,11 @@ def _validate_report(report: Report, persons: list[ReportPerson]) -> None:
         raise ValueError("Las fechas de inicio y terminación son obligatorias.")
     if report.end_date < report.start_date:
         raise ValueError("La fecha de terminación no puede ser anterior al inicio.")
+    if report.end_date >= date.today():
+        raise ValueError("La fecha de terminación debe ser anterior al día de hoy.")
+    approval = session.scalar(select(ReportApproval).where(ReportApproval.report_id == report.id))
+    if approval is None or not approval.vice_director_name or not approval.vice_director_name.strip():
+        raise ValueError("Debe completar el nombre del Vice Director Docente para registrar el informe.")
 
     # Un informe registrado siempre debe contener al menos un profesor.
     professors = [person for person in persons if person.person_type == "PROFESSOR"]
@@ -96,7 +102,8 @@ def _validate_report(report: Report, persons: list[ReportPerson]) -> None:
                 raise ValueError("Cada profesor debe tener sus horas impartidas.")
             if person.teaching_hours < 0:
                 raise ValueError("Las horas impartidas por un profesor no pueden ser negativas.")
-            person.credits_awarded = calculate_credits(person.teaching_hours)
+            if person.credits_awarded is None or person.credits_awarded < 0:
+                raise ValueError("Los créditos declarados de cada profesor deben estar informados y ser no negativos.")
         else:
             _require_text(person.origin, "origin")
             _require_text(person.grade, "grade")
