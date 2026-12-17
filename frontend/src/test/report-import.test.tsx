@@ -147,7 +147,7 @@ describe("Importación CR-03 (INF-01)", () => {
     const preview = makePreview();
     preview.data.professors = [];
     preview.data.students = [];
-    preview.data.report.title = null;
+    preview.data.report.title = "";
     server.use(
       emptyDrafts,
       emptyRegistered,
@@ -348,7 +348,7 @@ describe("Selección de documento", () => {
 
 
 describe("Guardado incompleto y registro del CR-03", () => {
-  it("guarda como pendiente aunque falten correcciones", async () => {
+  it("bloquea el guardado si falta un profesor o un dato general", async () => {
     const user = userEvent.setup();
     const preview = makePreview(0, 1);
     preview.data.report.title = "";
@@ -369,9 +369,10 @@ describe("Guardado incompleto y registro del CR-03", () => {
     await screen.findByRole("heading", { name: "Informe CR-03 sin título" });
     await user.click(screen.getByRole("button", { name: "Guardar como pendiente" }));
 
-    expect((await screen.findByRole("status")).textContent).toContain("pendiente N.º 22");
-    expect(saved.payload?.title).toBe("");
-    expect(saved.payload?.professors).toEqual([]);
+    const alert = await screen.findByRole("alert");
+    expect(alert.textContent).toContain("al menos un profesor");
+    expect(alert.textContent).toContain("datos generales");
+    expect(saved.payload).toBeNull();
   });
 
   it("registra un informe completo después de guardar sus correcciones", async () => {
