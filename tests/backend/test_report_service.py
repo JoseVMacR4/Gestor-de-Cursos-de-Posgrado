@@ -14,6 +14,7 @@ from backend.src.models import (
     FolioEntry,
     FolioSlot,
     Report,
+    ReportApproval,
     ReportPerson,
     Volume,
 )
@@ -56,6 +57,7 @@ def create_report(session, book, professor_count=1, student_count=0):
     )
     session.add(report)
     session.flush()
+    session.add(ReportApproval(report_id=report.id, vice_director_name="Vice Director de prueba"))
 
     # Mantengo los profesores primero y el primer profesor como principal.
     for index in range(professor_count):
