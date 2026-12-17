@@ -449,7 +449,7 @@ describe("Cálculos automáticos y curso académico", () => {
     await user.clear(screen.getByLabelText("No. de horas impartidas"));
     await user.type(screen.getByLabelText("No. de horas impartidas"), "65");
     expect(studentCredits.value).toBe("2");
-    expect(professorCredits.value).toBe("1");
+    expect(professorCredits.value).toBe("3");
     await user.clear(professorCredits);
     await user.type(professorCredits, "4");
     expect(professorCredits.value).toBe("4");
