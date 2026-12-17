@@ -154,7 +154,7 @@ def test_parser_recognizes_header_name_and_number_variants():
 
 
 def test_parser_preserves_professor_credits_declared_in_cr03():
-    """Conservo los créditos del profesor tal como aparecen en el CR-03.""
+    """Conservo los créditos del profesor tal como aparecen en el CR-03."""
     result = parse_cr03_document(
         build_cr03(
             activity_hours="90",
