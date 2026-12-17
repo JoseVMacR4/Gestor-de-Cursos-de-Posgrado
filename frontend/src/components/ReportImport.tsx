@@ -903,11 +903,6 @@ export default function ReportImport({ onWorkingChange }: ReportImportProps) {
             ))}
           </ul>
         )}
-        {hasActiveReport && (
-          <p className="report-active-hint" role="status">
-            Cierra el informe abierto para iniciar otra importación o consultar otro informe.
-          </p>
-        )}
       </section>
     </section>
   );
