@@ -205,8 +205,13 @@ function getIssue(issues: ValidationIssue[], path: string): string | undefined {
 
 function getActiveImportWarnings(preview: ImportPreview): string[] {
   return preview.warnings.filter((warning) => {
-    const generalMissing = warning.match(/^Falta completar el campo general: (.+)\\.$/);
+    const generalMissing = warning.match(/^Falta completar el campo general: (.+)[.]$/);
     if(generalMissing){const field=Object.entries(FIELD_LABELS).find(([,label])=>label===generalMissing[1])?.[0] as keyof Omit<GeneralFields,"participants_count">|undefined;return field?!preview.data.report[field]?.trim():true;}
+
+    if (warning.startsWith("El valor de las horas impartidas no es un número válido:")) {
+      const hours = Number((preview.data.report.teaching_hours ?? "").replace(",", "."));
+      return !Number.isFinite(hours) || hours < 0;
+    }
 
     const identityIssue = warning.match(/El carné de identidad de la fila (\d+) de (profesores|cursistas) debe contener exactamente 11 dígitos/i);
     if (identityIssue) {
@@ -777,8 +782,7 @@ export default function ReportImport({ onWorkingChange }: ReportImportProps) {
                         aria-label={field.label}
                         step={field.type === "number" ? "any" : undefined}
                         inputMode={field.key==="academic_year"?"numeric":undefined}
-                        pattern={field.key==="academic_year"?"[0-9]{4}-[0-9]{4}":undefined}
-                        placeholder={field.key==="academic_year"?"2025-2026":undefined}
+                                                placeholder={field.key==="academic_year"?"2025-2026":undefined}
                         value={field.type === "number" ? formatNumber(preview.data.report[field.key]) : preview.data.report[field.key] ?? ""}
                         readOnly={isReadOnly||field.key==="student_credits"}
                         aria-invalid={Boolean(message)}
