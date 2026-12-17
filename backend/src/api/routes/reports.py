@@ -289,7 +289,7 @@ def create_report_draft(
 ) -> dict:
     """Guardo un borrador corregido sin reservar libro, folio ni posiciones."""
     if payload.academic_year and not is_valid_academic_year(payload.academic_year):
-        raise HTTPException(status_code=422, detail="El curso académico debe tener el formato AAAA-AAAA y corresponder a dos años consecutivos, por ejemplo 2025-2026.")
+        raise HTTPException(status_code=422, detail="El curso académico debe contener un año de cuatro cifras o dos años consecutivos separados por un guion.")
     if payload.start_date is not None and payload.end_date is not None and payload.end_date < payload.start_date:
         raise HTTPException(status_code=422, detail="La fecha de terminación no puede ser anterior a la fecha de inicio.")
     if payload.end_date is not None and payload.end_date >= date.today():
@@ -442,7 +442,7 @@ def update_report_draft(
     if report.status != "DRAFT":
         raise HTTPException(status_code=409, detail="Solo se pueden modificar informes en estado DRAFT.")
     if payload.academic_year and not is_valid_academic_year(payload.academic_year):
-        raise HTTPException(status_code=422, detail="El curso académico debe tener el formato AAAA-AAAA y corresponder a dos años consecutivos, por ejemplo 2025-2026.")
+        raise HTTPException(status_code=422, detail="El curso académico debe contener un año de cuatro cifras o dos años consecutivos separados por un guion.")
     if payload.start_date is not None and payload.end_date is not None and payload.end_date < payload.start_date:
         raise HTTPException(status_code=422, detail="La fecha de terminación no puede ser anterior a la fecha de inicio.")
     if payload.end_date is not None and payload.end_date >= date.today():
