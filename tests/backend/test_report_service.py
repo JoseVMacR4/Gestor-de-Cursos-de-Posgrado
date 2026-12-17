@@ -220,7 +220,7 @@ def test_registration_rejects_report_without_professors(prepared_session):
         student_count=1,
     )
 
-    with pytest.raises(ValueError, match="profesor principal"):
+    with pytest.raises(ValueError, match="al menos un profesor"):
         register_report(prepared_session, report.id)
 
     assert prepared_session.get(Report, report.id).status == "DRAFT"
