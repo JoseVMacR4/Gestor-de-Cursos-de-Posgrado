@@ -75,6 +75,27 @@ def _create_legacy_doc_file(tmp_path):
     legacy_path = output_directory / "cr03.doc"
     assert result.returncode == 0, result.stderr or result.stdout
     assert legacy_path.is_file()
+
+    # Diagnóstico temporal: documento convertido de nuevo a DOCX por el mismo conversor de producción.
+    from io import BytesIO
+    from docx import Document
+    from backend.src.services.legacy_doc_conversion import convert_legacy_doc_to_docx
+
+    converted = Document(BytesIO(convert_legacy_doc_to_docx(legacy_path.read_bytes())))
+    print("DIAGNOSTICO DOCX: párrafos", [paragraph.text for paragraph in converted.paragraphs])
+    print("DIAGNOSTICO DOCX: tablas principales", len(converted.tables))
+    for table_index, table in enumerate(converted.tables):
+        print(
+            "DIAGNOSTICO DOCX: tabla",
+            table_index,
+            "filas",
+            len(table.rows),
+            "columnas",
+            len(table.columns),
+            "texto",
+            [[cell.text for cell in row.cells] for row in table.rows],
+        )
+
     return legacy_path.read_bytes()
 
 
