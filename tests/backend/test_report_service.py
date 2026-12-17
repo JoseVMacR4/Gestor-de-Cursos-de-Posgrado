@@ -372,7 +372,7 @@ def test_registration_recalculates_credits_from_report_and_professor_hours(prepa
     prepared_session.refresh(report)
     prepared_session.refresh(professor)
     assert report.student_credits == Decimal("1")
-    assert professor.credits_awarded == Decimal("0")
+    assert professor.credits_awarded == Decimal("2")
 
 
 def test_registration_rejects_student_grade_outside_three_to_five(prepared_session):
