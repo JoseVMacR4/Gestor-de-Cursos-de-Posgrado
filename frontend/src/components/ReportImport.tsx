@@ -278,7 +278,7 @@ function getActiveImportWarnings(preview: ImportPreview): string[] {
       return !Number.isFinite(number) || number < 0;
     }
 
-    const invalidDate = warning.match(/^La fecha (start_date|end_date) no se pudo interpretar:/);
+    const invalidDate = warning.match(/^La fecha (de inicio|de terminación) no se pudo interpretar:/);
     if (invalidDate) {
       const value = preview.data.report[invalidDate[1] as "start_date" | "end_date"];
       return !value || !/^\d{4}-\d{2}-\d{2}$/.test(value);
