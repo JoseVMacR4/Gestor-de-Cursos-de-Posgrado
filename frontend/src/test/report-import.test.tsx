@@ -157,7 +157,7 @@ describe("Importación CR-03 (INF-01)", () => {
     render(<ReportImport />);
     await user.upload(screen.getByLabelText("Documento CR-03 (.doc o .docx)"), selectDocx());
     await user.click(screen.getByRole("button", { name: "Analizar documento" }));
-    await screen.findByRole("heading", { name: "Actividad inicial" });
+    await screen.findByRole("heading", { name: "Informe CR-03 sin título" });
     await user.click(screen.getByRole("button", { name: "Guardar como pendiente" }));
 
     const blockingMessage = await screen.findByText(/No se puede guardar como pendiente/);
