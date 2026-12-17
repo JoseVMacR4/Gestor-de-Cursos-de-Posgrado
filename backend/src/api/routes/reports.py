@@ -113,7 +113,7 @@ def _count_report_corrections(session: Session, report: Report, people: list[Rep
         corrections += 1
     if report.student_credits is None or report.student_credits < 0:
         corrections += 1
-    if report.start_date is None:
+    if report.start_date is None or report.start_date > date.today():
         corrections += 1
     if report.end_date is None or report.end_date >= date.today():
         corrections += 1
@@ -290,6 +290,8 @@ def create_report_draft(
     """Guardo un borrador corregido sin reservar libro, folio ni posiciones."""
     if payload.academic_year and not is_valid_academic_year(payload.academic_year):
         raise HTTPException(status_code=422, detail="El curso académico debe contener un año de cuatro cifras o dos años consecutivos separados por un guion.")
+    if payload.start_date is not None and payload.start_date > date.today():
+        raise HTTPException(status_code=422, detail="La fecha de inicio no puede ser posterior al día de hoy.")
     if payload.start_date is not None and payload.end_date is not None and payload.end_date < payload.start_date:
         raise HTTPException(status_code=422, detail="La fecha de terminación no puede ser anterior a la fecha de inicio.")
     if payload.end_date is not None and payload.end_date >= date.today():
@@ -443,6 +445,8 @@ def update_report_draft(
         raise HTTPException(status_code=409, detail="Solo se pueden modificar informes en estado DRAFT.")
     if payload.academic_year and not is_valid_academic_year(payload.academic_year):
         raise HTTPException(status_code=422, detail="El curso académico debe contener un año de cuatro cifras o dos años consecutivos separados por un guion.")
+    if payload.start_date is not None and payload.start_date > date.today():
+        raise HTTPException(status_code=422, detail="La fecha de inicio no puede ser posterior al día de hoy.")
     if payload.start_date is not None and payload.end_date is not None and payload.end_date < payload.start_date:
         raise HTTPException(status_code=422, detail="La fecha de terminación no puede ser anterior a la fecha de inicio.")
     if payload.end_date is not None and payload.end_date >= date.today():
