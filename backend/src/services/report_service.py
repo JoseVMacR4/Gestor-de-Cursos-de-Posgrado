@@ -59,6 +59,8 @@ def _validate_report(session: Session, report: Report, persons: list[ReportPerso
         raise ValueError("El número de participantes debe estar informado y ser no negativo.")
     if report.start_date is None or report.end_date is None:
         raise ValueError("Las fechas de inicio y terminación son obligatorias.")
+    if report.start_date > date.today():
+        raise ValueError("La fecha de inicio no puede ser posterior al día de hoy.")
     if report.end_date < report.start_date:
         raise ValueError("La fecha de terminación no puede ser anterior al inicio.")
     if report.end_date >= date.today():
