@@ -501,7 +501,10 @@ def register_report_draft(
         # La cierro antes de iniciar las transacciones atómicas de libro y registro.
         session.rollback()
         book = ensure_current_book(session)
-        report = register_report_service(session, report_id, book_id=book.id)
+        current_book_id = book.id
+        # Cierro cualquier lectura iniciada al recuperar el identificador del libro.
+        session.rollback()
+        report = register_report_service(session, report_id, book_id=current_book_id)
     except ValueError as error:
         raise HTTPException(status_code=422, detail=str(error)) from error
 
