@@ -614,4 +614,5 @@ def test_report_draft_schema_rejects_invalid_academic_year_and_non_numeric_credi
         ReportDraftInput(academic_year="2025-2027")
     with pytest.raises(ValidationError):
         ReportDraftInput(professors=[{"credits_awarded": "muchos"}])
+    assert ReportDraftInput(academic_year="2025").academic_year == "2025"
     assert ReportDraftInput(academic_year="2025-2026").academic_year == "2025-2026"
