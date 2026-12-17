@@ -35,7 +35,7 @@ function makePreview(professorCount = 1, studentCount = 1) {
         full_name: `Profesor ${index + 1}`,
         identity_card: String(index + 1).padStart(11, "0"),
         teaching_hours: "40",
-        credits_awarded: "1",
+        credits_awarded: "3",
       })),
       students: Array.from({ length: studentCount }, (_, index) => ({
         table_number: index + 1,
@@ -135,7 +135,7 @@ describe("Importación CR-03 (INF-01)", () => {
     expect(savedPayload.value?.students).toHaveLength(1);
     expect(savedPayload.value?.student_credits).toBe("1");
     expect(savedPayload.value?.participants_count).toBe(1);
-    expect((savedPayload.value?.professors as Array<Record<string, unknown>>)[0].credits_awarded).toBe("1");
+    expect((savedPayload.value?.professors as Array<Record<string, unknown>>)[0].credits_awarded).toBe("3");
   });
 
   it("no permite guardar como pendiente si faltan profesor, cursista o datos generales", async () => {
