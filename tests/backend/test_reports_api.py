@@ -651,6 +651,25 @@ def test_draft_rejects_termination_date_today_or_later(tmp_path):
     finally:
         client.__exit__(None, None, None)
 
+def test_draft_rejects_start_date_after_today(tmp_path):
+    """Impido guardar una fecha de inicio futura, aunque la terminación sea válida."""
+    from datetime import timedelta
+
+    _app, client = authenticated_client(tmp_path)
+    try:
+        response = client.post("/api/reports/drafts", json={
+            "start_date": (date.today() + timedelta(days=1)).isoformat(),
+            "end_date": (date.today() - timedelta(days=1)).isoformat(),
+            "professors": [],
+            "students": [],
+        })
+        assert response.status_code == 422
+        assert "fecha de inicio" in response.json()["detail"]
+        assert "posterior al día de hoy" in response.json()["detail"]
+    finally:
+        client.__exit__(None, None, None)
+
+
 def test_report_draft_schema_rejects_invalid_academic_year_and_non_numeric_credits():
     """Rechazo cursos académicos incorrectos y créditos que no sean numéricos."""
     import pytest
