@@ -74,7 +74,11 @@ type ValidationIssue = { path: string; message: string };
 type ListTab = "pending" | "registered";
 type ReportImportProps = { onWorkingChange?: (working: boolean) => void };
 
-type ApiError = { detail?: string | Array<{ msg?: string }> };
+type ApiError = { detail?: string | Array<{ msg?: string; loc?: Array<string | number> }> };
+const FIELD_LABELS: Record<string,string> = {academic_year:"curso académico",activity_type:"tipo de actividad",title:"título",executing_cems:"CEMS que ejecutó",venue:"sede",execution_level:"nivel de ejecución",teaching_hours:"horas impartidas",student_credits:"créditos de los cursistas",participants_count:"número de participantes",declared_participants:"número de participantes",start_date:"fecha de inicio",end_date:"fecha de terminación",ruling:"dictamen",full_name:"nombres y apellidos",identity_card:"carné de identidad",origin:"procedencia",grade:"nota",specialty:"especialidad",credits_awarded:"créditos del profesor"};
+function translateFieldNames(message:string):string{let result=message;for(const [key,label] of Object.entries(FIELD_LABELS))result=result.replaceAll(key,label);return result;}
+function calculateCredits(hours:string|null):string|null{if(!hours?.trim())return null;const value=Number(hours.replace(",", "."));return Number.isFinite(value)&&value>=0?String(Math.floor(value/30)):null;}
+function isValidAcademicYear(value:string|null):boolean{const parts=value?.trim().split("-");return Boolean(parts&&parts.length===2&&/^[0-9]{4}$/.test(parts[0])&&/^[0-9]{4}$/.test(parts[1])&&Number(parts[1])===Number(parts[0])+1);}
 
 const PAGE_SIZE = 25;
 
@@ -123,13 +127,13 @@ function buildDraftPayload(preview: ImportPreview) {
   return {
     ...report,
     teaching_hours: decimalPayload(report.teaching_hours),
-    student_credits: decimalPayload(report.student_credits),
-    participants_count: report.participants_count,
+    student_credits: decimalPayload(calculateCredits(report.teaching_hours)),
+    participants_count: preview.data.students.length,
     start_date: report.start_date || null,
     end_date: report.end_date || null,
-    professors: preview.data.professors.map(({ full_name, identity_card, teaching_hours, credits_awarded }) => ({
+    professors: preview.data.professors.map(({ full_name, identity_card, teaching_hours }) => ({
       full_name, identity_card, teaching_hours: decimalPayload(teaching_hours),
-      credits_awarded: decimalPayload(credits_awarded),
+      credits_awarded: decimalPayload(calculateCredits(teaching_hours)),
     })),
     students: preview.data.students.map(({ full_name, identity_card, origin, grade, specialty }) => ({
       full_name, identity_card, origin, grade, specialty,
@@ -140,10 +144,8 @@ function buildDraftPayload(preview: ImportPreview) {
 
 async function apiError(response: Response, fallback: string): Promise<string> {
   const payload = (await response.json().catch(() => ({}))) as ApiError;
-  if (typeof payload.detail === "string") return payload.detail;
-  if (Array.isArray(payload.detail)) {
-    return payload.detail.map((item) => item.msg ?? "Dato no válido").join(" ");
-  }
+  if (typeof payload.detail === "string") return translateFieldNames(payload.detail);
+  if (Array.isArray(payload.detail)) return payload.detail.map((item) => { const field=item.loc?.[item.loc.length-1]; const label=typeof field==="string"?FIELD_LABELS[field]:undefined; return label ? "El campo «"+label+"» contiene un valor no válido." : "Hay un dato que no tiene un formato válido."; }).join(" ");
   return fallback;
 }
 
@@ -154,12 +156,9 @@ function collectValidationIssues(preview: ImportPreview): ValidationIssue[] {
     "academic_year", "activity_type", "title", "executing_cems", "venue",
     "execution_level", "start_date", "end_date", "ruling",
   ];
-  requiredFields.forEach((field) => {
-    if (!report[field]?.trim()) {
-      issues.push({ path: `report.${field}`, message: `Falta completar el campo ${field.replaceAll("_", " ")}.` });
-    }
-  });
-  for (const field of ["teaching_hours", "student_credits"] as const) {
+  requiredFields.forEach((field) => { if(!report[field]?.trim()) issues.push({path:`report.${field}`,message:"Falta completar el campo "+FIELD_LABELS[field]+"."}); });
+  if(report.academic_year?.trim()&&!isValidAcademicYear(report.academic_year)) issues.push({path:"report.academic_year",message:"El curso académico debe tener el formato AAAA-AAAA y corresponder a dos años consecutivos, por ejemplo 2025-2026."});
+  for (const field of ["teaching_hours"] as const) {
     const raw = report[field];
     const value = raw === null || raw.trim() === "" ? Number.NaN : Number(raw.replace(",", "."));
     if (!Number.isFinite(value) || value < 0) {
@@ -168,11 +167,8 @@ function collectValidationIssues(preview: ImportPreview): ValidationIssue[] {
         : "Los créditos a otorgar a los cursistas deben ser un número igual o mayor que cero." });
     }
   }
-  if (report.participants_count === null || !Number.isInteger(report.participants_count) || report.participants_count < 0) {
-    issues.push({ path: "report.participants_count", message: "Indica un número entero válido de participantes." });
-  } else if (report.participants_count !== preview.data.students.length) {
-    issues.push({ path: "report.participants_count", message: "El número de participantes debe coincidir con la cantidad de cursistas de la tabla." });
-  }
+  if(report.participants_count!==preview.data.students.length) issues.push({path:"report.participants_count",message:"El número de participantes se calcula automáticamente contando los cursistas."});
+  if(report.student_credits!==calculateCredits(report.teaching_hours)) issues.push({path:"report.student_credits",message:"Los créditos de los cursistas se calculan automáticamente a partir de las horas impartidas."});
   if (report.start_date && report.end_date && report.end_date < report.start_date) {
     issues.push({ path: "report.end_date", message: "La fecha de terminación no puede ser anterior a la fecha de inicio." });
   }
@@ -187,10 +183,7 @@ function collectValidationIssues(preview: ImportPreview): ValidationIssue[] {
     if (!person.teaching_hours?.trim() || !Number.isFinite(hours) || hours < 0) {
       issues.push({ path: `${prefix}.teaching_hours`, message: `Las horas del profesor ${index + 1} deben ser un número igual o mayor que cero.` });
     }
-    const credits = Number((person.credits_awarded ?? "").replace(",", "."));
-    if (!person.credits_awarded?.trim() || !Number.isFinite(credits) || credits < 0) {
-      issues.push({ path: `${prefix}.credits_awarded`, message: `Los créditos del profesor ${index + 1} deben estar informados y ser no negativos.` });
-    }
+    if(person.credits_awarded!==calculateCredits(person.teaching_hours)) issues.push({path:`${prefix}.credits_awarded`,message:"Los créditos del profesor "+(index+1)+" se calculan automáticamente a partir de sus horas impartidas."});
   });
   preview.data.students.forEach((person, index) => {
     const prefix = `students.${index}`;
@@ -212,14 +205,8 @@ function getIssue(issues: ValidationIssue[], path: string): string | undefined {
 
 function getActiveImportWarnings(preview: ImportPreview): string[] {
   return preview.warnings.filter((warning) => {
-    const generalMissing = warning.match(/^Falta completar el campo general: ([a-z_]+)\.$/);
-    if (generalMissing) {
-      if (generalMissing[1] === "declared_participants") {
-        return preview.data.report.participants_count === null;
-      }
-      const field = generalMissing[1] as keyof Omit<GeneralFields, "participants_count">;
-      return !preview.data.report[field]?.trim();
-    }
+    const generalMissing = warning.match(/^Falta completar el campo general: (.+)\\.$/);
+    if(generalMissing){const field=Object.entries(FIELD_LABELS).find(([,label])=>label===generalMissing[1])?.[0] as keyof Omit<GeneralFields,"participants_count">|undefined;return field?!preview.data.report[field]?.trim():true;}
 
     const identityIssue = warning.match(/El carné de identidad de la fila (\d+) de (profesores|cursistas) debe contener exactamente 11 dígitos/i);
     if (identityIssue) {
@@ -234,7 +221,7 @@ function getActiveImportWarnings(preview: ImportPreview): string[] {
     const incompleteRow = warning.match(/^La fila (\d+) de (profesores|cursistas) necesita completar: (.+)\.$/i);
     if (incompleteRow) {
       const rowNumber = Number(incompleteRow[1]);
-      const fields = incompleteRow[3].split(",").map((field) => field.trim());
+      const fields = incompleteRow[3].split(",").map((label) => Object.entries(FIELD_LABELS).find(([,translated])=>translated===label.trim())?.[0]??label.trim());
       const people = incompleteRow[2].toLowerCase() === "profesores"
         ? preview.data.professors
         : preview.data.students;
@@ -480,6 +467,7 @@ export default function ReportImport({ onWorkingChange }: ReportImportProps) {
     setPreview((current) => {
       if (!current) return current;
       const report = { ...current.data.report, [field]: value || null };
+      if(field==="teaching_hours") report.student_credits=calculateCredits(value||null);
       return { ...current, data: { ...current.data, report } };
     });
   }
@@ -494,18 +482,10 @@ export default function ReportImport({ onWorkingChange }: ReportImportProps) {
           if (rowIndex !== index) return person;
           const updated = { ...person, [field]: value || null };
           if (field === "identity_card") updated.identity_card = value.replace(/\D/g, "").slice(0, 11);
+          if(field==="teaching_hours") updated.credits_awarded=calculateCredits(value||null);
           return updated;
         }),
       },
-    }) : current);
-  }
-
-  function updateParticipantsCount(value: string) {
-    if (value !== "" && !/^\d+$/.test(value)) return;
-    setIsDirty(true);
-    setPreview((current) => current ? ({
-      ...current,
-      data: { ...current.data, report: { ...current.data.report, participants_count: value.trim() === "" ? null : Number(value) } },
     }) : current);
   }
 
@@ -778,7 +758,7 @@ export default function ReportImport({ onWorkingChange }: ReportImportProps) {
           {activeImportWarnings.length > 0 && (
             <div className="report-warnings report-import-observations" role="status">
               <strong>Observaciones de la importación</strong>
-              <ul>{activeImportWarnings.map((warning, index) => <li key={index}>{warning}</li>)}</ul>
+              <ul>{activeImportWarnings.map((warning, index) => <li key={index}>{translateFieldNames(warning)}</li>)}</ul>
             </div>
           )}
 
@@ -796,8 +776,11 @@ export default function ReportImport({ onWorkingChange }: ReportImportProps) {
                         type={field.type ?? "text"}
                         aria-label={field.label}
                         step={field.type === "number" ? "any" : undefined}
+                        inputMode={field.key==="academic_year"?"numeric":undefined}
+                        pattern={field.key==="academic_year"?"[0-9]{4}-[0-9]{4}":undefined}
+                        placeholder={field.key==="academic_year"?"2025-2026":undefined}
                         value={field.type === "number" ? formatNumber(preview.data.report[field.key]) : preview.data.report[field.key] ?? ""}
-                        readOnly={isReadOnly}
+                        readOnly={isReadOnly||field.key==="student_credits"}
                         aria-invalid={Boolean(message)}
                         aria-describedby={message ? `${field.key}-error` : undefined}
                         onChange={(event) => updateReportField(field.key, event.target.value)}
@@ -808,7 +791,7 @@ export default function ReportImport({ onWorkingChange }: ReportImportProps) {
                 })}
                 <label className={`report-field ${getIssue(validationIssues, "report.participants_count") ? "report-field-invalid" : ""}`}>
                   <span>No. de participantes</span>
-                  <input aria-label="No. de participantes" type="number" min="0" step="1" value={preview.data.report.participants_count ?? ""} readOnly={isReadOnly} onChange={(event) => updateParticipantsCount(event.target.value)} />
+                  <input aria-label="No. de participantes" type="number" min="0" step="1" value={preview.data.students.length} readOnly />
                   {getIssue(validationIssues, "report.participants_count") && <small className="report-field-error">{getIssue(validationIssues, "report.participants_count")}</small>}
                 </label>
               </div>
@@ -843,7 +826,7 @@ export default function ReportImport({ onWorkingChange }: ReportImportProps) {
                               <td><input aria-label={`Nombres y apellidos del profesor ${rowIndex + 1}`} className={nameError ? "report-input-invalid" : ""} value={person.full_name ?? ""} readOnly={isReadOnly} onChange={(event) => updateProfessor(rowIndex, "full_name", event.target.value)} /></td>
                               <td><input aria-label={`Carné de identidad del profesor ${rowIndex + 1}`} className={idError ? "report-input-invalid" : ""} value={person.identity_card ?? ""} maxLength={11} inputMode="numeric" readOnly={isReadOnly} onChange={(event) => updateProfessor(rowIndex, "identity_card", event.target.value)} /></td>
                               <td><input aria-label={`Horas impartidas del profesor ${rowIndex + 1}`} className={hoursError ? "report-input-invalid" : ""} type="number" step="any" value={formatNumber(person.teaching_hours)} readOnly={isReadOnly} onChange={(event) => updateProfessor(rowIndex, "teaching_hours", event.target.value)} /></td>
-                              <td><input aria-label={`Créditos otorgados al profesor ${rowIndex + 1}`} className={creditsError ? "report-input-invalid" : ""} type="number" step="any" value={formatNumber(person.credits_awarded)} readOnly={isReadOnly} onChange={(event) => updateProfessor(rowIndex, "credits_awarded", event.target.value)} /></td>
+                              <td><input aria-label={`Créditos otorgados al profesor ${rowIndex + 1}`} className={creditsError ? "report-input-invalid" : ""} type="number" step="1" inputMode="numeric" value={formatNumber(calculateCredits(person.teaching_hours))} readOnly} /></td>
                             </tr>
                           );
                         })}

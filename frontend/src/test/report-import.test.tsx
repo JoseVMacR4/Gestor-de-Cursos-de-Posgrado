@@ -433,3 +433,40 @@ describe("Guardado incompleto y registro del CR-03", () => {
     expect((grade as HTMLInputElement).value).toBe("4");
   });
 });
+
+
+describe("Cálculos automáticos y curso académico", () => {
+  it("calcula créditos y participantes sin permitir su edición manual", async () => {
+    const user = userEvent.setup();
+    server.use(emptyDrafts, emptyRegistered, http.post(`${api}/api/reports/import/preview`, () => HttpResponse.json(makePreview(1, 2))));
+    render(<ReportImport />);
+    await user.upload(screen.getByLabelText("Documento CR-03 (.doc o .docx)"), selectDocx());
+    await user.click(screen.getByRole("button", { name: "Analizar documento" }));
+    await screen.findByRole("heading", { name: "Actividad inicial" });
+    const studentCredits = screen.getByLabelText("Créditos a otorgar a los cursistas") as HTMLInputElement;
+    const participantCount = screen.getByLabelText("No. de participantes") as HTMLInputElement;
+    const professorCredits = screen.getByLabelText("Créditos otorgados al profesor 1") as HTMLInputElement;
+    expect(studentCredits.readOnly).toBe(true);
+    expect(participantCount.readOnly).toBe(true);
+    expect(participantCount.value).toBe("2");
+    expect(professorCredits.readOnly).toBe(true);
+    await user.clear(screen.getByLabelText("No. de horas impartidas"));
+    await user.type(screen.getByLabelText("No. de horas impartidas"), "65");
+    expect(studentCredits.value).toBe("2");
+    expect(professorCredits.value).toBe("1");
+  });
+
+  it("rechaza cursos académicos que no sean dos años consecutivos", async () => {
+    const user = userEvent.setup();
+    server.use(emptyDrafts, emptyRegistered, http.post(`${api}/api/reports/import/preview`, () => HttpResponse.json(makePreview())));
+    render(<ReportImport />);
+    await user.upload(screen.getByLabelText("Documento CR-03 (.doc o .docx)"), selectDocx());
+    await user.click(screen.getByRole("button", { name: "Analizar documento" }));
+    await screen.findByRole("heading", { name: "Actividad inicial" });
+    const year = screen.getByLabelText("Curso académico");
+    await user.clear(year);
+    await user.type(year, "2025-2027");
+    await user.click(screen.getByRole("button", { name: "Guardar como pendiente" }));
+    expect(await screen.findByText(/dos años consecutivos/)).toBeTruthy();
+  });
+});

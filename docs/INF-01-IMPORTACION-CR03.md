@@ -39,33 +39,33 @@ La referencia es el documento oficial de dos tablas:
 | No. de horas impartidas | `Report.teaching_hours` |
 | Fecha inicio | `Report.start_date` |
 | Fecha terminación | `Report.end_date` |
-| No. créditos a otorgar a los cursistas | `Report.student_credits` (valor declarado en el CR-03) |
-| No. participantes | `Report.participants_count` (valor declarado en el CR-03) |
+| No. créditos a otorgar a los cursistas | `Report.student_credits` (calculado a partir de las horas impartidas) |
+| No. participantes | `Report.participants_count` (cantidad de cursistas detectados) |
 
 Los campos Libro No. y Folio No. impresos en el DOCX no se aceptan como asignaciones físicas. El libro y las ubicaciones se asocian durante el registro definitivo.
 
 ## Créditos
 
-- Los créditos de los cursistas se importan del campo correspondiente del CR-03 y se conservan tal como aparecen en el documento.
-- Los créditos de cada profesor se importan de su propia fila, respetando la distribución declarada en el informe.
-- Los créditos generales y los de cada profesor son editables durante la revisión.
-- No se calculan ni se sustituyen créditos a partir de las horas impartidas. El backend conserva los valores revisados y valida que estén informados y sean no negativos antes de registrar.
+- Los créditos de la actividad se calculan automáticamente: se otorga un crédito por cada treinta horas completas impartidas.
+- Los créditos de cada profesor se calculan de igual forma a partir de sus horas individuales.
+- Los campos de créditos son de solo lectura; no se aceptan valores introducidos manualmente.
 - Las horas y los créditos se almacenan como valores numéricos y se muestran sin ceros decimales innecesarios.
 
 ## Profesores
 
-Se extraen número de fila, nombres y apellidos, carné, horas impartidas y créditos declarados en cada fila. Los créditos se pueden editar. El primer profesor es el principal. Se conserva el orden de profesores antes de los cursistas.
+Se extraen número de fila, nombres y apellidos, carné y horas impartidas. Los créditos se calculan automáticamente a partir de las horas individuales. El primer profesor es el principal. Se conserva el orden de profesores antes de los cursistas.
 
 ## Cursistas
 
-Se extraen número de fila, nombres y apellidos, carné, procedencia, nota y especialidad. El campo «No. participantes» conserva el valor declarado en el CR-03; se compara con las filas de cursistas y la diferencia queda como corrección pendiente. Antes de registrar, ambos valores deben coincidir. Las notas admitidas son 3, 4 o 5. El correlativo interno de personas continúa entre profesores y cursistas; la posición impresa de cada folio sigue siendo independiente y corresponde a la regla de INF-01/MAE.
+Se extraen número de fila, nombres y apellidos, carné, procedencia, nota y especialidad. El campo «No. participantes» se calcula automáticamente contando las filas reales de cursistas detectadas en el documento. Las notas admitidas son 3, 4 o 5. El correlativo interno de personas continúa entre profesores y cursistas; la posición impresa de cada folio sigue siendo independiente y corresponde a la regla de INF-01/MAE.
 
 ## Validaciones
 
 - Carné de identidad: exactamente 11 dígitos numéricos; se conserva como texto para mantener ceros iniciales.
 - Horas: valor numérico igual o mayor que cero.
-- Créditos generales y de profesores: deben estar informados y ser valores numéricos no negativos; se conserva el dato del CR-03 y se permite editarlo.
-- Participantes: el valor declarado debe ser un entero no negativo y coincidir con la cantidad de cursistas.
+- Créditos generales y de profesores: se calculan automáticamente a razón de un crédito por cada treinta horas completas; no son editables.
+- Participantes: se calculan automáticamente contando las filas de cursistas detectadas.
+- Curso académico: únicamente dos años consecutivos con el formato AAAA-AAAA, por ejemplo 2025-2026.
 - Notas: únicamente se admiten los valores 3, 4 y 5.
 - Fechas: formato ISO interno y fecha de terminación no anterior a la de inicio.
 - Para guardar como pendiente se exige al menos un profesor, un cursista y todos los datos generales de la parte superior; los campos individuales de las filas pueden quedar pendientes de corrección.

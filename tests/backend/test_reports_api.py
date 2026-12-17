@@ -201,7 +201,9 @@ def test_save_draft_does_not_create_physical_assignments(tmp_path):
             json={
                 "academic_year": "2026-2027",
                 "title": "Informe importado",
-                "participants_count": 1,
+                "teaching_hours": "40",
+                "student_credits": "99",
+                "participants_count": 99,
                 "professors": [{
                     "full_name": "Profesora Principal",
                     "identity_card": "00000000001",
@@ -231,6 +233,9 @@ def test_save_draft_does_not_create_physical_assignments(tmp_path):
             assignments = session.scalars(select(FolioEntry)).all()
             assert report.status == "DRAFT"
             assert report.book_id is None
+            assert report.student_credits == 1
+            assert report.participants_count == 1
+            assert people[0].credits_awarded == 1
             assert [person.sequence_number for person in people] == [1, 2]
             assert [person.person_type for person in people] == ["PROFESSOR", "STUDENT"]
             assert assignments == []
@@ -594,3 +599,16 @@ def test_register_draft_assigns_physical_positions_from_current_book(tmp_path):
         assert any(item["id"] == report_id for item in client.get("/api/reports/registered").json())
     finally:
         client.__exit__(None, None, None)
+
+
+def test_report_draft_schema_rejects_invalid_academic_year_and_non_numeric_credits():
+    """Rechazo cursos académicos incorrectos y créditos que no sean numéricos."""
+    import pytest
+    from pydantic import ValidationError
+    from backend.src.api.schemas.report_import_schema import ReportDraftInput
+
+    with pytest.raises(ValidationError):
+        ReportDraftInput(academic_year="2025-2027")
+    with pytest.raises(ValidationError):
+        ReportDraftInput(professors=[{"credits_awarded": "muchos"}])
+    assert ReportDraftInput(academic_year="2025-2026").academic_year == "2025-2026"

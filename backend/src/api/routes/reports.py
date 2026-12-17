@@ -62,9 +62,9 @@ def _serialize_review(report: Report, people: list[ReportPerson]) -> dict:
                 "teaching_hours": _decimal_text(report.teaching_hours),
                 "start_date": report.start_date.isoformat() if report.start_date else None,
                 "end_date": report.end_date.isoformat() if report.end_date else None,
-                "student_credits": _decimal_text(report.student_credits),
+                "student_credits": _decimal_text(calculate_credits(report.teaching_hours)),
                 "ruling": report.ruling,
-                "participants_count": report.participants_count if report.participants_count is not None else len(students),
+                "participants_count": len(students),
             },
             "professors": [
                 {
@@ -72,7 +72,7 @@ def _serialize_review(report: Report, people: list[ReportPerson]) -> dict:
                     "full_name": person.full_name,
                     "identity_card": person.identity_card,
                     "teaching_hours": _decimal_text(person.teaching_hours),
-                    "credits_awarded": _decimal_text(person.credits_awarded),
+                    "credits_awarded": _decimal_text(calculate_credits(person.teaching_hours)),
                 }
                 for index, person in enumerate(professors, start=1)
             ],

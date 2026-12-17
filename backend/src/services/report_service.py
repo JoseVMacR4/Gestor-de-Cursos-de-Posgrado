@@ -14,6 +14,7 @@ from backend.src.models.folio_slot import FolioSlot
 from backend.src.models.report import Report
 from backend.src.models.report_person import ReportPerson
 from backend.src.models.volume import Volume
+from backend.src.services.report_calculations import calculate_credits, is_valid_academic_year
 from backend.src.services.volume_service import (
     FOLIOS_PER_VOLUME,
     SLOTS_PER_FOLIO,
@@ -24,7 +25,8 @@ from backend.src.services.volume_service import (
 def _require_text(value: str | None, field_name: str) -> None:
     """Exijo que un campo de texto obligatorio tenga contenido real."""
     if value is None or not value.strip():
-        raise ValueError(f"El campo '{field_name}' es obligatorio.")
+        labels = {"academic_year": "curso académico", "activity_type": "tipo de actividad", "title": "título", "executing_cems": "CEMS que ejecutó", "venue": "sede", "execution_level": "nivel de ejecución", "ruling": "dictamen", "teaching_hours": "horas impartidas", "full_name": "nombres y apellidos", "identity_card": "carné de identidad", "origin": "procedencia", "grade": "nota", "specialty": "especialidad"}
+        raise ValueError(f"El campo «{labels.get(field_name, field_name)}» es obligatorio.")
 
 
 def _validate_report(report: Report, persons: list[ReportPerson]) -> None:
@@ -41,6 +43,8 @@ def _validate_report(report: Report, persons: list[ReportPerson]) -> None:
     )
     for field_name, value in required_fields:
         _require_text(value, field_name)
+    if not is_valid_academic_year(report.academic_year):
+        raise ValueError("El curso académico debe tener el formato AAAA-AAAA y corresponder a dos años consecutivos, por ejemplo 2025-2026.")
 
     if report.book_id is None:
         raise ValueError("El informe debe estar asociado a un libro.")
@@ -49,8 +53,7 @@ def _validate_report(report: Report, persons: list[ReportPerson]) -> None:
     if report.teaching_hours < 0:
         raise ValueError("Las horas totales no pueden ser negativas.")
 
-    if report.student_credits is None or report.student_credits < 0:
-        raise ValueError("Los créditos a otorgar a los cursistas deben estar informados y ser no negativos.")
+    report.student_credits = calculate_credits(report.teaching_hours)
     if report.participants_count is None or report.participants_count < 0:
         raise ValueError("El número de participantes debe estar informado y ser no negativo.")
     if report.start_date is None or report.end_date is None:
@@ -93,8 +96,7 @@ def _validate_report(report: Report, persons: list[ReportPerson]) -> None:
                 raise ValueError("Cada profesor debe tener sus horas impartidas.")
             if person.teaching_hours < 0:
                 raise ValueError("Las horas impartidas por un profesor no pueden ser negativas.")
-            if person.credits_awarded is None or person.credits_awarded < 0:
-                raise ValueError("Cada profesor debe tener sus créditos informados y no negativos.")
+            person.credits_awarded = calculate_credits(person.teaching_hours)
         else:
             _require_text(person.origin, "origin")
             _require_text(person.grade, "grade")
