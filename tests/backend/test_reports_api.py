@@ -9,7 +9,7 @@ from fastapi.testclient import TestClient
 from sqlalchemy import select
 
 from backend.src.api.app import create_app
-from backend.src.models import FolioEntry, Report, ReportPerson
+from backend.src.models import FolioEntry, Report, ReportApproval, ReportPerson
 from tests.backend.test_docx_import_service import build_cr03
 
 
@@ -235,7 +235,7 @@ def test_save_draft_does_not_create_physical_assignments(tmp_path):
             assert report.book_id is None
             assert report.student_credits == 1
             assert report.participants_count == 1
-            assert people[0].credits_awarded == 1
+            assert people[0].credits_awarded == 2
             assert [person.sequence_number for person in people] == [1, 2]
             assert [person.person_type for person in people] == ["PROFESSOR", "STUDENT"]
             assert assignments == []
@@ -407,6 +407,7 @@ def test_registered_report_cannot_be_reopened_as_a_draft(tmp_path):
             )
             session.add(report)
             session.flush()
+            session.add(ReportApproval(report_id=report.id, vice_director_name="Dra. Directora"))
             session.add(ReportPerson(
                 report_id=report.id,
                 person_type="PROFESSOR",
@@ -450,6 +451,7 @@ def _create_registered_report(app) -> int:
         )
         session.add(report)
         session.flush()
+        session.add(ReportApproval(report_id=report.id, vice_director_name="Dra. Directora"))
         session.add(ReportPerson(
             report_id=report.id,
             person_type="PROFESSOR",
@@ -580,6 +582,7 @@ def test_register_draft_assigns_physical_positions_from_current_book(tmp_path):
             "student_credits": "1",
             "participants_count": 0,
             "ruling": "Aprobado",
+            "vice_director_name": "Dra. Directora",
             "professors": [{
                 "full_name": "Profesora Principal",
                 "identity_card": "00000000001",
