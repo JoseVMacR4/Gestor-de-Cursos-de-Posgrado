@@ -6,6 +6,7 @@ on:
     branches:
       - feature/inf-01-cr03-docx-import
       - feature/inf-01-legacy-doc-import
+      - feature/inf-01-follow-up-fixes
   pull_request:
     branches:
       - main
