@@ -7,7 +7,7 @@ from docx import Document
 from backend.src.services.docx_import_service import parse_cr03_document
 
 
-def build_cr03(professor_count: int = 1, student_count: int = 1, activity_hours: str = "40", professor_hours: str = "40", student_credits: str = "1", professor_credits: str = "1", professor_identity_card: str = "00000000001", header_variant: bool = False) -> bytes:
+def build_cr03(professor_count: int = 1, student_count: int = 1, activity_hours: str = "40", professor_hours: str = "40", student_credits: str = "1", professor_credits: str = "1", professor_identity_card: str = "00000000001", header_variant: bool = False, academic_year: str = "2026-2027") -> bytes:
     """Construyo un DOCX sintético con la misma organización de las dos tablas CR-03."""
     document = Document()
 
@@ -186,5 +186,5 @@ def test_parser_rejects_documents_without_professors_or_students():
 
 def test_parser_warns_when_academic_year_is_not_two_consecutive_years():
     """Advierto si el curso académico no respeta el patrón AAAA-AAAA."""
-    result = parse_cr03_document(build_cr03().replace(b"2026-2027", b"2025-2027"))
+    result = parse_cr03_document(build_cr03(academic_year="2025-2027"))
     assert any("curso académico" in warning and "2025-2026" in warning for warning in result["warnings"])
