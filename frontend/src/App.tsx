@@ -444,7 +444,7 @@ export default function App() {
   const physicalSummary = physicalBooks.reduce((summary, book) => {
     summary.volumes += book.volumes.length;
     book.volumes.forEach((volume) => {
-      summary.folios += volume.folios.length;
+      summary.folios += volume.folios.length / 2;
       volume.folios.forEach((folio) => {
         summary.positions += folio.positions.length;
         summary.occupied += folio.positions.filter((position) => position.occupied).length;
