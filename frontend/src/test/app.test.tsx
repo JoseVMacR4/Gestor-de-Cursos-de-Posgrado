@@ -23,11 +23,12 @@ const unauthenticatedStatus: AuthStatus = {
   username: null,
 };
 
-function makePositions(startId: number, occupiedId?: number) {
+function makePositions(startId: number, occupiedId?: number, closedId?: number, numberOffset = 0) {
   return Array.from({ length: 25 }, (_, index) => ({
     id: startId + index,
-    number: index + 1,
+    number: index + 1 + numberOffset,
     occupied: startId + index === occupiedId,
+    closed: startId + index === closedId,
   }));
 }
 
@@ -40,14 +41,14 @@ const physicalBooks = [
         id: 11,
         number: 1,
         folios: [
-          { number: 1, positions: makePositions(1, 1) },
-          { number: 2, positions: makePositions(101) },
+          { id: 111, number: 1, side: "FOLIO", label: "Folio 1", positions: makePositions(1, 1, 3) },
+          { id: 112, number: 1, side: "VUELTA", label: "Folio 1 vuelta", positions: makePositions(101, undefined, undefined, 25) },
         ],
       },
       {
         id: 12,
         number: 2,
-        folios: [{ number: 1, positions: makePositions(201) }],
+        folios: [{ id: 121, number: 1, side: "FOLIO", label: "Folio 1", positions: makePositions(201) }],
       },
     ],
   },
@@ -58,14 +59,14 @@ const physicalBooks = [
       {
         id: 21,
         number: 1,
-        folios: [{ number: 1, positions: makePositions(301) }],
+        folios: [{ id: 211, number: 1, side: "FOLIO", label: "Folio 1", positions: makePositions(301) }],
       },
       {
         id: 22,
         number: 2,
         folios: [
-          { number: 1, positions: makePositions(401) },
-          { number: 2, positions: makePositions(426) },
+          { id: 221, number: 1, side: "FOLIO", label: "Folio 1", positions: makePositions(401) },
+          { id: 222, number: 1, side: "VUELTA", label: "Folio 1 vuelta", positions: makePositions(426, undefined, undefined, 25) },
         ],
       },
     ],
@@ -75,6 +76,7 @@ const physicalBooks = [
 const occupiedPosition = {
   id: 1,
   occupied: true,
+  closed: false,
   person: {
     full_name: "Ana Pérez",
     type: "TEACHER",
@@ -88,6 +90,7 @@ const occupiedPosition = {
     book_year: 2025,
     volume_number: 1,
     folio_number: 1,
+    folio_side: "FOLIO",
     position_number: 1,
   },
 };
@@ -112,7 +115,8 @@ function installApiHandlers(initialStatus: AuthStatus = authenticatedStatus) {
     http.get(`${api}/api/physical-registry/positions/:id`, ({ params }) => {
       const id = Number(params.id);
       if (id === 1) return HttpResponse.json(occupiedPosition);
-      return HttpResponse.json({ id, occupied: false });
+      if (id === 3) return HttpResponse.json({ id, occupied: false, closed: true });
+      return HttpResponse.json({ id, occupied: false, closed: false });
     }),
   );
 }
@@ -334,7 +338,7 @@ describe("Navegación y consulta del registro físico (MAE-02)", () => {
     expect(overview.textContent).toContain("1");
     expect(overview.textContent).toContain("150 posiciones");
     expect(screen.getByRole("progressbar", { name: "Porcentaje de ocupación del registro" })).toBeTruthy();
-    expect(screen.getByRole("progressbar", { name: "Ocupación del folio 1: 4%" })).toBeTruthy();
+    expect(screen.getByRole("progressbar", { name: "Ocupación de Folio 1: 4%" })).toBeTruthy();
   });
 
   it("permite seleccionar libro, tomo y folio", async () => {
@@ -347,9 +351,35 @@ describe("Navegación y consulta del registro físico (MAE-02)", () => {
     expect((screen.getByLabelText("Libro") as HTMLSelectElement).value).toBe("2");
 
     await user.selectOptions(screen.getByLabelText("Tomo"), "22");
-    await user.selectOptions(screen.getByLabelText("Folio"), "1");
+    await user.selectOptions(screen.getByLabelText("Folio"), "221");
     expect(screen.getByRole("heading", { name: "Folio 1" })).toBeTruthy();
     expect(screen.getByRole("progressbar", { name: "Ocupación del folio 1: 0%" })).toBeTruthy();
+  });
+
+  it("distingue el folio normal de su vuelta y numera la vuelta del 26 al 50", async () => {
+    const user = userEvent.setup();
+    await openAuthenticatedApp();
+    await user.click(screen.getByRole("button", { name: "Registro físico" }));
+
+    await screen.findByRole("heading", { name: "Folio 1" });
+    expect(screen.getByRole("option", { name: "Folio 1 vuelta" })).toBeTruthy();
+    await user.selectOptions(screen.getByLabelText("Folio"), "112");
+
+    expect(screen.getByRole("heading", { name: "Folio 1 vuelta" })).toBeTruthy();
+    expect(screen.getByRole("button", { name: /^26 Libre$/ })).toBeTruthy();
+    expect(screen.getByRole("button", { name: /^50 Libre$/ })).toBeTruthy();
+  });
+
+  it("muestra las posiciones cerradas como no disponibles y no como libres", async () => {
+    const user = userEvent.setup();
+    await openAuthenticatedApp();
+    await user.click(screen.getByRole("button", { name: "Registro físico" }));
+
+    await screen.findByRole("heading", { name: "Folio 1" });
+    await user.click(screen.getByRole("button", { name: /^3 No disponible$/ }));
+
+    expect(await screen.findByText(/El lado del folio se cerró al registrar el informe anterior/)).toBeTruthy();
+    expect(screen.queryByText("Posición libre")).toBeNull();
   });
 
   it("consulta el detalle permitido de una posición ocupada", async () => {
