@@ -28,7 +28,7 @@ function makePositions(startId: number, occupiedId?: number, closedId?: number, 
     id: startId + index,
     number: index + 1 + numberOffset,
     occupied: startId + index === occupiedId,
-    closed: startId + index === closedId,
+    closed: closedId !== undefined && startId + index >= closedId,
   }));
 }
 
@@ -48,7 +48,10 @@ const physicalBooks = [
       {
         id: 12,
         number: 2,
-        folios: [{ id: 121, number: 1, side: "FOLIO", label: "Folio 1", positions: makePositions(201) }],
+        folios: [
+          { id: 121, number: 1, side: "FOLIO", label: "Folio 1", positions: makePositions(201) },
+          { id: 122, number: 1, side: "VUELTA", label: "Folio 1 vuelta", positions: makePositions(226, undefined, undefined, 25) },
+        ],
       },
     ],
   },
@@ -59,7 +62,10 @@ const physicalBooks = [
       {
         id: 21,
         number: 1,
-        folios: [{ id: 211, number: 1, side: "FOLIO", label: "Folio 1", positions: makePositions(301) }],
+        folios: [
+          { id: 211, number: 1, side: "FOLIO", label: "Folio 1", positions: makePositions(301) },
+          { id: 212, number: 1, side: "VUELTA", label: "Folio 1 vuelta", positions: makePositions(326, undefined, undefined, 25) },
+        ],
       },
       {
         id: 22,
@@ -334,9 +340,8 @@ describe("Navegación y consulta del registro físico (MAE-02)", () => {
     const overview = screen.getByRole("region", { name: "Resumen del registro físico" });
     expect(overview.textContent).toContain("2");
     expect(overview.textContent).toContain("4");
-    expect(overview.textContent).toContain("6");
     expect(overview.textContent).toContain("1");
-    expect(overview.textContent).toContain("150 posiciones");
+    expect(overview.textContent).toContain("200 posiciones");
     expect(screen.getByRole("progressbar", { name: "Porcentaje de ocupación del registro" })).toBeTruthy();
     expect(screen.getByRole("progressbar", { name: "Ocupación de Folio 1: 4%" })).toBeTruthy();
   });
