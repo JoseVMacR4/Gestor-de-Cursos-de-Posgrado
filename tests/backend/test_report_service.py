@@ -180,7 +180,7 @@ def test_registration_closes_unused_positions_and_exposes_them_as_unavailable(
 ):
     """Las posiciones posteriores al último registro se cierran y no se reutilizan."""
     book = create_book(prepared_session)
-    create_volume(prepared_session, book.id, 1)
+    volume = create_volume(prepared_session, book.id, 1)
     report = create_report(prepared_session, book, student_count=2)
 
     register_report(prepared_session, report.id)
@@ -231,6 +231,7 @@ def test_migration_closes_historical_remainders(prepared_session, engine):
             folio_slot_id=slot.id,
         )
     )
+    prepared_session.flush()
     report.status = "REGISTERED"
     prepared_session.commit()
 
