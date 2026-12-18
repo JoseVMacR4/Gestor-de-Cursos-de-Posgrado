@@ -2458,3 +2458,26 @@ button:disabled,
   .report-editor-actions { display: grid; grid-template-columns: 1fr; }
   .report-editor-actions .report-action-button { width: 100%; }
 }
+
+
+/* El remanente de un lado de folio se identifica como cerrado, no como libre. */
+.closed-dot {
+  background: #8b969e;
+  border: 1px solid #78858e;
+}
+.position-closed {
+  color: #59656d;
+  background: #e8ecef;
+  border-color: #cbd3d8;
+}
+.position-closed small { color: #68757d; }
+.closed-detail {
+  margin: 1rem 0 0;
+  padding: 0.8rem 0.9rem;
+  color: #58656d;
+  background: #f0f3f5;
+  border: 1px solid #d7dfe3;
+  border-radius: 0.6rem;
+  font-size: 0.86rem;
+  line-height: 1.5;
+}
