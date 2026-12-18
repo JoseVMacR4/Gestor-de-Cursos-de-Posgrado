@@ -18,6 +18,7 @@ from backend.src.models import (
     ReportPerson,
     Volume,
 )
+from backend.src.services.physical_registry import get_physical_registry
 from backend.src.services.report_service import register_report
 from backend.src.services.volume_service import create_volume
 
@@ -159,6 +160,98 @@ def test_consecutive_reports_do_not_reuse_the_previous_folio_remainder(
     assert (first_assignments[-1][2], first_assignments[-1][3]) == (2, 23)
     assert (second_assignments[0][2], second_assignments[0][3]) == (3, 1)
     assert second_assignments[0][0] == 1
+
+    # El remanente del folio 1 vuelta queda cerrado y no vuelve a aparecer libre.
+    closed_remainder = prepared_session.scalars(
+        select(FolioSlot)
+        .join(Folio, Folio.id == FolioSlot.folio_id)
+        .where(
+            Folio.folio_number == 2,
+            FolioSlot.slot_number.in_([24, 25]),
+        )
+        .order_by(FolioSlot.slot_number)
+    ).all()
+    assert len(closed_remainder) == 2
+    assert all(slot.is_closed for slot in closed_remainder)
+
+
+def test_registration_closes_unused_positions_and_exposes_them_as_unavailable(
+    prepared_session,
+):
+    """Las posiciones posteriores al último registro se cierran y no se reutilizan."""
+    book = create_book(prepared_session)
+    volume = create_volume(prepared_session, book.id, 1)
+    report = create_report(prepared_session, book, student_count=2)
+
+    register_report(prepared_session, report.id)
+
+    first_side = prepared_session.scalars(
+        select(FolioSlot)
+        .join(Folio, Folio.id == FolioSlot.folio_id)
+        .where(Folio.volume_id == volume.id, Folio.folio_number == 1)
+        .order_by(FolioSlot.slot_number)
+    ).all()
+    assert [slot.is_closed for slot in first_side] == [False, False, False] + [True] * 22
+
+    registry = get_physical_registry(prepared_session)
+    displayed_positions = registry[0]["volumes"][0]["folios"][0]["positions"]
+    assert [position["number"] for position in displayed_positions if position["closed"]] == list(range(4, 26))
+
+    # El siguiente informe se asigna a la vuelta del folio 1, no al remanente cerrado.
+    following = create_report(prepared_session, book, student_count=1)
+    register_report(prepared_session, following.id)
+    next_assignment = get_assignments(prepared_session, following.id)[0]
+    assert next_assignment[2:] == (2, 1)
+
+
+def test_migration_closes_historical_remainders(prepared_session, engine):
+    """La migración reconstruye cierres para asignaciones físicas existentes."""
+    book = create_book(prepared_session)
+    volume = create_volume(prepared_session, book.id, 1)
+    report = create_report(prepared_session, book)
+    person = prepared_session.scalar(
+        select(ReportPerson).where(ReportPerson.report_id == report.id)
+    )
+    folio = prepared_session.scalar(
+        select(Folio).where(
+            Folio.volume_id == volume.id,
+            Folio.folio_number == 4,
+        )
+    )
+    slot = prepared_session.scalar(
+        select(FolioSlot).where(
+            FolioSlot.folio_id == folio.id,
+            FolioSlot.slot_number == 7,
+        )
+    )
+    prepared_session.add(
+        FolioEntry(
+            report_id=report.id,
+            report_person_id=person.id,
+            folio_slot_id=slot.id,
+        )
+    )
+    prepared_session.flush()
+    report.status = "REGISTERED"
+    prepared_session.commit()
+
+    # Simulo una base histórica: todavía no tiene la columna ni la migración 8.
+    with engine.connect() as connection:
+        connection.exec_driver_sql("ALTER TABLE folio_slots DROP COLUMN is_closed")
+        connection.exec_driver_sql("PRAGMA user_version = 7")
+        connection.commit()
+
+    apply_migrations(engine, Base.metadata)
+
+    # Invalidó los objetos que la sesión conservaba en memoria antes de migrar.
+    prepared_session.expire_all()
+    with prepared_session.no_autoflush:
+        migrated_slots = prepared_session.scalars(
+            select(FolioSlot)
+            .where(FolioSlot.folio_id == folio.id)
+            .order_by(FolioSlot.slot_number)
+        ).all()
+    assert [item.is_closed for item in migrated_slots] == [False] * 7 + [True] * 18
 
 
 def test_registration_creates_next_volume_when_previous_is_exhausted(

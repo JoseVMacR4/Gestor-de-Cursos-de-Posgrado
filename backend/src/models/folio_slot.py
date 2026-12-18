@@ -1,6 +1,6 @@
-"""Defino las 25 posiciones físicas disponibles en cada folio."""
+"""Defino las posiciones físicas y su disponibilidad dentro de cada lado de folio."""
 
-from sqlalchemy import CheckConstraint, ForeignKey, Integer, UniqueConstraint
+from sqlalchemy import Boolean, CheckConstraint, ForeignKey, Integer, UniqueConstraint
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from backend.src.models.base import Base
@@ -21,6 +21,13 @@ class FolioSlot(Base):
     id: Mapped[int] = mapped_column(Integer, primary_key=True)
     folio_id: Mapped[int] = mapped_column(ForeignKey("folios.id"), nullable=False)
     slot_number: Mapped[int] = mapped_column(Integer, nullable=False)
+    # Una posición cerrada no está asignada a nadie, pero tampoco puede reutilizarse.
+    is_closed: Mapped[bool] = mapped_column(
+        Boolean,
+        nullable=False,
+        default=False,
+        server_default="0",
+    )
 
     # La posición conoce su folio y, si está ocupada, su asignación.
     folio: Mapped["Folio"] = relationship(back_populates="slots")

@@ -8,7 +8,7 @@ En la pantalla de acceso se muestra la Facultad de Ciencias Médicas «Mariana G
 
 ## Estado actual
 
-El proyecto está en desarrollo. La interfaz permite autenticarse, consultar el registro físico mediante la jerarquía Libro → Tomo → Folio → Posición e importar/revisar documentos CR-03 para guardarlos como borradores. INF-01 está implementado, validado e integrado en `main` mediante el PR #20. La rama `feature/brand-colors-and-folio-print-numbering` actualiza la identidad institucional, la paleta cromática y documenta la numeración impresa por folio; está pendiente de validación y revisión, sin PR ni merge.
+El proyecto está en desarrollo. La interfaz permite autenticarse, consultar el registro físico mediante la jerarquía Libro → Tomo → Folio → Posición e importar/revisar documentos CR-03 para guardarlos como borradores. INF-01 está integrado en `main` mediante los PR #20, #27 y #28; las últimas correcciones del flujo CR-03 y sus validaciones están incorporadas. La rama `feature/mae-01-folio-vuelta-closure` implementa la distribución oficial de folio/vuelta y el cierre persistente de posiciones sobrantes; está pendiente de validación en GitHub Actions.
 
 | Requerimiento | Estado |
 |---|---|
@@ -35,8 +35,9 @@ La matriz completa y sus evidencias están en [docs/MATRIZ-TRAZABILIDAD.md](docs
 - Funcionamiento 100 % offline durante el uso: sin servicios remotos, CDN ni APIs de Internet.
 - API local limitada a 127.0.0.1.
 - Un Libro corresponde a un año.
-- Cada Tomo contiene exactamente 200 Folios.
-- Cada Folio contiene 25 posiciones físicas, numeradas del 1 al 25. Al imprimir varios folios, cada uno reinicia su numeración en 1; nunca se imprime 26 o más.
+- Cada Tomo contiene 200 lados físicos: anverso y vuelta de 100 folios numerados.
+- Cada lado contiene 25 posiciones. El anverso muestra 1–25 y la vuelta muestra 26–50.
+- Los espacios sobrantes del lado donde termina un informe quedan cerrados/no disponibles; no se reutilizan ni aparecen como libres.
 - En el acceso se identifica la Facultad de Ciencias Médicas «Mariana Grajales Cuello» y el Departamento de Investigación y Posgrado.
 - El registro físico se inicializa automáticamente; MAE-01/MAE-02 no ofrecen CRUD manual.
 - La consulta MAE-02 es autenticada y de solo lectura.

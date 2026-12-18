@@ -1,11 +1,25 @@
+### [2026-12-18] Registro físico oficial: folio, vuelta y cierre de remanentes
+
+- **Contexto:** las orientaciones oficiales de la institución establecen que los 200 lados físicos de cada tomo se identifican como 100 folios numerados, cada uno con anverso y vuelta. La vuelta continúa la numeración desde 26 hasta 50. Además, los espacios no utilizados al terminar un informe no deben quedar disponibles para el siguiente.
+- **Decisiones aprobadas:** cada tomo conserva 200 lados físicos en su secuencia interna. Los lados impares representan el anverso (Folio 1, Folio 2, ... Folio 100) y los pares representan sus vueltas (Folio 1 vuelta, Folio 2 vuelta, ... Folio 100 vuelta). Cada lado contiene 25 espacios: el anverso muestra 1–25 y la vuelta 26–50.
+- **Asignación:** las personas de un informe continúan en secuencia correlativa al pasar del anverso a la vuelta y a los folios siguientes. El siguiente informe comienza en el lado físico posterior al último utilizado por el informe anterior.
+- **Cierre:** si el informe termina antes de completar su último lado, los espacios restantes quedan cerrados/no disponibles. No se asignan, no se reutilizan y no deben presentarse como libres. Un lado totalmente ocupado no necesita cierre adicional.
+- **Persistencia y compatibilidad:** se mantiene la secuencia interna existente de los 200 lados y los identificadores de folios/posiciones. La migración 0008 añade el estado persistente de cierre y reconstruye los remanentes de asignaciones anteriores, sin recrear registros ni reasignar personas.
+- **Interfaz:** MAE-02 debe mostrar de forma distinta Folio N y Folio N vuelta, las posiciones visibles 1–25 / 26–50 y los tres estados ocupada, libre y no disponible. La consulta permanece de solo lectura.
+- **Restricciones:** conservar las 5.000 posiciones por tomo, las 25 posiciones por lado, la asignación transaccional, la protección de informes registrados y el funcionamiento 100 % offline.
+- **Estado:** APROBADO PARA IMPLEMENTACIÓN EN LA RAMA feature/mae-01-folio-vuelta-closure; pendiente de CI y PR.
+- **Aprobada por:** Usuario.
+- **Fecha de aprobación:** 2026-12-18.
+
+---
+
 ### [2026-12-14] Identidad institucional, paleta cromática y numeración para impresión
 
 - **Contexto:** antes de INF-02 se actualizan la identidad visible de la aplicación y la regla de representación de números en documentos impresos. La asignación física existente ya identifica cada posición dentro de su folio.
 - **Decisiones aprobadas:** en el acceso se muestra «Facultad de Ciencias Médicas «Mariana Grajales Cuello»» y debajo «Departamento de Investigación y Posgrado». Tras autenticar, el nombre del producto es «Gestor de Actividades de Superación Profesional». La paleta institucional de interfaz utiliza azul `#0097E6` y morado `#291673`, con degradados entre ambos cuando corresponda.
-- **Regla de impresión:** los números impresos representan la posición física del folio y siempre van del 1 al 25. Cada folio reinicia la numeración en 1; no existe número impreso 26 o superior, aunque un informe ocupe varias hojas.
-- **Separación de conceptos:** se conserva intacta la asignación física, la secuencia interna de personas del informe y la persistencia existente. El correlativo interno no se utiliza como número impreso. La impresión/PDF aplicará `FolioSlot.slot_number` (posición 1..25) al maquetar cada folio.
-- **Restricciones:** no alterar modelos, datos, transacciones, asignaciones ni reglas de ocupación; mantener consulta física de solo lectura, accesibilidad y funcionamiento 100 % offline.
-- **Estado:** APROBADO PARA IMPLEMENTACIÓN EN LA RAMA `feature/brand-colors-and-folio-print-numbering`; pendiente de validación CI y revisión del usuario. Sin PR ni merge.
+- **Regla de numeración original:** anverso 1–25 y vuelta 26–50, conforme a la decisión posterior del 2026-12-18.
+- **Separación de conceptos:** la secuencia interna de personas continúa dentro del informe; el número impreso se obtiene de la posición física y añade 25 en la vuelta.
+- **Estado:** la parte de identidad institucional y paleta cromática continúa vigente; la regla de numeración anterior fue sustituida por la decisión del 2026-12-18.
 - **Aprobada por:** Usuario.
 - **Fecha de aprobación:** 2026-12-14.
 
@@ -116,7 +130,7 @@
 
 - **Contexto:** MAE-01 inicializa y expone la estructura física anual para consulta. Se requiere concretar la navegación operativa de libros, tomos, folios y posiciones, incluyendo la identificación de la persona y el informe asociados a una posición ocupada.
 - **Decisión aprobada:** implementar una consulta autenticada y exclusivamente de lectura con jerarquía Libro → Tomo → Folio → Posición.
-- **Contenido de consulta:** libros por año; tomos por libro; 200 folios por tomo; 25 posiciones por folio; estado ocupado/libre. El detalle de una posición ocupada mostrará nombre completo, tipo de persona (profesor/cursista), correlativo dentro del informe, título de actividad/informe, curso académico y ubicación física completa.
+- **Contenido de consulta original (actualizado el 2026-12-18):** libros por año; tomos por libro; 200 lados físicos por tomo que se muestran como 100 folios con anverso/vuelta; 25 posiciones por lado; estados ocupada/libre/no disponible. El detalle de una posición ocupada mostrará nombre completo, tipo de persona (profesor/cursista), correlativo dentro del informe, título de actividad/informe, curso académico y ubicación física completa.
 - **Privacidad:** no mostrar carné de identidad ni datos personales que no sean necesarios. Una posición libre no tendrá detalle de persona ni informe.
 - **Restricciones:** no se permiten operaciones de alta, edición, eliminación, anulación, reasignación ni reutilización de posiciones. Se conserva el funcionamiento 100 % offline y la autenticación local existente.
 - **Validación prevista:** pruebas backend de estructura, ocupación, detalle, posiciones libres, autenticación y ausencia de modificaciones; pruebas frontend de navegación, estados y detalle.
@@ -238,11 +252,11 @@
 
 - **Reglas principales:**
   - Cada libro corresponde a un año.
-  - Cada tomo contiene 200 folios y cada folio 25 posiciones físicas.
+  - Cada tomo contiene 200 lados físicos agrupados en 100 folios con anverso y vuelta; cada lado tiene 25 posiciones físicas.
   - Cada informe comienza en la posición 1 del primer folio no utilizado.
   - Las personas se asignan consecutivamente: profesores primero y cursistas después.
   - El primer profesor es el profesor principal.
-  - Regla histórica sustituida el 2026-12-14: el número impreso es la posición física 1..25 del folio y se reinicia al comenzar el siguiente folio.
+  - Regla de numeración original sustituida el 2026-12-18: la posición visible es 1..25 en el anverso y 26..50 en la vuelta.
   - La posición física vuelve a 1 al cambiar de folio.
   - Los espacios sobrantes del último folio de un informe no se reutilizan.
   - Al agotarse un tomo, la asignación continúa en el siguiente tomo del libro.
@@ -268,19 +282,19 @@
 ## [2026-11-24] Reglas de jerarquía y numeración de registros
 
 - **Contexto:**
-  Cada libro corresponde a un año, se divide en tomos (200 folios por defecto;
-  cada folio es una cuartilla física de 25 espacios, equivalente a 5.000 espacios
-  por tomo). Cada informe debe iniciar en el primer folio vacío, sin reutilizar
-  huecos sobrantes de folios de informes anteriores.
+  Cada libro corresponde a un año, se divide en tomos (200 lados físicos, agrupados
+  como 100 folios con anverso y vuelta; cada lado contiene 25 espacios, equivalente
+  a 5.000 espacios por tomo). Cada informe inicia en el siguiente lado físico vacío.
+  Los remanentes del último lado de cada informe no se reutilizan.
 
 - **Opciones consideradas:**
   Numeración global continua sin reinicio vs. numeración correlativa (`1..N`)
   reiniciada por informe con conteo de posiciones/huecos no reutilizables en los folios.
 
 - **Elegida y por qué:**
-  La asignación física de personas mantiene su orden interno, pero el número que se imprime es la posición física del folio (1..25), reiniciándose en cada folio. Los espacios sobrantes del último folio ocupado quedan vacíos/no ocupables para otros informes.
+  La asignación física de personas mantiene su orden interno; el número visible es 1..25 en el anverso y continúa 26..50 en la vuelta del mismo folio. Los espacios sobrantes del último folio ocupado quedan vacíos/no ocupables para otros informes.
 
-- **Estado:** VIGENTE.
+- **Estado:** VIGENTE; la definición física se precisó el 2026-12-18 mediante la decisión superior de folio/vuelta y cierre de remanentes.
 - **Aprobada por:** Usuario.
 - **Fecha de aprobación:** 2026-11-24.
 - **Commit:** No consta en el registro disponible.

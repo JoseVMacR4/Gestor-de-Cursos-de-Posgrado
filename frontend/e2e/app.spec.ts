@@ -22,11 +22,27 @@ const books = [
         number: 1,
         folios: [
           {
+            id: 101,
             number: 1,
+            side: "FOLIO",
+            label: "Folio 1",
             positions: Array.from({ length: 25 }, (_, index) => ({
               id: index + 1,
               number: index + 1,
               occupied: index === 0,
+              closed: false,
+            })),
+          },
+          {
+            id: 102,
+            number: 1,
+            side: "VUELTA",
+            label: "Folio 1 vuelta",
+            positions: Array.from({ length: 25 }, (_, index) => ({
+              id: index + 26,
+              number: index + 26,
+              occupied: false,
+              closed: false,
             })),
           },
         ],
@@ -38,6 +54,7 @@ const books = [
 const occupiedPosition = {
   id: 1,
   occupied: true,
+  closed: false,
   person: {
     full_name: "Ana Pérez",
     type: "TEACHER",
@@ -51,6 +68,7 @@ const occupiedPosition = {
     book_year: 2026,
     volume_number: 1,
     folio_number: 1,
+    folio_side: "FOLIO",
     position_number: 1,
   },
 };
@@ -125,7 +143,7 @@ async function mockApi(page: Page, status = authenticatedStatus) {
     if (pathname.startsWith("/api/physical-registry/positions/")) {
       const id = Number(pathname.split("/").at(-1));
       return route.fulfill({
-        json: id === 1 ? occupiedPosition : { id, occupied: false },
+        json: id === 1 ? occupiedPosition : { id, occupied: false, closed: false },
       });
     }
     if (pathname === "/api/reports/drafts" && route.request().method() === "GET") {
@@ -209,7 +227,7 @@ test("permite iniciar sesión y consultar el registro físico sin modificarlo", 
   await expect(page.locator(".physical-page")).toHaveClass(/page-transition/);
   await expect(page.getByRole("heading", { name: "Folio 1" })).toBeVisible();
   await expect(page.locator(".folio-occupancy")).toBeVisible();
-  await expect(page.getByRole("progressbar", { name: "Ocupación del folio 1: 4%" })).toBeVisible();
+  await expect(page.getByRole("progressbar", { name: "Ocupación de Folio 1: 4%" })).toBeVisible();
 
   await page.getByRole("button", { name: /1 Ocupada/ }).click();
   await expect(page.getByRole("heading", { name: "Ana Pérez" })).toBeVisible();
