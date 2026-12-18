@@ -1,3 +1,16 @@
+## [Unreleased] - 2026-12-18
+
+### Changed — MAE-01 / MAE-02
+- Registro físico: cada tomo presenta 200 lados físicos organizados en 100 folios numerados con anverso y vuelta.
+- Numeración: el anverso conserva 1–25 y la vuelta muestra 26–50.
+- Asignación: cada nuevo informe comienza en el siguiente lado físico; el remanente del último lado utilizado queda cerrado y no puede reutilizarse.
+- Consulta: la interfaz distingue posiciones ocupadas, libres y no disponibles, e identifica por separado «Folio N» y «Folio N vuelta».
+- Migración 0008: conserva las asignaciones e identificadores existentes y reconstruye el cierre de los remanentes históricos.
+
+### Tests
+- Se añaden pruebas backend para folio/vuelta, posiciones cerradas, asignación al siguiente lado y migración de datos existentes.
+- Se amplían las pruebas frontend para la selección de vueltas, numeración 26–50 y estado no disponible.
+
 # Changelog
 
 ## [Unreleased] - 2026-12-17
