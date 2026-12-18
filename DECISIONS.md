@@ -1,11 +1,25 @@
+### [2026-12-18] Registro físico oficial: folio, vuelta y cierre de remanentes
+
+- **Contexto:** las orientaciones oficiales de la institución establecen que los 200 lados físicos de cada tomo se identifican como 100 folios numerados, cada uno con anverso y vuelta. La vuelta continúa la numeración desde 26 hasta 50. Además, los espacios no utilizados al terminar un informe no deben quedar disponibles para el siguiente.
+- **Decisiones aprobadas:** cada tomo conserva 200 lados físicos en su secuencia interna. Los lados impares representan el anverso (Folio 1, Folio 2, ... Folio 100) y los pares representan sus vueltas (Folio 1 vuelta, Folio 2 vuelta, ... Folio 100 vuelta). Cada lado contiene 25 espacios: el anverso muestra 1–25 y la vuelta 26–50.
+- **Asignación:** las personas de un informe continúan en secuencia correlativa al pasar del anverso a la vuelta y a los folios siguientes. El siguiente informe comienza en el lado físico posterior al último utilizado por el informe anterior.
+- **Cierre:** si el informe termina antes de completar su último lado, los espacios restantes quedan cerrados/no disponibles. No se asignan, no se reutilizan y no deben presentarse como libres. Un lado totalmente ocupado no necesita cierre adicional.
+- **Persistencia y compatibilidad:** se mantiene la secuencia interna existente de los 200 lados y los identificadores de folios/posiciones. La migración 0008 añade el estado persistente de cierre y reconstruye los remanentes de asignaciones anteriores, sin recrear registros ni reasignar personas.
+- **Interfaz:** MAE-02 debe mostrar de forma distinta Folio N y Folio N vuelta, las posiciones visibles 1–25 / 26–50 y los tres estados ocupada, libre y no disponible. La consulta permanece de solo lectura.
+- **Restricciones:** conservar las 5.000 posiciones por tomo, las 25 posiciones por lado, la asignación transaccional, la protección de informes registrados y el funcionamiento 100 % offline.
+- **Estado:** APROBADO PARA IMPLEMENTACIÓN EN LA RAMA feature/mae-01-folio-vuelta-closure; pendiente de CI y PR.
+- **Aprobada por:** Usuario.
+- **Fecha de aprobación:** 2026-12-18.
+
+---
+
 ### [2026-12-14] Identidad institucional, paleta cromática y numeración para impresión
 
 - **Contexto:** antes de INF-02 se actualizan la identidad visible de la aplicación y la regla de representación de números en documentos impresos. La asignación física existente ya identifica cada posición dentro de su folio.
 - **Decisiones aprobadas:** en el acceso se muestra «Facultad de Ciencias Médicas «Mariana Grajales Cuello»» y debajo «Departamento de Investigación y Posgrado». Tras autenticar, el nombre del producto es «Gestor de Actividades de Superación Profesional». La paleta institucional de interfaz utiliza azul `#0097E6` y morado `#291673`, con degradados entre ambos cuando corresponda.
-- **Regla de impresión:** los números impresos representan la posición física del folio y siempre van del 1 al 25. Cada folio reinicia la numeración en 1; no existe número impreso 26 o superior, aunque un informe ocupe varias hojas.
-- **Separación de conceptos:** se conserva intacta la asignación física, la secuencia interna de personas del informe y la persistencia existente. El correlativo interno no se utiliza como número impreso. La impresión/PDF aplicará `FolioSlot.slot_number` (posición 1..25) al maquetar cada folio.
-- **Restricciones:** no alterar modelos, datos, transacciones, asignaciones ni reglas de ocupación; mantener consulta física de solo lectura, accesibilidad y funcionamiento 100 % offline.
-- **Estado:** APROBADO PARA IMPLEMENTACIÓN EN LA RAMA `feature/brand-colors-and-folio-print-numbering`; pendiente de validación CI y revisión del usuario. Sin PR ni merge.
+- **Regla de numeración original:** anverso 1–25 y vuelta 26–50, conforme a la decisión posterior del 2026-12-18.
+- **Separación de conceptos:** la secuencia interna de personas continúa dentro del informe; el número impreso se obtiene de la posición física y añade 25 en la vuelta.
+- **Estado:** la parte de identidad institucional y paleta cromática continúa vigente; la regla de numeración anterior fue sustituida por la decisión del 2026-12-18.
 - **Aprobada por:** Usuario.
 - **Fecha de aprobación:** 2026-12-14.
 
