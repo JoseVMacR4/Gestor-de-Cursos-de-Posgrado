@@ -188,7 +188,7 @@ def test_registration_closes_unused_positions_and_exposes_them_as_unavailable(
     first_side = prepared_session.scalars(
         select(FolioSlot)
         .join(Folio, Folio.id == FolioSlot.folio_id)
-        .where(Folio.volume_id == 1, Folio.folio_number == 1)
+        .where(Folio.volume_id == volume.id, Folio.folio_number == 1)
         .order_by(FolioSlot.slot_number)
     ).all()
     assert [slot.is_closed for slot in first_side] == [False, False, False] + [True] * 22
@@ -197,11 +197,11 @@ def test_registration_closes_unused_positions_and_exposes_them_as_unavailable(
     displayed_positions = registry[0]["volumes"][0]["folios"][0]["positions"]
     assert [position["number"] for position in displayed_positions if position["closed"]] == list(range(4, 26))
 
-    # El siguiente informe se asigna al anverso del folio 2, no al remanente cerrado.
+    # El siguiente informe se asigna a la vuelta del folio 1, no al remanente cerrado.
     following = create_report(prepared_session, book, student_count=1)
     register_report(prepared_session, following.id)
     next_assignment = get_assignments(prepared_session, following.id)[0]
-    assert next_assignment[2:] == (3, 1)
+    assert next_assignment[2:] == (2, 1)
 
 
 def test_migration_closes_historical_remainders(prepared_session, engine):
