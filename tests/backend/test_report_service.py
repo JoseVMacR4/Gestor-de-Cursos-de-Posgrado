@@ -243,6 +243,8 @@ def test_migration_closes_historical_remainders(prepared_session, engine):
 
     apply_migrations(engine, Base.metadata)
 
+    # Invalidó los objetos que la sesión conservaba en memoria antes de migrar.
+    prepared_session.expire_all()
     with prepared_session.no_autoflush:
         migrated_slots = prepared_session.scalars(
             select(FolioSlot)
