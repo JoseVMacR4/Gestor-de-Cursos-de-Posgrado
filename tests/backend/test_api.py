@@ -202,6 +202,7 @@ def test_physical_position_detail_returns_occupied_position_without_identity(
     assert response.status_code == 200
     payload = response.json()
     assert payload["occupied"] is True
+    assert payload["closed"] is False
     assert payload["person"] == {
         "full_name": "Profesor de prueba",
         "type": "PROFESSOR",
@@ -215,6 +216,7 @@ def test_physical_position_detail_returns_occupied_position_without_identity(
         "book_year": 2026,
         "volume_number": 1,
         "folio_number": 1,
+        "folio_side": "FOLIO",
         "position_number": 1,
     }
     assert "CARNET-NO-EXPONER" not in response.text
