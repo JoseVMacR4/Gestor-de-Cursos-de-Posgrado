@@ -305,7 +305,7 @@ describe("Navegación y consulta del registro físico (MAE-02)", () => {
 
   it("muestra en Inicio la descripción actualizada del registro físico", async () => {
     await openAuthenticatedApp();
-    expect(screen.getByText("Explora los libros, tomos, folios y sus 25 posiciones. Consulta la ocupación y el detalle permitido de cada posición.")).toBeTruthy();
+    expect(screen.getByText("Explora los 100 folios numerados, cada uno con anverso y vuelta de 25 posiciones. Consulta la ocupación, los espacios cerrados y el detalle de cada posición.")).toBeTruthy();
   });
 
   it("muestra los estados vacío y de error al cargar los libros", async () => {
@@ -358,7 +358,7 @@ describe("Navegación y consulta del registro físico (MAE-02)", () => {
     await user.selectOptions(screen.getByLabelText("Tomo"), "22");
     await user.selectOptions(screen.getByLabelText("Folio"), "221");
     expect(screen.getByRole("heading", { name: "Folio 1" })).toBeTruthy();
-    expect(screen.getByRole("progressbar", { name: "Ocupación del folio 1: 0%" })).toBeTruthy();
+    expect(screen.getByRole("progressbar", { name: "Ocupación de Folio 1: 0%" })).toBeTruthy();
   });
 
   it("distingue el folio normal de su vuelta y numera la vuelta del 26 al 50", async () => {
