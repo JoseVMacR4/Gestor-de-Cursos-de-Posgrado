@@ -9,7 +9,7 @@ from backend.src.models.folio_slot import FolioSlot
 from backend.src.models.volume import Volume
 
 
-# Defino aquí las cantidades físicas establecidas para cada tomo.
+# Defino aquí las cantidades físicas establecidas para cada tomo: 100 folios con dos lados.
 FOLIOS_PER_VOLUME = 200
 SLOTS_PER_FOLIO = 25
 
@@ -49,7 +49,7 @@ def create_volume_in_transaction(
     session.add(volume)
     session.flush()
 
-    # Genero los 200 folios que componen físicamente el tomo.
+    # Genero los 200 lados físicos (anverso y vuelta de 100 folios) del tomo.
     for folio_number in range(1, FOLIOS_PER_VOLUME + 1):
         folio = Folio(folio_number=folio_number)
 
