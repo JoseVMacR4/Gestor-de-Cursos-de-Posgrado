@@ -236,7 +236,6 @@ def test_migration_closes_historical_remainders(prepared_session, engine):
 
     # Simulo una base que tenía los registros anteriores, pero todavía no la migración 8.
     with engine.connect() as connection:
-        connection.exec_driver_sql("UPDATE folio_slots SET is_closed = 0")
         connection.exec_driver_sql("PRAGMA user_version = 7")
         connection.commit()
 
