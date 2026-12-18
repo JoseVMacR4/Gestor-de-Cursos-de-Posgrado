@@ -167,7 +167,7 @@ Las decisiones se muestran de más reciente a más antigua. Las decisiones hist�
 ### [2026-12-07] Implementación, validación local, CI e integración de MAE-01 — Registro físico anual
 
 - **Alcance aprobado:** inicialización automática del Libro correspondiente al año actual y su primer Tomo; consulta autenticada y de solo lectura de libros, tomos, folios y posiciones. No se incorporó CRUD manual de libros o tomos.
-- **Reglas físicas:** cada Tomo contiene 200 Folios y cada Folio 25 posiciones; la inicialización es idempotente y crea un Libro separado al cambiar el año.
+- **Reglas físicas:** cada Tomo contiene 200 lados físicos agrupados en 100 folios numerados, cada uno con anverso y vuelta; cada lado contiene 25 posiciones. La inicialización es idempotente y crea un Libro separado al cambiar el año.
 - **Implementación:** `backend/src/services/physical_registry.py`, ruta `GET /api/physical-registry/books`, inicialización durante el arranque de FastAPI y pruebas en `tests/backend/test_physical_registry.py`.
 - **Validación local realizada por el usuario:** 3 pruebas específicas y 107 pruebas del backend aprobadas; 3 advertencias deprecadas de Starlette/FastAPI, sin fallos.
 - **CI:** GitHub Actions [ejecución #47847139149](https://github.com/JoseVMacR4/Gestor-de-Cursos-de-Posgrado/actions/runs/47847139149) — SUCCESS. Las 3 pruebas específicas de `test_physical_registry.py` y la suite completa del backend (107 pruebas) pasaron; se registraron 3 advertencias deprecadas de Starlette/FastAPI y ningún fallo. El flujo se integró mediante PR #11.
@@ -211,7 +211,7 @@ Las decisiones se muestran de más reciente a más antigua. Las decisiones hist�
 - **Contexto:** cada libro corresponde a un año y se divide en tomos. Cada tomo contiene 200 lados físicos agrupados en 100 folios con anverso y vuelta; cada lado contiene 25 espacios, equivalente a 5.000 espacios por tomo. Cada informe debe iniciar en el primer folio vacío, sin reutilizar huecos sobrantes de folios de informes anteriores.
 - **Opciones consideradas:** numeración global continua sin reinicio frente a numeración correlativa (`1..N`) reiniciada por informe con conteo de posiciones/huecos no reutilizables.
 - **Regla interna que permanece vigente:** cada informe ordena correlativamente desde `1` hasta el total de personas (`1` = profesor principal, luego demás profesores, luego cursistas), ocupando posiciones físicas consecutivas a partir del primer folio vacío. Los espacios sobrantes del último folio ocupado quedan vacíos/no ocupables para otros informes.
-- **Regla de impresión sustituida el 2026-12-14:** el correlativo interno no se imprime. En cada folio se imprimen exclusivamente las posiciones físicas 1..25 y se reinicia en 1 al comenzar el siguiente folio; nunca se imprime 26 o un valor superior.
+- **Regla de impresión del 2026-12-14 (sustituida el 2026-12-18):** el correlativo interno no se imprime. La regla vigente muestra 1..25 en el anverso y continúa 26..50 en la vuelta del mismo folio; al comenzar el siguiente folio vuelve a 1.
 - **Archivos afectados en el registro original:** `PROJECT_CONTEXT.md`, `DECISIONS.md`.
 - **Tests añadidos:** No; definición de reglas de dominio.
 - **Aprobada por:** Usuario.
