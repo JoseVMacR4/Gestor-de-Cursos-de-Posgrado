@@ -13,6 +13,7 @@ MIGRATIONS = (
     (5, "backend.migrations.0005_enforce_single_user"),
     (6, "backend.migrations.0006_add_audit_logs"),
     (7, "backend.migrations.0007_allow_incomplete_report_people"),
+    (8, "backend.migrations.0008_close_unused_folio_slots"),
 )
 
 
