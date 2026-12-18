@@ -334,6 +334,8 @@ def register_report(session: Session, report_id: int, book_id: int | None = None
             )
             if existing_entry is not None:
                 raise ValueError("La siguiente posición física ya está ocupada.")
+            if selected_slot.is_closed:
+                raise ValueError("La siguiente posición física está cerrada y no se puede reutilizar.")
 
             session.add(
                 FolioEntry(
@@ -349,9 +351,16 @@ def register_report(session: Session, report_id: int, book_id: int | None = None
                 folio_index += 1
                 slot_index = 0
 
-        # Guardo las asignaciones mientras el informe todavía está en borrador.
-        # Así, el trigger de protección no confunde estas inserciones legítimas
-        # con modificaciones posteriores de un informe ya registrado.
+        # Cierro el remanente del último lado físico utilizado por este informe.
+        # El siguiente informe comenzará en el lado siguiente, sin dejar estos
+        # espacios aparentando estar libres ni permitir su reutilización.
+        if slot_index > 0 and folio_index < len(physical_folios):
+            _last_volume_number, _last_folio_number, last_slots = physical_folios[folio_index]
+            for unused_slot in last_slots[slot_index:]:
+                unused_slot.is_closed = True
+
+        # Guardo las asignaciones y cierres mientras el informe todavía está en borrador.
+        # Así, el trigger de protección solo protege el informe una vez completado.
         session.flush()
 
         # Cambio el estado al final: solo se registra cuando todas las personas
