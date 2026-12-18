@@ -282,10 +282,10 @@
 ## [2026-11-24] Reglas de jerarquía y numeración de registros
 
 - **Contexto:**
-  Cada libro corresponde a un año, se divide en tomos (200 folios por defecto;
-  cada folio es una cuartilla física de 25 espacios, equivalente a 5.000 espacios
-  por tomo). Cada informe debe iniciar en el primer folio vacío, sin reutilizar
-  huecos sobrantes de folios de informes anteriores.
+  Cada libro corresponde a un año, se divide en tomos (200 lados físicos, agrupados
+  como 100 folios con anverso y vuelta; cada lado contiene 25 espacios, equivalente
+  a 5.000 espacios por tomo). Cada informe inicia en el siguiente lado físico vacío.
+  Los remanentes del último lado de cada informe no se reutilizan.
 
 - **Opciones consideradas:**
   Numeración global continua sin reinicio vs. numeración correlativa (`1..N`)
@@ -294,7 +294,7 @@
 - **Elegida y por qué:**
   La asignación física de personas mantiene su orden interno; el número visible es 1..25 en el anverso y continúa 26..50 en la vuelta del mismo folio. Los espacios sobrantes del último folio ocupado quedan vacíos/no ocupables para otros informes.
 
-- **Estado:** VIGENTE.
+- **Estado:** VIGENTE; la definición física se precisó el 2026-12-18 mediante la decisión superior de folio/vuelta y cierre de remanentes.
 - **Aprobada por:** Usuario.
 - **Fecha de aprobación:** 2026-11-24.
 - **Commit:** No consta en el registro disponible.
