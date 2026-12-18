@@ -1,4 +1,4 @@
-"""Defino los folios físicos que forman parte de cada tomo."""
+"""Defino los lados físicos de los 100 folios numerados de cada tomo."""
 
 from sqlalchemy import CheckConstraint, ForeignKey, Integer, UniqueConstraint
 from sqlalchemy.orm import Mapped, mapped_column, relationship
@@ -7,7 +7,7 @@ from backend.src.models.base import Base
 
 
 class Folio(Base):
-    """Represento un folio numerado del 1 al 200 dentro de un tomo."""
+    """Represento un lado físico interno 1..200; los números pares son vueltas."""
 
     __tablename__ = "folios"
     __table_args__ = (
