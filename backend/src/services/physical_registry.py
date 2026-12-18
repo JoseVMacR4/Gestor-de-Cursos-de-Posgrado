@@ -17,6 +17,15 @@ from backend.src.models import (
 from backend.src.services.volume_service import create_volume_in_transaction
 
 
+def _folio_identity(physical_number: int) -> tuple[int, str, str, bool]:
+    """Convierto el correlativo físico 1..200 en folio 1..100 y su lado."""
+    is_back = physical_number % 2 == 0
+    folio_number = (physical_number + 1) // 2
+    side = "VUELTA" if is_back else "FOLIO"
+    label = f"Folio {folio_number}" + (" vuelta" if is_back else "")
+    return folio_number, side, label, is_back
+
+
 def ensure_current_book(session: Session, year: int | None = None) -> Book:
     """Garantizo que exista el libro del año y su primer tomo completo."""
     current_year = year if year is not None else date.today().year
@@ -67,12 +76,17 @@ def get_physical_registry(session: Session) -> list[dict]:
                     "number": volume.volume_number,
                     "folios": [
                         {
-                            "number": folio.folio_number,
+                            "id": folio.id,
+                            "number": _folio_identity(folio.folio_number)[0],
+                            "side": _folio_identity(folio.folio_number)[1],
+                            "label": _folio_identity(folio.folio_number)[2],
                             "positions": [
                                 {
                                     "id": slot.id,
-                                    "number": slot.slot_number,
+                                    "number": slot.slot_number
+                                    + (25 if _folio_identity(folio.folio_number)[3] else 0),
                                     "occupied": slot.entry is not None,
+                                    "closed": slot.is_closed,
                                 }
                                 for slot in sorted(
                                     folio.slots,
@@ -116,19 +130,22 @@ def get_physical_position_detail(
     if position is None:
         return None
 
+    folio = position.folio
+    is_back = folio.folio_number % 2 == 0
+    display_folio_number = (folio.folio_number + 1) // 2
     detail = {
         "id": position.id,
         "occupied": position.entry is not None,
+        "closed": position.is_closed,
     }
 
-    # Una posición libre no tiene información personal ni datos de informe.
+    # Las posiciones libres o cerradas no tienen información personal ni de informe.
     if position.entry is None:
         return detail
 
     entry = position.entry
     person: ReportPerson = entry.person
     report: Report = entry.report
-    folio = position.folio
     volume = folio.volume
     book = volume.book
 
@@ -147,8 +164,9 @@ def get_physical_position_detail(
             "location": {
                 "book_year": book.year,
                 "volume_number": volume.volume_number,
-                "folio_number": folio.folio_number,
-                "position_number": position.slot_number,
+                "folio_number": display_folio_number,
+                "folio_side": "VUELTA" if is_back else "FOLIO",
+                "position_number": position.slot_number + (25 if is_back else 0),
             },
         }
     )
