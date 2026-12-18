@@ -8,7 +8,7 @@ En la pantalla de acceso se muestra la Facultad de Ciencias Médicas «Mariana G
 
 ## Estado actual
 
-El proyecto está en desarrollo. La interfaz permite autenticarse, consultar el registro físico mediante la jerarquía Libro → Tomo → Folio → Posición e importar/revisar documentos CR-03 para guardarlos como borradores. INF-01 está implementado, validado e integrado en `main` mediante el PR #20. La rama `feature/mae-01-folio-vuelta-closure` implementa la distribución oficial de folio/vuelta y el cierre persistente de posiciones sobrantes; está pendiente de validación en GitHub Actions.
+El proyecto está en desarrollo. La interfaz permite autenticarse, consultar el registro físico mediante la jerarquía Libro → Tomo → Folio → Posición e importar/revisar documentos CR-03 para guardarlos como borradores. INF-01 está integrado en `main` mediante los PR #20, #27 y #28; las últimas correcciones del flujo CR-03 y sus validaciones están incorporadas. La rama `feature/mae-01-folio-vuelta-closure` implementa la distribución oficial de folio/vuelta y el cierre persistente de posiciones sobrantes; está pendiente de validación en GitHub Actions.
 
 | Requerimiento | Estado |
 |---|---|
