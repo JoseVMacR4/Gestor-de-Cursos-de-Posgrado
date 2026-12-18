@@ -3,14 +3,14 @@
 **Proyecto:** Gestor de Cursos de Posgrado  
 **Requerimiento:** SYS-01 — Database Modeling  
 **Versión del diseño:** 1.0  
-**Fecha:** 2026-12-14  
-**Estado:** Implementado y validado mediante CI; regla de numeración impresa aclarada el 2026-12-14.
+**Fecha:** 2026-12-18  
+**Estado:** Modelo original integrado en main; distribución folio/vuelta y cierre de remanentes en implementación en feature/mae-01-folio-vuelta-closure.
 
 ## 1. Objetivo
 
 Definir el modelo de persistencia de la aplicación utilizando SQLite 3 y SQLAlchemy 2.0+, garantizando la integridad de los registros académicos y su correspondencia con los libros físicos.
 
-La regla de numeración impresa fue actualizada el 2026-12-14: el número visible junto a cada persona es su posición física 1..25 dentro del folio y se reinicia en cada folio. `sequence_number` permanece como secuencia interna del informe y no cambia.
+La regla física vigente, aprobada el 2026-12-18, presenta 100 folios numerados con anverso y vuelta dentro de los 200 lados de cada tomo. El anverso muestra 1..25 y la vuelta 26..50. `sequence_number` permanece como secuencia interna correlativa de las personas del informe.
 
 El modelo contempla:
 - Usuarios locales.
@@ -26,23 +26,23 @@ El modelo contempla:
 
 - Un libro corresponde a un año.
 - Un libro contiene uno o varios tomos.
-- Cada tomo contiene exactamente 200 folios.
-- Cada folio contiene exactamente 25 posiciones físicas.
+- Cada tomo contiene exactamente 200 lados físicos, que se presentan como 100 folios numerados con anverso y vuelta.
+- Cada lado contiene exactamente 25 posiciones físicas.
 - Cada tomo tiene una capacidad de 5.000 posiciones.
-- La creación de un tomo genera automáticamente sus 200 folios y sus 5.000 posiciones.
-- Los folios y posiciones se numeran desde 1 dentro de su contenedor.
+- La creación de un tomo genera automáticamente sus 200 lados y sus 5.000 posiciones.
+- Los lados internos se numeran del 1 al 200: impares son anversos y pares sus vueltas.
 
 ### 2.2 Asignación de informes
 
 - Cada persona de un informe consume una posición física.
 - Se incluyen tanto profesores como cursistas.
-- Cada informe comienza en la posición física 1 del primer folio que no haya sido utilizado por un informe anterior.
-- Las personas de un mismo informe ocupan posiciones consecutivas.
-- Al completar las 25 posiciones de un folio, el informe continúa en el siguiente folio.
-- Al cambiar de folio, la posición física vuelve a 1.
-- La secuencia interna del informe continúa sin reiniciarse al pasar de folio; es un dato de orden y no se imprime como número de posición.
-- El siguiente informe comienza en el folio posterior al último folio utilizado por el informe anterior.
-- Los espacios sobrantes del último folio de un informe quedan vacíos y nunca se reutilizan.
+- Cada informe comienza en la posición visible 1 del primer lado físico que no haya sido utilizado por un informe anterior.
+- Las personas de un mismo informe ocupan posiciones consecutivas a través del anverso y la vuelta.
+- El anverso muestra 1..25; al pasar a la vuelta, el número visible continúa en 26..50.
+- Después de la vuelta, el informe continúa en el anverso del folio siguiente y la numeración visible comienza de nuevo en 1.
+- La secuencia interna del informe continúa correlativamente y no se reinicia al cambiar de lado.
+- El siguiente informe comienza en el lado físico posterior al último lado utilizado por el informe anterior.
+- Los espacios sobrantes del lado donde termina un informe quedan cerrados/no disponibles y nunca se reutilizan ni se muestran como libres.
 - Si se agota un tomo, se genera el siguiente tomo del mismo libro.
 - Un informe puede ocupar varios folios y, si fuera necesario, varios tomos.
 
@@ -50,15 +50,13 @@ El modelo contempla:
 
 Existen tres referencias distintas:
 
-1. **Secuencia interna del informe:** orden de cada profesor/cursista dentro del informe. Comienza en 1 y continúa entre folios; se conserva en `report_persons.sequence_number` y no es el número impreso.
-2. **Número de folio:** número del folio dentro del tomo, del 1 al 200.
-3. **Posición física / número impreso:** número de la posición dentro del folio, del 1 al 25. Es el único número de posición que se imprime junto a cada persona.
+1. **Secuencia interna del informe:** orden de cada profesor/cursista dentro del informe. Comienza en 1 y continúa por todos los lados; se conserva en `report_persons.sequence_number` y no sustituye la numeración física.
+2. **Número de folio:** número visible del folio dentro del tomo, del 1 al 100. Cada número tiene anverso y vuelta.
+3. **Posición física / número visible:** en el anverso es 1..25; en la vuelta es 26..50. La posición interna del modelo sigue siendo 1..25 en ambos lados.
 
-La secuencia interna se reinicia para cada informe.  
-La posición física y su número impreso se reinician en cada folio (1..25).  
-El número de folio se reinicia en cada tomo.
+La secuencia interna se reinicia para cada informe. La numeración física continúa 1..50 entre anverso y vuelta y vuelve a 1 al iniciar el folio siguiente. El número de folio se reinicia en cada tomo.
 
-Ejemplo: la persona con secuencia interna 26 puede estar en el folio 2, posición física 1; en la impresión debe aparecer con el número **1**, nunca con el número 26.
+Ejemplo: la persona con secuencia interna 26 puede estar en el Folio 1 vuelta, posición visible 26; si un informe alcanza 48 personas, termina en el Folio 1 vuelta, posición visible 48.
 
 ### 2.4 Orden de personas
 
@@ -141,7 +139,7 @@ Representa los tomos de cada libro.
 
 Restricción única: `(book_id, volume_number)`.
 
-La generación de un tomo debe crear sus 200 folios y las 25 posiciones de cada folio dentro de una operación atómica.
+La generación de un tomo debe crear sus 200 lados físicos y las 25 posiciones internas de cada lado dentro de una operación atómica.
 
 ### 3.4 `folios`
 
@@ -155,23 +153,24 @@ Representa las cuartillas físicas.
 
 Restricción única: `(volume_id, folio_number)`.
 
-Los números válidos van del 1 al 200.
+Los números internos válidos van del 1 al 200. Los impares representan el anverso y los pares la vuelta del folio inmediatamente anterior.
 
 ### 3.5 `folio_slots`
 
-Representa las 25 posiciones físicas de cada folio.
+Representa las 25 posiciones físicas internas de cada lado (anverso o vuelta).
 
 | Campo | Tipo | Restricción |
 |---|---|---|
 | id | INTEGER | PK |
 | folio_id | INTEGER | FK → folios.id |
 | slot_number | INTEGER | NOT NULL |
+| is_closed | BOOLEAN | NOT NULL, DEFAULT FALSE |
 
 Restricción única: `(folio_id, slot_number)`.
 
-Los números válidos van del 1 al 25.
+Los números internos válidos van del 1 al 25. En el anverso se muestran como 1..25; en la vuelta se presentan como 26..50 sumando 25 al número interno.
 
-La ocupación se determina mediante la existencia de una asignación en `folio_entries`. No se duplica con un campo `occupied`.
+La ocupación se determina mediante la existencia de una asignación en `folio_entries`; no se duplica con un campo `occupied`. `is_closed` identifica posiciones sin asignación que quedaron no disponibles por el cierre del remanente del lado donde terminó un informe.
 
 ### 3.6 `reports`
 
@@ -232,7 +231,7 @@ Valores permitidos para `person_type`:
 
 Restricción única: `(report_id, sequence_number)`.
 
-`sequence_number` representa la secuencia interna de orden de la persona dentro del informe. Comienza en 1 y continúa entre folios. No se imprime como número de posición; para imprimir se utiliza `folio_slots.slot_number` (1..25).
+`sequence_number` representa la secuencia interna de orden de la persona dentro del informe. Comienza en 1 y continúa entre todos los lados. No se imprime como número de posición; para representar la posición física se usa `folio_slots.slot_number` (1..25) y se suma 25 si el lado es una vuelta.
 
 Para profesores se utilizan `teaching_hours` y `credits_awarded`.  
 Para cursistas se utilizan `origin`, `grade` y `specialty`.
@@ -260,7 +259,7 @@ Restricciones únicas:
 
 Cada persona registrada ocupa exactamente una posición física. Una posición física no puede asignarse a más de una persona.
 
-La secuencia interna se obtiene de `report_persons.sequence_number`. El número de posición impreso se obtiene exclusivamente de `folio_slots.slot_number` (1..25), y el folio de `folios.folio_number`.
+La secuencia interna se obtiene de `report_persons.sequence_number`. El número de posición visible se obtiene de `folio_slots.slot_number` (1..25), añadiendo 25 cuando `folios.folio_number` es par. El número interno del lado identifica anverso/vuelta y se transforma en folio visible 1..100.
 
 La relación debe comprobar que la persona y la asignación pertenecen al mismo informe.
 
@@ -303,13 +302,14 @@ El registro definitivo de un informe debe ejecutarse en una única transacción.
 3. Verificar que el primer profesor sea el profesor principal.
 4. Ordenar profesores primero y cursistas después.
 5. Asignar `sequence_number` desde 1 hasta el total de personas.
-6. Buscar el primer folio que no haya sido utilizado por un informe anterior.
-7. Comenzar en la posición física 1 de ese folio.
-8. Crear una asignación para cada persona.
-9. Al completar 25 posiciones, continuar en el siguiente folio.
-10. Al cambiar de folio, reiniciar la posición física y el número impreso en 1..25; la secuencia interna del informe continúa sin reiniciarse.
-11. Si se agotan los folios del tomo, generar el siguiente tomo y continuar.
-12. Marcar el informe como `REGISTERED` y guardar la fecha de registro.
+6. Buscar el lado físico posterior al último utilizado por un informe anterior.
+7. Comenzar en la posición visible 1 de ese lado.
+8. Crear una asignación para cada persona, conservando la secuencia interna.
+9. Al completar las 25 posiciones internas del anverso, continuar en la vuelta y mostrar 26..50.
+10. Después de la posición 50, continuar en el anverso del folio siguiente, con numeración visible desde 1.
+11. Al terminar el informe, cerrar las posiciones sobrantes del último lado si el lado no se completó.
+12. Si se agotan los 200 lados del tomo, generar el siguiente tomo y continuar.
+13. Marcar el informe como `REGISTERED` y guardar la fecha de registro.
 
 Si cualquier paso falla, toda la transacción debe revertirse.
 
@@ -321,23 +321,23 @@ La operación debe protegerse frente a registros simultáneos para evitar asigna
 
 Informe A: 48 personas.
 
-| Secuencia interna | Folio | Número impreso (posición física) |
-|---:|---:|---:|
-| 1 | 1 | 1 |
-| 25 | 1 | 25 |
-| 26 | 2 | 1 |
-| 48 | 2 | 23 |
+| Secuencia interna | Ubicación | Número visible |
+|---:|---|---:|
+| 1 | Folio 1 (anverso) | 1 |
+| 25 | Folio 1 (anverso) | 25 |
+| 26 | Folio 1 vuelta | 26 |
+| 48 | Folio 1 vuelta | 48 |
 
-Las posiciones 24 y 25 del folio 2 quedan vacías.
+Las posiciones visibles 49 y 50 de Folio 1 vuelta quedan cerradas/no disponibles.
 
 Informe B: 10 personas.
 
-| Secuencia interna | Folio | Número impreso (posición física) |
-|---:|---:|---:|
-| 1 | 3 | 1 |
-| 10 | 3 | 10 |
+| Secuencia interna | Ubicación | Número visible |
+|---:|---|---:|
+| 1 | Folio 2 (anverso) | 1 |
+| 10 | Folio 2 (anverso) | 10 |
 
-La secuencia interna vuelve a 1 para el nuevo informe. La numeración impresa también comienza en 1 en cada folio, sin superar 25. Las posiciones físicas sobrantes del folio 2 no se reutilizan.
+La secuencia interna vuelve a 1 para el nuevo informe. El siguiente registro comienza en el lado físico posterior; no reutiliza las posiciones cerradas.
 
 ## 7. Restricciones e integridad
 
@@ -354,25 +354,26 @@ La secuencia interna vuelve a 1 para el nuevo informe. La numeración impresa ta
 - La secuencia interna no puede repetirse dentro del mismo informe.
 - Tipo de persona limitado a `PROFESSOR` o `STUDENT`.
 - Estado del informe limitado a `DRAFT` o `REGISTERED`.
-- Números de folio entre 1 y 200.
-- Posiciones físicas entre 1 y 25.
+- Números internos de lado entre 1 y 200 (100 folios con anverso/vuelta).
+- Posiciones físicas internas entre 1 y 25.
+- `is_closed` solo puede ser verdadero para posiciones sin asignación que pertenecen al remanente de un lado ya utilizado.
 - Secuencias internas mayores que cero.
 
 ### 7.2 Validaciones de servicio
 
 Las siguientes reglas requieren validaciones transaccionales del backend, porque involucran varias filas o tablas:
 
-- Cada tomo debe tener exactamente 200 folios.
-- Cada folio debe tener exactamente 25 posiciones.
+- Cada tomo debe tener exactamente 200 lados físicos (100 folios con anverso y vuelta).
+- Cada lado físico debe tener exactamente 25 posiciones.
 - Cada informe registrado debe tener al menos un profesor.
 - El primer profesor debe ser el profesor principal.
 - Los profesores deben preceder a los cursistas.
 - Cada persona de un informe registrado debe tener una asignación.
 - Las personas y asignaciones deben pertenecer al mismo informe.
 - La posición asignada debe pertenecer al libro del informe.
-- Un informe debe comenzar en la posición física 1.
-- Los folios utilizados por informes distintos no se solapan.
-- Los espacios sobrantes no se reutilizan.
+- Un informe debe comenzar en la primera posición del lado físico posterior al último lado utilizado.
+- Los lados utilizados por informes distintos no se solapan.
+- Los espacios sobrantes se marcan `is_closed = TRUE`, no se muestran como libres y no se reutilizan.
 - El número de participantes coincide con el total de cursistas.
 
 ### 7.3 Protección de informes registrados
@@ -403,8 +404,8 @@ Contar `report_persons` donde:
 
 Obtener:
 - Secuencia interna: `report_persons.sequence_number`.
-- Número impreso (1..25): `folio_slots.slot_number`.
-- Folio: `folios.folio_number`.
+- Número visible: `folio_slots.slot_number` en anverso o `folio_slots.slot_number + 25` en vuelta.
+- Folio visible: `ceil(folios.folio_number / 2)`; lados impares son anverso y pares vuelta.
 - Tomo: `volumes.volume_number`.
 
 ### Ubicación inicial del informe
@@ -416,10 +417,10 @@ La ubicación inicial se obtiene de la asignación de la persona con `sequence_n
 La base de datos conservará la estructura necesaria para reconstruir el libro físico.
 
 La exportación de un tomo deberá:
-- Generar una cuartilla por folio.
-- Representar 25 posiciones por cuartilla.
-- Imprimir el encabezado solamente en el primer folio de cada informe.
-- Imprimir en cada folio las posiciones 1..25; reiniciar en 1 al comenzar el folio siguiente y nunca imprimir 26 o un valor superior.
+- Generar una cara por cada lado físico (anverso y vuelta) del folio.
+- Representar 25 espacios en cada lado.
+- Imprimir el encabezado solamente en el anverso inicial del informe.
+- En el anverso mostrar las posiciones 1..25 y en la vuelta 26..50; al comenzar el folio siguiente, iniciar de nuevo en 1.
 - Mantener la secuencia interna de las personas únicamente como referencia de orden; no utilizarla como número impreso.
 - Mantener en blanco las posiciones no utilizadas.
 - Conservar los folios vacíos.
