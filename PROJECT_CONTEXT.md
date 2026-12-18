@@ -4,7 +4,7 @@
 >
 > Propósito: permitir que cualquier modelo o desarrollador retome el proyecto conociendo qué se decidió, qué se implementó, qué está pendiente y cuáles son las reglas que no deben alterarse.
 >
-> **Nota sobre el estado (2026-12-17):** La rama `feature/inf-01-follow-up-fixes` mantiene abierto el PR #27 y continúa con una segunda ronda de correcciones de INF-01. Se están ajustando el guardado de pendientes incompletos, el conteo de correcciones, la conservación y edición de créditos/participantes importados desde CR-03, la validación de notas 3–5 y el registro físico desde la vista de edición. No se ha fusionado esta rama. La rama conserva también las mejoras de navegación y vista exclusiva del PR #27.
+> **Nota sobre el estado (2026-12-18):** Los PR #27 y #28 de INF-01 están fusionados en main. El main actual parte del commit a66ec44c02855c580dd8d1800808d340c931fef3. Antes de continuar el resto de INF-01 se abrió la rama feature/mae-01-folio-vuelta-closure para adecuar el registro físico a las orientaciones oficiales: 100 folios numerados, cada uno con anverso y vuelta, 25 posiciones por lado (1–25 y 26–50), y cierre persistente de los espacios sobrantes del lado donde termina cada informe. La rama incluye la migración 0008 y actualizaciones de backend, interfaz, pruebas y documentación. Pendiente la validación de GitHub Actions y PR; todavía no está integrada en main.
 
 **Nota histórica (2026-12-10):** SYS-01, SYS-03, MAE-01 y MAE-02 están implementados, validados e integrados en `main`. INF-01 fue integrado mediante el PR #20 (commit `317ec59fb6fc2cb149151995fb7e7d240975ebee`): importación local CR-03, vista previa editable y gestión de borradores. La rama activa de mejoras visuales es `feature/ui-modern-fluid`, creada desde el `main` posterior a INF-01. La iteración incluye transiciones, microinteracciones, accesibilidad con movimiento reducido, resumen de ocupación del registro físico, carga DOCX por arrastre y mejoras de estados de espera al consultar/abrir borradores. La ejecución CI `48615821792` terminó SUCCESS: 29 pruebas Vitest, 5 recorridos E2E y compilación TypeScript/Vite. Incluye mejoras responsive/accesibles, enlace de salto al contenido y recorrido móvil a 360 px. La iteración más reciente añade fecha de creación visible en borradores, resumen de ocupación por folio y nombres accesibles que identifican las acciones de apertura. CI `48617356182` confirmó 29 pruebas Vitest, 5 E2E y compilación; la mejora posterior de accesibilidad está pendiente de nueva validación. No se ha creado PR ni se ha integrado esta rama. INF-02, INF-03, INF-04, respaldos, certificados y distribución final siguen pendientes o parciales según la matriz.
 
@@ -94,10 +94,10 @@ El servidor Uvicorn se ejecuta en loopback (`127.0.0.1`) con puerto local reserv
 
 ## 2. Estado actual del proyecto
 
-- **Fecha de actualización:** 2026-12-07.
-- **Fase prioritaria:** Fase 1 — entrega prevista para el 10/12/2026 (faltan 3 días calendario).
+- **Fecha de actualización:** 2026-12-18.
+- **Fase prioritaria:** ajuste del registro físico MAE-01/MAE-02 previo a continuar INF-01.
 - **Repositorio:** `JoseVMacR4/Gestor-de-Cursos-de-Posgrado`.
-- **Ramas de trabajo relevantes:** `feature/sys-02-architecture`, `feature/sys-03-security` y `feature/mae-01-auto-physical-registry` (todas integradas en `main`).
+- **Ramas de trabajo relevantes:** `main` contiene las entregas integradas; la corrección actual está en `feature/mae-01-folio-vuelta-closure`.
 - **Integración de SYS-03:** PR #5, merge commit `8cd4baa9f50a1092326a6517a47d6cddfa63d5ca`.
 - **Integración de MAE-01:** PR #9, merge commit `c14829bbb304f18cb8f77322c9b61d65707bbd1c`.
 - **Estado de `main`:** SYS-01, la infraestructura SYS-02, la interfaz base, SYS-03, MAE-01 y MAE-02 están integrados. También están integrados los workflows de validación de MAE-01 y MAE-02.
@@ -114,7 +114,7 @@ El servidor Uvicorn se ejecuta en loopback (`127.0.0.1`) con puerto local reserv
 
 ### 2.2 Qué está implementado
 
-**SYS-01 — Modelo de datos y asignación física:** implementado en `feature/sys-01-database-model`. Incluye nueve modelos SQLAlchemy, persistencia SQLite, migraciones incrementales hasta la versión 3, generación de la estructura física de tomos/folios/posiciones, servicio transaccional de registro y asignación física de personas, y protección de informes registrados mediante triggers SQLite.
+**SYS-01 — Modelo de datos y asignación física:** implementado e integrado en `main`. Incluye modelos SQLAlchemy, persistencia SQLite, migraciones incrementales, generación de 200 lados físicos (100 folios con anverso y vuelta) y servicio transaccional de asignación. La adaptación vigente a la distribución oficial y el cierre persistente de remanentes se desarrolla en `feature/mae-01-folio-vuelta-closure`, con migración 0008.
 
 La última ejecución de GitHub Actions (`46488609620`) terminó correctamente: 43 pruebas aprobadas, 0 fallidas; instalación de dependencias y verificación de sintaxis Python también correctas. [Consultar CI](https://github.com/JoseVMacR4/Gestor-de-Cursos-de-Posgrado/actions/runs/46488609620).
 
@@ -122,17 +122,18 @@ La última ejecución de GitHub Actions (`46488609620`) terminó correctamente: 
 
 **SYS-03 — Seguridad y login local:** implementado, validado e integrado en `main` mediante el PR #5. Incluye cuenta administradora única, Argon2id, setup/login/logout, cambio y recuperación de contraseña, sesiones en memoria, limitación de intentos, auditoría y protección de peticiones loopback. El backend pasó 104 pruebas y el frontend compiló correctamente en CI; el detalle se encuentra en `docs/SYS-03-SEGURIDAD.md`.
 
-**MAE-01 — Registro físico anual:** implementado e integrado en `main` mediante PR #9; validado en GitHub Actions mediante PR #11. La ejecución #47847139149 aprobó 3 pruebas específicas y 107 pruebas backend, con 3 advertencias deprecadas. La inicialización automática crea el libro del año y su primer tomo; no ofrece CRUD manual.
+**MAE-01 — Registro físico anual:** estructura base implementada e integrada en `main` mediante PR #9 y validada por GitHub Actions. El ajuste actual conserva 200 lados físicos por tomo, presentados como 100 folios con anverso/vuelta, 25 posiciones por lado y cierre de remanentes al registrar informes. Migración 0008 y pruebas específicas en la rama `feature/mae-01-folio-vuelta-closure`; pendiente CI/PR.
 
-**MAE-02 — Consulta de folios y posiciones:** implementado e integrado en `main` mediante PR #14 (merge commit `21ff61fa0a96725774521b612e7cd77d4accd06e`). Incluye navegación Libro → Tomo → Folio → Posición, consulta autenticada y de solo lectura, detalle de posiciones ocupadas y protección de datos personales. La validación de CI reportada para MAE-02 pasó; la consulta de posiciones cuenta con pruebas de interacción automatizadas en Vitest y Playwright.
+**MAE-02 — Consulta de folios y posiciones:** consulta base implementada e integrada en `main` mediante PR #14. El ajuste en curso actualiza la navegación a Libro → Tomo → Folio / vuelta → Posición y distingue estados ocupada, libre y no disponible. La nueva UI, API y pruebas se encuentran en `feature/mae-01-folio-vuelta-closure`, pendientes de validación CI/PR.
 
 ### 2.3 Qué está en curso
 
-INF-01 continúa en la rama `feature/inf-01-follow-up-fixes` mediante el PR #27, todavía abierto. Además de navegación persistente y edición exclusiva, la iteración actual corrige el guardado parcial de borradores, el conteo de correcciones, la conservación de créditos y participantes declarados en CR-03, la edición de créditos por profesor, la validación de notas y el botón Registrar con asignación física. Estas modificaciones están pendientes de validación final y merge.
+La corrección del registro físico se desarrolla primero en `feature/mae-01-folio-vuelta-closure`. El cambio debe validarse e integrarse antes de continuar nuevas mejoras de INF-01.
 
 ### 2.4 Qué está pendiente
 
-- **INF-01:** completar las correcciones del PR #27, validar en GitHub Actions y esperar revisión/merge. La acción Registrar se integra con el servicio de asignación física existente; se debe comprobar su validación transaccional en CI.
+- **Registro físico MAE-01/MAE-02:** validar migración 0008, asignación en anverso/vuelta, cierre de remanentes, consulta y pruebas frontend mediante GitHub Actions; después abrir y revisar PR.
+- **INF-01:** PR #27 y PR #28 están integrados en `main`. La siguiente etapa de trabajo continuará una vez que esté fusionado el ajuste del registro físico.
 - **Fase 1 — entrega 10/12/2026:** `SYS-01`, `SYS-03`, `MAE-01` y `MAE-02` están implementados e integrados en `main` en el alcance descrito en sus documentos. `SYS-02` tiene infraestructura implementada, pero su aceptación integral de escritorio y distribución aún requiere pruebas específicas. MAE-02 se integró mediante PR #14, merge commit `21ff61fa0a96725774521b612e7cd77d4accd06e`; CI específica y suite backend reportadas como satisfactorias. Las pruebas de interacción del frontend todavía no están configuradas.
 - **Fase 2 — entrega 11/01/2027:** `INF-01` Importar Informe Final (`.docx`); `INF-02` Registrar Informe Final; `INF-03` Mostrar Informe Final; `INF-04` Editar Informe Final; `SYS-04` Motor de Respaldo Local.
 - **Fase 3 — entrega 29/01/2027:** `CER-01` Motor de Generación PDF de Certificados; `CER-02` Gestión de Datos y Firmas; `CER-03` Exportación Masiva; `SYS-05` Empaquetado y Distribución.
@@ -151,6 +152,17 @@ Las tareas se consideran pendientes hasta que exista implementación y pruebas v
 ## 3. Decisiones aprobadas e historial cronológico
 
 Las decisiones se muestran de más reciente a más antigua. Las decisiones históricas sustituidas se conservan para trazabilidad; no deben interpretarse como configuración vigente cuando contradigan una decisión posterior.
+
+### [2026-12-18] Adecuación del registro físico a folio y vuelta
+
+- **Regla institucional:** cada tomo tiene 200 lados físicos agrupados en 100 folios numerados con anverso y vuelta. Cada lado contiene 25 espacios; el anverso muestra 1–25 y la vuelta 26–50.
+- **Asignación:** un informe continúa de anverso a vuelta y luego al folio siguiente. El siguiente informe comienza en el siguiente lado físico después del último utilizado.
+- **Cierre:** las posiciones sobrantes del último lado de un informe quedan cerradas/no disponibles y no se reutilizan.
+- **Compatibilidad:** se conservan los 200 registros de lados y sus identificadores. La migración 0008 añade `folio_slots.is_closed` y reconstruye los cierres históricos a partir de las asignaciones.
+- **Rama:** `feature/mae-01-folio-vuelta-closure`.
+- **Estado:** IMPLEMENTACIÓN EN CURSO; pendiente de GitHub Actions, PR y merge.
+
+---
 
 ### [2026-12-07] Implementación, validación local, CI e integración de MAE-01 — Registro físico anual
 
@@ -196,7 +208,7 @@ Las decisiones se muestran de más reciente a más antigua. Las decisiones hist�
 
 ### [2026-11-24] Reglas de jerarquía de registro y secuencia interna (impresión actualizada el 2026-12-14)
 
-- **Contexto:** cada libro corresponde a un año y se divide en tomos. Cada tomo contiene 200 folios por defecto; cada folio es una cuartilla física de 25 espacios, equivalente a 5.000 espacios por tomo. Cada informe debe iniciar en el primer folio vacío, sin reutilizar huecos sobrantes de folios de informes anteriores.
+- **Contexto:** cada libro corresponde a un año y se divide en tomos. Cada tomo contiene 200 lados físicos agrupados en 100 folios con anverso y vuelta; cada lado contiene 25 espacios, equivalente a 5.000 espacios por tomo. Cada informe debe iniciar en el primer folio vacío, sin reutilizar huecos sobrantes de folios de informes anteriores.
 - **Opciones consideradas:** numeración global continua sin reinicio frente a numeración correlativa (`1..N`) reiniciada por informe con conteo de posiciones/huecos no reutilizables.
 - **Regla interna que permanece vigente:** cada informe ordena correlativamente desde `1` hasta el total de personas (`1` = profesor principal, luego demás profesores, luego cursistas), ocupando posiciones físicas consecutivas a partir del primer folio vacío. Los espacios sobrantes del último folio ocupado quedan vacíos/no ocupables para otros informes.
 - **Regla de impresión sustituida el 2026-12-14:** el correlativo interno no se imprime. En cada folio se imprimen exclusivamente las posiciones físicas 1..25 y se reinicia en 1 al comenzar el siguiente folio; nunca se imprime 26 o un valor superior.
