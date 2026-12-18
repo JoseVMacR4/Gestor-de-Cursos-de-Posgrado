@@ -2,8 +2,8 @@
 
 En el acceso se identifica la Facultad de Ciencias Médicas «Mariana Grajales Cuello» y el Departamento de Investigación y Posgrado.
 
-**Versión del documento:** 0.7  
-**Fecha:** 17 de diciembre de 2026
+**Versión del documento:** 0.8  
+**Fecha:** 18 de diciembre de 2026
 **Funcionalidad documentada:** Consulta MAE-02 e importación de borradores CR-03 (INF-01)
 
 ## Índice
@@ -44,7 +44,7 @@ La aplicación utiliza la sesión local. Si la sesión no está disponible, vuel
 4. En **Folio**, selecciona el folio.
 5. La pantalla mostrará las posiciones del folio seleccionado.
 
-Cada tomo contiene 200 folios y cada folio representa 25 posiciones físicas. La pantalla presenta las posiciones existentes en los datos del registro; no crea datos de ejemplo.
+Cada tomo contiene 200 lados físicos, que corresponden a 100 folios numerados con anverso y vuelta. El anverso se muestra como «Folio N» y contiene las posiciones 1–25; la vuelta se muestra como «Folio N vuelta» y contiene las posiciones 26–50. Cada lado conserva 25 espacios físicos.
 
 Si el registro no contiene libros, se mostrará un mensaje indicando que todavía no hay libros disponibles.
 
@@ -53,9 +53,10 @@ Si el registro no contiene libros, se mostrará un mensaje indicando que todaví
 Las posiciones se muestran en una cuadrícula numerada.
 
 - **Ocupada:** tiene una asignación física asociada a una persona de un informe registrado.
-- **Libre:** no tiene una asignación física.
+- **Libre:** no tiene una asignación física y pertenece a un lado que todavía no se ha cerrado.
+- **No disponible:** no tiene asignación, pero quedó cerrada porque un informe anterior terminó antes de completar ese lado. No puede reutilizarse.
 
-La leyenda de la cuadrícula identifica ambos estados. Seleccionar una posición libre solo muestra el mensaje **Posición libre**. No se muestran datos de personas ni de informes para una posición libre.
+La leyenda de la cuadrícula identifica los tres estados. Una posición libre muestra **Posición libre**; una cerrada muestra **Posición no disponible**. Ninguna de ellas muestra datos de personas ni de informes.
 
 ## 5. Consultar el detalle de una posición
 
@@ -67,11 +68,11 @@ La leyenda de la cuadrícula identifica ambos estados. Seleccionar una posición
    - Correlativo dentro del informe.
    - Título de la actividad o informe.
    - Curso académico.
-   - Ubicación física completa: libro, tomo, folio y posición.
+   - Ubicación física completa: libro, tomo, folio, lado (anverso o vuelta) y posición visible.
 
 Por protección de datos, esta consulta no muestra el carné de identidad ni otros datos personales que no sean necesarios para localizar el registro.
 
-Para consultar otra ubicación, cambia el libro, tomo o folio y selecciona otra posición.
+Para consultar otra ubicación, cambia el libro, tomo, folio o vuelta y selecciona otra posición.
 
 ## 6. Problemas frecuentes
 
@@ -80,15 +81,17 @@ Para consultar otra ubicación, cambia el libro, tomo o folio y selecciona otra 
 | No aparecen libros | Comprueba que existan libros en el registro local. Si acabas de iniciar la aplicación, puede que todavía no haya registros. |
 | No se pueden cargar los libros | Comprueba que la aplicación siga abierta y que la sesión esté iniciada. Vuelve a entrar en la sección. |
 | No se puede consultar una posición | Vuelve a seleccionar la posición. Si el problema continúa, reinicia la aplicación y vuelve a intentarlo. |
-| Una posición aparece libre | El sistema no tiene una asignación asociada a esa posición; la pantalla no permite ocuparla. |
+| Una posición aparece libre | El sistema no tiene una asignación y el lado todavía no está cerrado. La pantalla no permite ocuparla. |
+| Una posición aparece no disponible | El remanente del lado se cerró al registrar un informe anterior. No puede reutilizarse y no equivale a una posición libre. |
 | La sesión ha caducado o no es válida | Inicia sesión nuevamente con la cuenta local. |
 
 ## 7. Glosario
 
 - **Libro:** registro anual que agrupa los tomos.
-- **Tomo:** división física de un libro que contiene 200 folios.
-- **Folio:** hoja del registro físico que contiene 25 posiciones.
-- **Posición:** espacio numerado dentro de un folio.
+- **Tomo:** división física de un libro que contiene 200 lados (100 folios con anverso y vuelta).
+- **Folio:** hoja numerada del 1 al 100, con anverso y vuelta.
+- **Vuelta:** segundo lado del mismo folio, identificado como «Folio N vuelta».
+- **Posición:** espacio numerado; 1–25 en el anverso y 26–50 en la vuelta.
 - **Correlativo:** número de orden de una persona dentro de su informe.
 - **Solo lectura:** modo de consulta que no permite modificar la información.
 
@@ -103,9 +106,9 @@ Este manual describe la consulta MAE-02 y la importación INF-01. El registro de
 
 No. El registro físico se inicializa automáticamente y la consulta MAE-02 es de solo lectura. No hay controles para crear, editar, borrar, anular ni reasignar posiciones.
 
-**¿Por qué una posición libre no muestra información?**
+**¿Por qué una posición aparece como no disponible?**
 
-Porque no tiene una asignación física asociada. La aplicación no debe mostrar datos de personas o informes para una posición libre.
+Porque el informe anterior terminó en ese lado antes de ocupar todas sus posiciones. El remanente queda cerrado para conservar la distribución física y no se puede reutilizar.
 
 **¿La aplicación necesita Internet para consultar el registro?**
 
@@ -173,7 +176,7 @@ Solo se pueden eliminar informes que continúen en estado pendiente y no tengan 
 2. Localiza el informe y pulsa **Consultar**.
 3. La consulta muestra sus datos, fecha de registro y asignaciones físicas.
 
-Los informes registrados se presentan en modo de solo lectura desde esta pantalla. La ubicación física incluye libro, tomo, folio y posición.
+Los informes registrados se presentan en modo de solo lectura desde esta pantalla. La ubicación física incluye libro, tomo, folio, anverso/vuelta y posición visible.
 
 ### Créditos automáticos
 
