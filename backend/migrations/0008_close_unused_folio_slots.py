@@ -34,7 +34,7 @@ def upgrade(connection: Connection, metadata) -> None:
               ON assigned_slot.id = entry.folio_slot_id
             WHERE assigned_slot.folio_id = folio_slots.folio_id
         )
-        AND slot_number > (
+        AND folio_slots.slot_number > (
             SELECT MAX(assigned_slot.slot_number)
             FROM folio_entries AS entry
             JOIN folio_slots AS assigned_slot
