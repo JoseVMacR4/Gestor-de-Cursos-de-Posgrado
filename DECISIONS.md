@@ -130,7 +130,7 @@
 
 - **Contexto:** MAE-01 inicializa y expone la estructura física anual para consulta. Se requiere concretar la navegación operativa de libros, tomos, folios y posiciones, incluyendo la identificación de la persona y el informe asociados a una posición ocupada.
 - **Decisión aprobada:** implementar una consulta autenticada y exclusivamente de lectura con jerarquía Libro → Tomo → Folio → Posición.
-- **Contenido de consulta:** libros por año; tomos por libro; 200 folios por tomo; 25 posiciones por folio; estado ocupado/libre. El detalle de una posición ocupada mostrará nombre completo, tipo de persona (profesor/cursista), correlativo dentro del informe, título de actividad/informe, curso académico y ubicación física completa.
+- **Contenido de consulta original (actualizado el 2026-12-18):** libros por año; tomos por libro; 200 lados físicos por tomo que se muestran como 100 folios con anverso/vuelta; 25 posiciones por lado; estados ocupada/libre/no disponible. El detalle de una posición ocupada mostrará nombre completo, tipo de persona (profesor/cursista), correlativo dentro del informe, título de actividad/informe, curso académico y ubicación física completa.
 - **Privacidad:** no mostrar carné de identidad ni datos personales que no sean necesarios. Una posición libre no tendrá detalle de persona ni informe.
 - **Restricciones:** no se permiten operaciones de alta, edición, eliminación, anulación, reasignación ni reutilización de posiciones. Se conserva el funcionamiento 100 % offline y la autenticación local existente.
 - **Validación prevista:** pruebas backend de estructura, ocupación, detalle, posiciones libres, autenticación y ausencia de modificaciones; pruebas frontend de navegación, estados y detalle.
@@ -252,11 +252,11 @@
 
 - **Reglas principales:**
   - Cada libro corresponde a un año.
-  - Cada tomo contiene 200 folios y cada folio 25 posiciones físicas.
+  - Cada tomo contiene 200 lados físicos agrupados en 100 folios con anverso y vuelta; cada lado tiene 25 posiciones físicas.
   - Cada informe comienza en la posición 1 del primer folio no utilizado.
   - Las personas se asignan consecutivamente: profesores primero y cursistas después.
   - El primer profesor es el profesor principal.
-  - Regla histórica sustituida el 2026-12-14: el número impreso es la posición física 1..25 del folio y se reinicia al comenzar el siguiente folio.
+  - Regla de numeración original sustituida el 2026-12-18: la posición visible es 1..25 en el anverso y 26..50 en la vuelta.
   - La posición física vuelve a 1 al cambiar de folio.
   - Los espacios sobrantes del último folio de un informe no se reutilizan.
   - Al agotarse un tomo, la asignación continúa en el siguiente tomo del libro.
@@ -292,7 +292,7 @@
   reiniciada por informe con conteo de posiciones/huecos no reutilizables en los folios.
 
 - **Elegida y por qué:**
-  La asignación física de personas mantiene su orden interno, pero el número que se imprime es la posición física del folio (1..25), reiniciándose en cada folio. Los espacios sobrantes del último folio ocupado quedan vacíos/no ocupables para otros informes.
+  La asignación física de personas mantiene su orden interno; el número visible es 1..25 en el anverso y continúa 26..50 en la vuelta del mismo folio. Los espacios sobrantes del último folio ocupado quedan vacíos/no ocupables para otros informes.
 
 - **Estado:** VIGENTE.
 - **Aprobada por:** Usuario.
