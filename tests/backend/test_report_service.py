@@ -234,8 +234,9 @@ def test_migration_closes_historical_remainders(prepared_session, engine):
     report.status = "REGISTERED"
     prepared_session.commit()
 
-    # Simulo una base que tenía los registros anteriores, pero todavía no la migración 8.
+    # Simulo una base histórica: todavía no tiene la columna ni la migración 8.
     with engine.connect() as connection:
+        connection.exec_driver_sql("ALTER TABLE folio_slots DROP COLUMN is_closed")
         connection.exec_driver_sql("PRAGMA user_version = 7")
         connection.commit()
 
